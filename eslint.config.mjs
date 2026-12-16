@@ -53,7 +53,12 @@ export default tseslint.config(
     languageOptions: {
       parserOptions: {
         projectService: {
-          allowDefaultProject: ['eslint.config.mjs', 'scripts/*.mjs', 'tests/fixtures/html/*.js'],
+          allowDefaultProject: [
+            'eslint.config.mjs',
+            'scripts/*.mjs',
+            'tests/fixtures/html/*.js',
+            'tests/fixtures/html/*/*.js',
+          ],
         },
         tsconfigRootDir: import.meta.dirname,
       },

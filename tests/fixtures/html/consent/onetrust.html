@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Maquette OneTrust</title>
+  </head>
+  <body>
+    <main>
+      <h1>Recettes de saison</h1>
+      <p>Une page d’exemple qui affiche un bandeau de consentement.</p>
+    </main>
+    <iframe name="__tcfapiLocator" style="display: none"></iframe>
+    <div id="onetrust-consent-sdk">
+      <div id="onetrust-banner-sdk" role="region" aria-label="Bannière de cookies">
+        <p id="onetrust-policy-text">
+          Nous et nos partenaires utilisons des cookies pour mesurer l’audience et personnaliser
+          les publicités. Vous pouvez accepter, refuser ou paramétrer votre consentement.
+        </p>
+        <button id="onetrust-pc-btn-handler">Paramètres des cookies</button>
+        <button id="onetrust-reject-all-handler">Tout refuser</button>
+        <button id="onetrust-accept-btn-handler">Tout accepter</button>
+      </div>
+      <div id="onetrust-pc-sdk" role="dialog" aria-modal="true" aria-label="Centre de préférences">
+        <h2>Gérer vos préférences de consentement</h2>
+        <div class="ot-cat-item">
+          <h4 id="ot-header-id-C0001">Cookies strictement nécessaires</h4>
+          <span class="ot-always-active">Toujours actif</span>
+          <input type="checkbox" id="ot-group-id-C0001" aria-labelledby="ot-header-id-C0001" checked disabled />
+        </div>
+        <div class="ot-cat-item">
+          <h4 id="ot-header-id-C0002">Cookies de performance</h4>
+          <input type="checkbox" class="category-switch-handler" id="ot-group-id-C0002" aria-labelledby="ot-header-id-C0002" checked />
+        </div>
+        <div class="ot-cat-item">
+          <h4 id="ot-header-id-C0003">Cookies de fonctionnalité</h4>
+          <input type="checkbox" class="category-switch-handler" id="ot-group-id-C0003" aria-labelledby="ot-header-id-C0003" checked />
+        </div>
+        <div class="ot-cat-item">
+          <h4 id="ot-header-id-C0004">Cookies de ciblage</h4>
+          <input type="checkbox" class="category-switch-handler" id="ot-group-id-C0004" aria-labelledby="ot-header-id-C0004" checked />
+        </div>
+        <div class="ot-cat-item">
+          <h4 id="ot-header-id-C0005">Cookies de réseaux sociaux</h4>
+          <input type="checkbox" class="category-switch-handler" id="ot-group-id-C0005" aria-labelledby="ot-header-id-C0005" />
+        </div>
+        <div class="ot-cat-item">
+          <input type="checkbox" class="category-switch-handler" id="ot-group-id-ISF1-leg-out" aria-label="Intérêt légitime : mesurer la performance des contenus" checked />
+        </div>
+        <a href="#ot-vendors">Liste des partenaires (fournisseurs)</a>
+        <button class="ot-pc-refuse-all-handler">Tout refuser</button>
+        <button class="save-preference-btn-handler">Confirmer mes choix</button>
+        <button id="accept-recommended-btn-handler">Tout autoriser</button>
+      </div>
+    </div>
+    <script src="cmp-mock.js"></script>
+  </body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Maquette Didomi</title>
+  </head>
+  <body>
+    <article>
+      <h1>Actualités locales</h1>
+      <p>Une page d’exemple qui affiche un bandeau de consentement.</p>
+    </article>
+    <div id="didomi-host">
+      <div id="didomi-notice" role="region" aria-label="Consentement aux cookies">
+        <p>
+          Avec votre accord, nous et nos partenaires utilisons des cookies pour stocker et/ou
+          accéder à des informations sur votre appareil et proposer des publicités personnalisées.
+        </p>
+        <button id="didomi-notice-agree-button" style="font-size: 16px">Accepter &amp; Fermer</button>
+        <button id="didomi-notice-learn-more-button" style="font-size: 16px">Personnaliser</button>
+        <a href="#" id="didomi-notice-disagree-button" style="font-size: 11px">Continuer sans accepter →</a>
+      </div>
+      <div class="didomi-popup-container" role="dialog" aria-label="Vos choix de confidentialité">
+        <h2>Vos choix pour chaque finalité</h2>
+        <div class="didomi-purpose">
+          <span id="purpose-audience">Mesure d’audience</span>
+          <button type="button" role="switch" aria-checked="true" aria-labelledby="purpose-audience"></button>
+        </div>
+        <div class="didomi-purpose">
+          <span id="purpose-ads">Publicités et contenus personnalisés</span>
+          <button type="button" role="switch" aria-checked="true" aria-labelledby="purpose-ads"></button>
+        </div>
+        <div class="didomi-purpose">
+          <span id="purpose-device">Stocker et/ou accéder à des informations sur un appareil</span>
+          <button type="button" role="switch" aria-checked="true" aria-labelledby="purpose-device"></button>
+        </div>
+        <button type="button" class="didomi-components-button--save">Enregistrer</button>
+      </div>
+    </div>
+    <script src="cmp-mock.js"></script>
+  </body>
+</html>

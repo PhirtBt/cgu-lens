@@ -43,6 +43,40 @@ sont fictives (domaine réservé `.invalid`) mais gardent des chemins réalistes
 | `fr-cookie-banner.html`     | Page de contenu + bandeau cookies (négatif)          | https://raw.githubusercontent.com/incubateur-ademe/nosgestesclimat-site/master/source/locales/pages/fr/diffuser.md                         | MIT          |
 | `fr-login.html`             | Page de connexion (négatif)                          | texte écrit pour le test (libellés de formulaire)                                                                                          | MIT (projet) |
 
+### Maquettes de consentement (`html/consent/`)
+
+Maquettes structurelles écrites pour les tests du module de consentement. Elles reprennent les
+identifiants publics que chaque plateforme de consentement (CMP) expose dans les pages qui
+l'utilisent (par exemple `#onetrust-consent-sdk`, `#didomi-host`, `#CybotCookiebotDialog`,
+`#axeptio_overlay`, `#usercentrics-root`, `#truste-consent-track`, `sp_message_container_…`,
+`#tarteaucitronRoot`) et l'organisation habituelle de leurs bandeaux (premier niveau à boutons,
+centre de préférences à cases ou interrupteurs, Shadow DOM ouvert ou fermé, cadre tiers). Aucun
+code ni texte de ces CMP n'est copié : les libellés sont écrits pour le projet. Ce sont des
+maquettes, pas des captures de sites réels ; le comportement sur de vrais sites est vérifié à part
+(voir `docs/MANUAL_TESTS.md`).
+
+`cmp-mock.js` simule le script d'une CMP : il crée les Shadow DOM décrits par
+`<template data-shadow-mode>`, fait basculer les interrupteurs `[role=switch]` au clic et simule
+des cases contrôlées par un framework (`data-controlled="click"` : l'état interne suit le clic,
+comme React ; `data-controlled="refuse"` : la page recoche la case).
+
+| Fichier                  | Cas couvert                                                                              |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| `onetrust.html`          | Bandeau + centre de préférences, intérêt légitime pré-coché, cadre TCF `__tcfapiLocator` |
+| `didomi.html`            | Interrupteurs `button[role=switch]`, « Continuer sans accepter » en petit lien           |
+| `cookiebot.html`         | Cases avec `<label for>`, « Allow selection »                                            |
+| `axeptio.html`           | Shadow DOM ouvert, noms de services inconnus                                             |
+| `usercentrics.html`      | Shadow DOM fermé, interrupteur essentiel `aria-disabled`                                 |
+| `trustarc.html`          | Premier niveau sans case : rien à décocher, « Required Only » mis en évidence            |
+| `sourcepoint.html`       | Page hôte : CMP reconnue, interface dans un cadre tiers                                  |
+| `sourcepoint-frame.html` | Contenu du cadre (`privacy-mgmt.com`), interrupteurs `div[role=switch]`                  |
+| `tarteaucitron.html`     | Boutons par service (jamais cliqués), « Tout refuser » mis en évidence                   |
+| `generic-banner.html`    | Bandeau maison : finalités reconnues décochées, finalité inconnue laissée                |
+| `cookie-wall.html`       | « Accepter ou s'abonner » : mur signalé, aucun contournement                             |
+| `signup-form.html`       | Inscription : case des CGU jamais touchée, newsletter et partage décochés                |
+| `account-settings.html`  | Réglages du compte et formulaire de lettre d'information : rien n'est modifié            |
+| `controlled-form.html`   | Cases contrôlées par un framework, dont une que la page recoche                          |
+
 ## PDF (`pdf/`)
 
 Générés le 16/12/2026 à partir des pages HTML ci-dessus, avec les outils indiqués.

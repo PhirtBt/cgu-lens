@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Maquette tarteaucitron</title>
+  </head>
+  <body>
+    <main>
+      <h1>Mairie de Villeneuve</h1>
+      <p>Une page d’exemple qui affiche un bandeau tarteaucitron.</p>
+    </main>
+    <div id="tarteaucitronRoot">
+      <div id="tarteaucitronAlertBig" role="dialog" aria-label="Gestion des cookies">
+        <span id="tarteaucitronDisclaimerAlert">
+          Ce site utilise des cookies et vous donne le contrôle sur ceux que vous souhaitez activer.
+        </span>
+        <button type="button" id="tarteaucitronPersonalize2">✓ Tout accepter</button>
+        <button type="button" id="tarteaucitronAllDenied2">✗ Tout refuser</button>
+        <button type="button" id="tarteaucitronCloseAlert">Personnaliser</button>
+      </div>
+      <div id="tarteaucitron" role="dialog" aria-label="Panneau de gestion">
+        <ul>
+          <li id="tarteaucitronServicesTitle_youtube">
+            <span>YouTube</span>
+            <button type="button" class="tarteaucitronAllow">✓ Autoriser</button>
+            <button type="button" class="tarteaucitronDeny">✗ Interdire</button>
+          </li>
+          <li id="tarteaucitronServicesTitle_gtag">
+            <span>Google Analytics (gtag.js)</span>
+            <button type="button" class="tarteaucitronAllow">✓ Autoriser</button>
+            <button type="button" class="tarteaucitronDeny">✗ Interdire</button>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <script src="cmp-mock.js"></script>
+  </body>
+</html>

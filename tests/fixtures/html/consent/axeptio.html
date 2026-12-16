@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Maquette Axeptio (Shadow DOM)</title>
+  </head>
+  <body>
+    <main>
+      <h1>Boutique de thé</h1>
+      <p>Une page d’exemple dont le bandeau est rendu dans un Shadow DOM ouvert.</p>
+    </main>
+    <div id="axeptio_overlay">
+      <template data-shadow-mode="open">
+        <div class="axeptio_widget" role="dialog" aria-label="Gestion des cookies">
+          <p>Ce site utilise des cookies. Vos choix pour chaque service :</p>
+          <div>
+            <input type="checkbox" id="axeptio_cookie_necessary" checked disabled />
+            <label for="axeptio_cookie_necessary">Cookies nécessaires au fonctionnement du site</label>
+          </div>
+          <div>
+            <input type="checkbox" id="axeptio_cookie_ga" checked />
+            <label for="axeptio_cookie_ga">Google Analytics</label>
+          </div>
+          <div>
+            <input type="checkbox" id="axeptio_cookie_fbpixel" checked />
+            <label for="axeptio_cookie_fbpixel">Facebook Pixel</label>
+          </div>
+          <div>
+            <input type="checkbox" id="axeptio_cookie_hotjar" checked />
+            <label for="axeptio_cookie_hotjar">Hotjar</label>
+          </div>
+          <button id="axeptio_btn_dismiss">Non merci</button>
+          <button id="axeptio_btn_configure">Je choisis</button>
+          <button id="axeptio_btn_acceptAll">OK pour moi</button>
+        </div>
+      </template>
+    </div>
+    <script src="cmp-mock.js"></script>
+  </body>
+</html>

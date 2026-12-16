@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Préférences du compte</title>
+  </head>
+  <body>
+    <main>
+      <h1>Préférences de communication</h1>
+      <form action="/compte/preferences" method="post">
+        <label><input type="checkbox" name="newsletter" checked /> Recevoir la newsletter</label>
+        <button type="submit">Enregistrer</button>
+      </form>
+      <form action="/lettre" method="post" class="newsletter-box">
+        <label>Votre e-mail <input type="email" name="email" /></label>
+        <label><input type="checkbox" name="consent" checked /> Je souhaite recevoir la newsletter</label>
+        <button type="submit">S’inscrire à la newsletter</button>
+      </form>
+    </main>
+    <script src="cmp-mock.js"></script>
+  </body>
+</html>

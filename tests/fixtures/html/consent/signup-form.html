@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Créer un compte</title>
+  </head>
+  <body>
+    <main>
+      <h1>Créer votre compte</h1>
+      <form action="/inscription" method="post" id="signup">
+        <label>Adresse e-mail <input type="email" name="email" /></label>
+        <label>Mot de passe <input type="password" name="password" autocomplete="new-password" /></label>
+        <label>
+          <input type="checkbox" name="cgu" required />
+          J’accepte les <a href="/cgu">conditions générales d’utilisation</a> et la
+          <a href="/confidentialite">politique de confidentialité</a>
+        </label>
+        <label>
+          <input type="checkbox" name="newsletter" checked />
+          Je souhaite recevoir la newsletter et les bons plans
+        </label>
+        <label>
+          <input type="checkbox" name="partners" checked />
+          J’accepte que mes coordonnées soient transmises à des partenaires commerciaux
+        </label>
+        <label><input type="checkbox" name="remember" checked /> Rester connecté</label>
+        <button type="submit">Créer mon compte</button>
+      </form>
+    </main>
+    <script src="cmp-mock.js"></script>
+  </body>
+</html>

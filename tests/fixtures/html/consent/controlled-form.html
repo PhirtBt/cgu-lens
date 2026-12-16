@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Create an account</title>
+  </head>
+  <body>
+    <main>
+      <h1>Create your account</h1>
+      <form action="/register" method="post">
+        <label>E-mail <input type="email" name="email" /></label>
+        <label>Password <input type="password" name="password" /></label>
+        <label>
+          <input type="checkbox" id="terms" name="terms" />
+          I agree to the <a href="/terms">Terms of Service</a>
+        </label>
+        <label>
+          <input type="checkbox" id="offers" name="offers" data-controlled="click" checked />
+          Send me special offers and the newsletter
+        </label>
+        <label>
+          <input type="checkbox" id="partner-mail" name="partner-mail" data-controlled="refuse" checked />
+          Receive promotional e-mails from our partners
+        </label>
+        <button type="submit">Create account</button>
+      </form>
+    </main>
+    <script src="cmp-mock.js"></script>
+  </body>
+</html>

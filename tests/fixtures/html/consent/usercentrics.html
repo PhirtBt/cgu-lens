@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Usercentrics mock-up (closed Shadow DOM)</title>
+  </head>
+  <body>
+    <main>
+      <h1>City guide</h1>
+      <p>A sample page whose consent banner lives in a closed shadow root.</p>
+    </main>
+    <div id="usercentrics-root">
+      <template data-shadow-mode="closed">
+        <div data-testid="uc-default-banner" role="dialog" aria-label="Privacy settings">
+          <p>We use cookies and similar technologies. Please choose which purposes you consent to.</p>
+          <div>
+            <button role="switch" aria-checked="true" aria-disabled="true" aria-label="Essential"></button>
+          </div>
+          <div>
+            <button role="switch" aria-checked="true" aria-label="Functional"></button>
+          </div>
+          <div>
+            <button role="switch" aria-checked="true" aria-label="Marketing"></button>
+          </div>
+          <button data-testid="uc-deny-all-button">Deny</button>
+          <button data-testid="uc-save-button">Save Settings</button>
+          <button data-testid="uc-accept-all-button">Accept All</button>
+        </div>
+      </template>
+    </div>
+    <script src="cmp-mock.js"></script>
+  </body>
+</html>
