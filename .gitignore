@@ -11,3 +11,5 @@ coverage/
 Thumbs.db
 .env
 .env.*
+.cache/
+src/registry/cookie-db.generated.json

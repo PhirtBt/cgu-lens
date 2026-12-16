@@ -18,7 +18,9 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "eval": "node scripts/eval.mjs",
-    "check": "npm run lint && npm run format:check && npm run typecheck && npm run test && npm run build"
+    "check": "npm run data && npm run lint && npm run format:check && npm run typecheck && npm run test && npm run build",
+    "data": "node scripts/cookie-db.mjs",
+    "postinstall": "node scripts/cookie-db.mjs"
   },
   "dependencies": {
     "pdfjs-dist": "6.5.438"

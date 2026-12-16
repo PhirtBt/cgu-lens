@@ -11,3 +11,5 @@ tests/fixtures/**/*.txt
 tests/fixtures/**/*.pdf
 # Rapport généré par npm run eval
 docs/EVALUATION.md
+src/registry/cookie-db.generated.json
+.cache/
