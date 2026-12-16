@@ -1,0 +1,1138 @@
+[
+  {
+    "id": "test-000",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-General_Conditions_of_Sale",
+    "text": "BlaBlaCar vous accorde une licence non exclusive, personnelle et non cessible d’utilisation de la Plateforme et des Services, pour votre usage personnel et privé, à titre non commercial et conformément aux finalités de la Plateforme et des Services.",
+    "expected": []
+  },
+  {
+    "id": "test-001",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:SNCF_Connect-General_Conditions_of_Sale",
+    "text": "Pour tout logiciel non accompagné d’une licence, il Vous est conféré un droit d’usage temporaire,",
+    "expected": []
+  },
+  {
+    "id": "test-002",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Qobuz-Privacy_Policy",
+    "text": "Dans le cadre de ses activités, Xandrie procède à des traitements de données personnelles vous concernant (ci-après « les traitements »).",
+    "expected": []
+  },
+  {
+    "id": "test-003",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Tumblr-Terms_of_Service",
+    "text": "You may not relicense, resell, transfer, or exchange Paid Services within or outside of the Services, except as expressly allowed by the rules of those Paid Services.",
+    "expected": []
+  },
+  {
+    "id": "test-004",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Reddit-Terms_of_Service",
+    "text": "Subject to your complete and ongoing compliance with these Terms, Reddit grants you a personal, non-transferable, non-exclusive, revocable, limited license to: (a) install and use a copy of our mobile application associated with the Services that is obtained from a legitimate marketplace on a mobile device owned or controlled by you; and (b) access and use the Services through the features and interfaces we make available for that purpose.",
+    "expected": []
+  },
+  {
+    "id": "test-005",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Twitch-Terms_of_Service",
+    "text": "(iii) Should your User Content contain the name, identity, likeness, and voice (or other biographical information) of third parties, you represent and warrant that you have obtained the appropriate consents and/or licenses for your use of such elements and that Twitch, other users (as described in section (a)(ii) above), and their respective sub-licensees (as applicable) are allowed to use them to the extent indicated in these Terms of Service.",
+    "expected": []
+  },
+  {
+    "id": "test-006",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Vinted-General_Conditions_of_Sale",
+    "text": "Avant d’acheter des Articles à des Vendeurs Professionnels, les Utilisateurs seront également invités à lire et accepter les Conditions de Vente Pro.",
+    "expected": []
+  },
+  {
+    "id": "test-007",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Vinted-General_Conditions_of_Sale",
+    "text": "Les Vendeurs Professionnels sont identifiés sur le Site par une étiquette « Pro » affichée à côté de leur nom ;",
+    "expected": []
+  },
+  {
+    "id": "test-008",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Vinted-General_Conditions_of_Sale",
+    "text": "VINTED propose des Services d’hébergement en tant qu’intermédiaire entre les Acheteurs et les Vendeurs.",
+    "expected": []
+  },
+  {
+    "id": "test-009",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Vinted-General_Conditions_of_Sale",
+    "text": "(b) S’il n’y a pas d’informations suffisantes permettant à VINTED de déterminer si l’Article est contrefaisant, l’Acheteur et le Vendeur seront informés que le cas est considéré comme ambigu et l’Acheteur sera invité à retourner l’Article au Vendeur.",
+    "expected": []
+  },
+  {
+    "id": "test-010",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Pinterest-Privacy_Policy",
+    "text": "We may also use, or work with vendors who use, automated tools to scan and analyse your messages to detect harmful or unlawful content. * Analyse users’ log data, device information and usage data to identify and investigate suspicious behaviour, fraudulent activity or violations of our policies or Terms. * Conduct , as appropriate.",
+    "expected": []
+  },
+  {
+    "id": "test-011",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:TikTok-Terms_of_Service",
+    "text": "_In short: In the future we may sell all or part of our business or re-organise it.",
+    "expected": []
+  },
+  {
+    "id": "test-012",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Pinterest-Privacy_Policy",
+    "text": "In your settings, select 'Delete your data and account' and follow the instructions. * Opt out of ‘targeted advertising’, ‘sharing’ or ‘sale’: As explained above some of our activities may constitute ‘targeted advertising’, ‘sharing’ or ‘selling’ as those terms are defined under certain state privacy laws in the USA.",
+    "expected": ["cross-site-tracking", "data-sale-sharing", "deletion-right"]
+  },
+  {
+    "id": "test-013",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:X-Privacy_Policy",
+    "text": "We may share, sell, or transfer information about you in connection with a merger, acquisition, reorganization, sale of assets, or bankruptcy.",
+    "expected": []
+  },
+  {
+    "id": "test-014",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Deezer-Privacy_Policy",
+    "text": "Si vous utilisez notre service gratuit, nous utilisons vos données pour établir votre profil publicitaire d’utilisateur, afficher des publicités ciblées pour des produits, services ou contenus de tiers sur nos sites ou applications, vous exclure de certaines campagnes publicitaires et définir un plafonnement afin de ne pas présenter la même publicité de manière trop répétitive.",
+    "expected": []
+  },
+  {
+    "id": "test-015",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Deezer-Privacy_Policy",
+    "text": "Si vous utilisez notre service gratuit, nous utilisons également votre profil publicitaire pour afficher des publicités ciblées pour Deezer sur nos sites et applications ou sur ceux de tiers, vous exclure de certaines campagnes publicitaires et définir un plafonnement afin de ne pas vous présenter la même publicité de manière trop répétitive.",
+    "expected": ["cross-site-tracking"]
+  },
+  {
+    "id": "test-016",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Deezer-Privacy_Policy",
+    "text": "Si vous utilisez notre service gratuit, nous utilisons votre profil publicitaire d’utilisateur pour afficher des publicités ciblées pour Deezer sur notre site Internet ou notre application ou sur des sites ou des applications de tiers, pour vous exclure de certaines campagnes publicitaires et pour définir un plafonnement afin de ne pas présenter la même publicité de manière trop répétitive.",
+    "expected": ["cross-site-tracking"]
+  },
+  {
+    "id": "test-017",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Deezer-Privacy_Policy",
+    "text": "Si vous utilisez notre service gratuit, nous utilisons vos données pour créer votre profil publicitaire, afficher des publicités ciblées pour des produits ou services tiers sur nos sites et applications, vous exclure de certaines campagnes publicitaires et définir un plafonnement afin de ne pas vous présenter la même annonce trop répétitivement.",
+    "expected": []
+  },
+  {
+    "id": "test-018",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:X-Privacy_Policy",
+    "text": "Similarly, to improve your experience, we work with third-party partners to display their video content on X or to allow cross-platform sharing.",
+    "expected": []
+  },
+  {
+    "id": "test-019",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:TikTok-Terms_of_Service",
+    "text": "* You are responsible for the content you make available on the Platform and you should have all the rights needed to create, input, generate, post or share it. * Content you create, input, generate, post or share via one TikTok service may be automatically shared across the Platform. * We review content both proactively and reactively.",
+    "expected": []
+  },
+  {
+    "id": "test-020",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:X-Privacy_Policy",
+    "text": "Just as you use X to seamlessly participate in global conversations with people in countries all over the world, X must move information across borders and to different countries around the world to support the safe and reliable service you depend on.",
+    "expected": ["transfer-outside-eu"]
+  },
+  {
+    "id": "test-021",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-General_Conditions_of_Sale",
+    "text": "« Trajet en Train» désigne le trajet faisant l’objet d’une Annonce de Train sur la Plateforme et pour lequel BlaBlaCar propose des places.",
+    "expected": []
+  },
+  {
+    "id": "test-022",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-General_Conditions_of_Sale",
+    "text": "Paiement du Prix du Billet de Bus à l’Autocariste ou du Billet de Train à BlaBlaCar",
+    "expected": []
+  },
+  {
+    "id": "test-023",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-General_Conditions_of_Sale",
+    "text": "« Prestations » désigne la ou les prestation(s) de transport souscrite(s) par le Passager d’un Trajet en Bus ou en Train et fournies par l’Autocariste ou l’Entreprise ferroviaire ;",
+    "expected": []
+  },
+  {
+    "id": "test-024",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-General_Conditions_of_Sale",
+    "text": "Les Prestations sont régies par les CGV Train concernées, en fonction du Trajet sélectionné par le Client, lesquelles CGV Train doivent être acceptées par le Client avant de passer la Commande.",
+    "expected": []
+  },
+  {
+    "id": "test-025",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Pinterest-Privacy_Policy",
+    "text": "Here are some ways in which Pinterest uses your information in order to improve its products and services, including to offer new features: * As part of improving the existing search feature, Pinterest uses machine learning technology to categorise images in Pins into different .",
+    "expected": []
+  },
+  {
+    "id": "test-026",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:X-Privacy_Policy",
+    "text": "We may use the information we collect and publicly available information to help train our machine learning or artificial intelligence models for the purposes outlined in this policy.",
+    "expected": ["ai-training"]
+  },
+  {
+    "id": "test-027",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Pinterest-Privacy_Policy",
+    "text": "We also offer features supported by generative artificial intelligence to enable our advertisers to add limited content to their ads.",
+    "expected": []
+  },
+  {
+    "id": "test-028",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:TikTok-Terms_of_Service",
+    "text": "4.10 Using our generative AI-enabled features",
+    "expected": []
+  },
+  {
+    "id": "test-029",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Vinted-General_Conditions_of_Sale",
+    "text": "Pour savoir comment fonctionnent les médiateurs ou les centres d’arbitrage autorisés au Portugal, cliquez sur ici. * La Commission européenne a mis en place une plateforme de résolution en ligne des litiges afin de recueillir les éventuelles plaintes des consommateurs à la suite d’un achat en ligne et de les transmettre aux médiateurs nationaux compétents.",
+    "expected": []
+  },
+  {
+    "id": "test-030",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Vinted-General_Conditions_of_Sale",
+    "text": "Dans le cas où l’enjeu de ce litige porterait sur une valeur économique inférieure à 5 000,00 EUR, le prestataire sera tenu d’accepter l’intervention d’un centre de médiation ou d’arbitrage si l’Utilisateur décide de recourir à ce mode de règlement.",
+    "expected": []
+  },
+  {
+    "id": "test-031",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:X-Terms_of_Service",
+    "text": "The arbitrator shall have no authority to consolidate claims or to preside over any form of class, collective, or representative proceeding.",
+    "expected": ["class-action-waiver"]
+  },
+  {
+    "id": "test-032",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:X-Privacy_Policy",
+    "text": "As part of our participation in the DPF, if you have a dispute with us about our adherence to the DPF Principles, we will seek to resolve it through our internal complaint resolution process, alternatively through the US-based independent dispute resolution body JAMS, and under certain conditions, through the DPF Arbitration Process following the procedures and subject to the conditions described in Annex 1 to the DPF Principles.",
+    "expected": []
+  },
+  {
+    "id": "test-033",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:X-Terms_of_Service",
+    "text": "Except as required by law, the arbitration shall be confidential and neither a party nor the arbitrator may disclose the existence, content, or results of any arbitration hereunder without the prior written consent of all parties.",
+    "expected": ["mandatory-arbitration"]
+  },
+  {
+    "id": "test-034",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:X-Terms_of_Service",
+    "text": "The choice of law, forum selection, and arbitration provisions of this section shall also extend to disputes involving our U.S. corporate affiliates, including but not limited to any U.S.",
+    "expected": []
+  },
+  {
+    "id": "test-035",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Vinted-General_Conditions_of_Sale",
+    "text": "13.2 VINTED peut, à tout moment, publier des Nouveautés ou d’autres éléments de communication concernant des offres à court et long terme publiés sur le Site, des concours, des campagnes, des jeux ou des promotions, ou mettre à disposition de certains ou de tous les Utilisateurs des offres spéciales, limitées dans le temps ou exclusives, conformes aux lois nationales (collectivement les Promotions).",
+    "expected": []
+  },
+  {
+    "id": "test-036",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Reddit-Privacy_Policy",
+    "text": "In this privacy policy, we want to help you understand how and why Reddit (“Reddit,” “we” or “us”) collects, uses, and shares information about you when you use our websites, mobile apps, widgets, APIs, emails, and other online products and services (collectively, the \"Services\") or when you otherwise interact with us or receive a communication from us.",
+    "expected": []
+  },
+  {
+    "id": "test-037",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Twitch-Terms_of_Service",
+    "text": "In addition to the User Content, Twitch may provide other third-party content on the Twitch Services (collectively, the “Third-Party Content”).",
+    "expected": []
+  },
+  {
+    "id": "test-038",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:X-Terms_of_Service",
+    "text": "The parties agree that any arbitration shall be conducted on an individual basis only, and not as a class, collective, or representative action.",
+    "expected": ["class-action-waiver"]
+  },
+  {
+    "id": "test-039",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:X-Terms_of_Service",
+    "text": "* To the extent permitted by applicable law, you agree to waive any right to bring a class action or other representative action.",
+    "expected": ["class-action-waiver"]
+  },
+  {
+    "id": "test-040",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Doctolib-Terms_of_Service",
+    "text": "notamment afin de prendre en compte toute modification du Site,",
+    "expected": []
+  },
+  {
+    "id": "test-041",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Qobuz-Privacy_Policy",
+    "text": "Xandrie tient à vous informer que le non-renseignement ou la modification de vos données sont susceptibles d’avoir des conséquences dans le traitement de certaines demandes dans le cadre de l’exécution des relations contractuelles, et que votre demande au titre de l’exercice de vos droits sera conservée à des fins de suivi.",
+    "expected": []
+  },
+  {
+    "id": "test-042",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-General_Conditions_of_Sale",
+    "text": "(i) reproduire, modifier, adapter, distribuer, représenter publiquement, diffuser la Plateforme, les Services et leur contenu, à l’exception de ce qui est expressément autorisé par BlaBlaCar ;",
+    "expected": []
+  },
+  {
+    "id": "test-043",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Deezer-Privacy_Policy",
+    "text": "Vous pouvez modifier ou corriger vos informations de contact (nom, adresse e-mail, numéro de téléphone, identifiants sociaux, âge et genre) et votre contenu utilisateur (photos) directement dans votre profil utilisateur, et vous pouvez modifier votre mode de paiement dans vos paramètres de souscription.",
+    "expected": []
+  },
+  {
+    "id": "test-044",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:LinkedIn-Terms_of_Service",
+    "text": "We may modify this Contract, our Privacy Policy and our Cookie Policy from time to time.",
+    "expected": []
+  },
+  {
+    "id": "test-045",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Twitch-Terms_of_Service",
+    "text": "To the fullest extent permitted by applicable law, Twitch reserves the right to remove, screen, or otherwise moderate any User Content posted or stored on the Twitch Services at any time and without notice, including where such User Content violates these Terms of Service or applicable law, and you are solely responsible for creating backup copies of and replacing any User Content you post or store on the Twitch Services at your sole cost and expense.",
+    "expected": []
+  },
+  {
+    "id": "test-046",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Twitch-Terms_of_Service",
+    "text": "The Terms of Service, which incorporate the Guidelines, is the entire agreement between you and Twitch relating to the subject matter herein and will not be modified except by a writing signed by authorized representatives of both parties, or by a change to these Terms of Service made by Twitch as set forth in Section 6 above.",
+    "expected": []
+  },
+  {
+    "id": "test-047",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Twitch-Terms_of_Service",
+    "text": "Modification of these Terms of Service * 7.",
+    "expected": []
+  },
+  {
+    "id": "test-048",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Doctolib-Terms_of_Service",
+    "text": "de renouvellement et (iv) tout type d’informations relative aux",
+    "expected": []
+  },
+  {
+    "id": "test-049",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:X-Privacy_Policy",
+    "text": "To allow you to make a payment or send money using X features or services, including through an intermediary, we may receive information about your transaction such as when it was made, when a subscription is set to expire or auto-renew, and amounts paid or received.",
+    "expected": []
+  },
+  {
+    "id": "test-050",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Tumblr-Terms_of_Service",
+    "text": "Some Paid Services on Tumblr automatically renew as recurring subscriptions (“Subscriptions”).",
+    "expected": ["auto-renewal"]
+  },
+  {
+    "id": "test-051",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Tumblr-Terms_of_Service",
+    "text": "If you subscribed during a promotion, used a coupon code, or otherwise received a discount, your Subscription will automatically renew for the full Subscription Fee at the end of the discount period.",
+    "expected": ["auto-renewal"]
+  },
+  {
+    "id": "test-052",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:LinkedIn-Terms_of_Service",
+    "text": "To avoid future charges, cancel before the renewal date.",
+    "expected": ["auto-renewal"]
+  },
+  {
+    "id": "test-053",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Doctolib-Terms_of_Service",
+    "text": "L’Utilisateur conserve toujours le choix des Acteurs de santé qu’il",
+    "expected": []
+  },
+  {
+    "id": "test-054",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Deezer-Privacy_Policy",
+    "text": "Cette Notice d’information sur la vie privée est donc conçue pour vous fournir des informations transparentes et significatives sur la manière dont nous collectons, utilisons, conservons, protégeons et partageons vos données, et sur la manière dont vous pouvez exercer vos droits sur celles-ci.",
+    "expected": []
+  },
+  {
+    "id": "test-055",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Deezer-Privacy_Policy",
+    "text": "La présente Politique de confidentialité est conçue pour vous fournir des informations transparentes et importantes sur la manière dont nous collectons, utilisons, conservons, protégeons et partageons vos données, et sur la manière dont vous pouvez exercer vos droits à cet égard.",
+    "expected": []
+  },
+  {
+    "id": "test-056",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-General_Conditions_of_Sale",
+    "text": "En utilisant une telle fonctionnalité, vous comprenez que BlaBlaCar aura accès, publiera sur la Plateforme et conservera certaines informations de votre Compte Facebook.",
+    "expected": []
+  },
+  {
+    "id": "test-057",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:X-Terms_of_Service",
+    "text": "You retain ownership and rights to any of your Content you post or share, and you provide us with a broad, royalty-free license to make your Content available to the rest of the world and to let others do the same.",
+    "expected": ["content-license-broad"]
+  },
+  {
+    "id": "test-058",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Tumblr-Terms_of_Service",
+    "text": "You retain ownership you have of any intellectual property you post to Tumblr.",
+    "expected": []
+  },
+  {
+    "id": "test-059",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:TikTok-Terms_of_Service",
+    "text": "You must take reasonable steps to keep your account password secure and must not disclose it to any third party.",
+    "expected": []
+  },
+  {
+    "id": "test-060",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Tumblr-Terms_of_Service",
+    "text": "Users retain ownership and/or other applicable rights in User Content, and Tumblr and/or third parties retain ownership and/or other applicable rights in all Content other than User Content.",
+    "expected": []
+  },
+  {
+    "id": "test-061",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Vinted-General_Conditions_of_Sale",
+    "text": "Le Vendeur doit avoir le droit de transférer la propriété de l’Article;",
+    "expected": []
+  },
+  {
+    "id": "test-062",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Vinted-General_Conditions_of_Sale",
+    "text": "15.8 VINTED peut, sous réserve des lois applicables en matière de protection des données à caractère personnel, transférer et/ou céder tous les droits et obligations découlant des présentes Conditions Générales à un tiers, notamment en cas de transfert d’un secteur d’activité, de fusion par création d’une nouvelle société, de fusion par absorption, de scission ou de tout changement de contrôle affectant VINTED, à condition que cela ne réduise pas la protection des droits du consommateur.",
+    "expected": []
+  },
+  {
+    "id": "test-063",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Vinted-General_Conditions_of_Sale",
+    "text": "L’Utilisateur a également la possibilité de demander au prestataire de services de paiement de transférer les fonds stockés sur son porte-monnaie électronique vers son compte bancaire personnel, sans frais de transfert.",
+    "expected": []
+  },
+  {
+    "id": "test-064",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Vinted-General_Conditions_of_Sale",
+    "text": "Les Utilisateurs peuvent transférer des fonds de leur porte-monnaie électronique vers leur compte bancaire.",
+    "expected": []
+  },
+  {
+    "id": "test-065",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Tumblr-Terms_of_Service",
+    "text": "Tumblr's servers and operations are, however, located in the United States, and Tumblr's policies and procedures are based on United States law.",
+    "expected": ["transfer-outside-eu"]
+  },
+  {
+    "id": "test-066",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:LinkedIn-Terms_of_Service",
+    "text": "If you reside outside of the “Designated Countries”, you are entering into this Contract with LinkedIn Corporation (“LinkedIn Corp.”) and LinkedIn Corp. will be the controller of (or business responsible for) your personal data provided to, or collected by or for, or processed in connection with our Services.",
+    "expected": []
+  },
+  {
+    "id": "test-067",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Reddit-Privacy_Policy",
+    "text": "When we transfer the personal data of users in the EEA, UK and/or Switzerland to countries outside these regions, we ensure an adequate level of protection through mechanisms such as adequacy decisions and the Standard Contractual Clauses (with the UK Addendum or Swiss equivalent where applicable), along with the supplementary measures where required.",
+    "expected": ["transfer-outside-eu"]
+  },
+  {
+    "id": "test-068",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Pinterest-Privacy_Policy",
+    "text": "Transferring your information =============================",
+    "expected": []
+  },
+  {
+    "id": "test-069",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Doctolib-Terms_of_Service",
+    "text": "(a) est responsable (i) de l’utilisation qu’il fait, ou que ses Proches",
+    "expected": []
+  },
+  {
+    "id": "test-070",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-General_Conditions_of_Sale",
+    "text": "Dans le cadre d’un Trajet en Covoiturage, le montant de la Participation aux Frais est déterminé par vous, en tant que Conducteur, sous votre seule responsabilité.",
+    "expected": []
+  },
+  {
+    "id": "test-071",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Doctolib-Terms_of_Service",
+    "text": "L’Acteur de santé est seul responsable de sa décision de bloquer la",
+    "expected": []
+  },
+  {
+    "id": "test-072",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Vinted-General_Conditions_of_Sale",
+    "text": "10.8 VINTED décline toute responsabilité quant aux obligations fiscales ou déclaratives qui pourraient découler des activités des Utilisateurs sur le Site.",
+    "expected": ["liability-limitation"]
+  },
+  {
+    "id": "test-073",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Tumblr-Terms_of_Service",
+    "text": "Some jurisdictions may not allow the exclusion of certain warranties or the exclusion/limitation of liability as set forth in Section 13 and 15, so the limitations above may not apply to you.",
+    "expected": []
+  },
+  {
+    "id": "test-074",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Reddit-Terms_of_Service",
+    "text": "Liability will be limited to foreseeable damages arising due to a breach of material contractual obligations typical for this type of contract.",
+    "expected": ["liability-limitation"]
+  },
+  {
+    "id": "test-075",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Reddit-Terms_of_Service",
+    "text": "Reddit isn’t liable for damages that result from a non-material breach of any other applicable duty of care.",
+    "expected": ["liability-limitation"]
+  },
+  {
+    "id": "test-076",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:X-Terms_of_Service",
+    "text": "You represent and warrant that you have, or have obtained, all rights, licenses, consents, permissions, power and/or authority necessary to grant the rights granted herein for any Content that you input, submit, create, post, generate, or display on or through the Services.",
+    "expected": []
+  },
+  {
+    "id": "test-077",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Vinted-General_Conditions_of_Sale",
+    "text": "Le prestataire de services de paiement peut également suspendre la capacité de l’Utilisateur à effectuer des transactions à partir de son porte-monnaie électronique (Balance Vinted).",
+    "expected": []
+  },
+  {
+    "id": "test-078",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-General_Conditions_of_Sale",
+    "text": "(iv) suspendre de façon temporaire ou permanente votre Compte.",
+    "expected": []
+  },
+  {
+    "id": "test-079",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-General_Conditions_of_Sale",
+    "text": "Conformément à l’Article 9 des présentes CGU, BlaBlaCar se réserve la possibilité de suspendre votre Compte, limiter votre accès aux Services ou résilier les présentes CGU dans le cas où (i) vous avez reçu au moins trois avis et (ii) la note qui vous a été donnée das un avis ou la moyenne des avis que vous avez reçus est égale ou inférieure à 3, en fonction de la gravité des commentaires laissés par un Membre dans l’avis.",
+    "expected": []
+  },
+  {
+    "id": "test-080",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:SNCF_Connect-General_Conditions_of_Sale",
+    "text": "choix grâce au bouton « résiliation » disponible depuis votre compte client Mon Identifiant SNCF.",
+    "expected": []
+  },
+  {
+    "id": "test-081",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Tumblr-Terms_of_Service",
+    "text": "Upon termination of your access to or ability to use a Service, including but not limited to suspension of your Account on a Service, your right to use or access that Service and any Content will immediately cease.",
+    "expected": []
+  },
+  {
+    "id": "test-082",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Reddit-Terms_of_Service",
+    "text": "You may terminate these Terms at any time and for any reason by deleting your Account and discontinuing use of all Services.",
+    "expected": []
+  },
+  {
+    "id": "test-083",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Tumblr-Terms_of_Service",
+    "text": "Either party may terminate this Agreement at any time by notifying the other party.",
+    "expected": ["termination-discretion"]
+  },
+  {
+    "id": "test-084",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:TikTok-Terms_of_Service",
+    "text": "Unless we agree otherwise, you must not create an account if we have previously terminated an account in your name for breaching these Terms.",
+    "expected": []
+  },
+  {
+    "id": "test-085",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Vinted-General_Conditions_of_Sale",
+    "text": "Dans le cas où VINTED transférait et/ou céderait à un tiers les droits et obligations découlant des présentes Conditions Générales, VINTED devrait informer les Utilisateurs de ce transfert et/ou de cette cession 15 jours à l’avance et l’Utilisateur a le droit de mettre fin immédiatement à sa relation et de fermer son compte auprès de VINTED.",
+    "expected": []
+  },
+  {
+    "id": "test-086",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Vinted-General_Conditions_of_Sale",
+    "text": "11.5 L’Utilisateur s’engage à préserver la confidentialité des identifiants de connexion et du mot de passe de son Compte et à ne pas les divulguer à des tiers (à l’exception des personnes que l’Utilisateur autoriserait à utiliser ses identifiants et son mot de passe).",
+    "expected": []
+  },
+  {
+    "id": "test-087",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Deezer-Privacy_Policy",
+    "text": "Enfin, nous pouvons partager vos données avec nos sociétés mères et filiales, avec d’autres sociétés en cas d’acquisition, de fusion ou de vente, ou avec les forces de l’ordre.",
+    "expected": ["partner-sharing"]
+  },
+  {
+    "id": "test-088",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:SNCF_Connect-General_Conditions_of_Sale",
+    "text": "émetteur, seules les Conditions Spécifiques du Partenaire concerné pouvant prévoir un",
+    "expected": []
+  },
+  {
+    "id": "test-089",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:X-Privacy_Policy",
+    "text": "You can control whether X shares your personal information with these partners by using the “Data sharing with business partners” option in your Privacy and Safety settings.",
+    "expected": ["partner-sharing"]
+  },
+  {
+    "id": "test-090",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:X-Terms_of_Service",
+    "text": "TO THE EXTENT PERMITTED BY LAW, YOU ALSO WAIVE THE RIGHT TO PARTICIPATE AS A PLAINTIFF OR CLASS MEMBER IN ANY PURPORTED CLASS ACTION, COLLECTIVE ACTION, OR REPRESENTATIVE ACTION PROCEEDING AGAINST OUR CORPORATE AFFILIATES, INCLUDING BUT NOT LIMITED TO ANY SPACEXAI, CURSOR, OR SPACEX ENTITY.",
+    "expected": ["class-action-waiver"]
+  },
+  {
+    "id": "test-091",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Pinterest-Privacy_Policy",
+    "text": "We customise the ads we show you by identifying your interests based on your off-site activities, as well as by using information we receive from ad partners or other third parties.",
+    "expected": ["cross-site-tracking"]
+  },
+  {
+    "id": "test-092",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:X-Terms_of_Service",
+    "text": "The choice of law and forum selection provisions of this paragraph shall also extend to disputes involving our corporate affiliates based in the European Union, EFTA States, or the United Kingdom, including any SpaceXAI, Cursor, or SpaceX entities, who are intended third-party beneficiaries of this paragraph and who also consent to jurisdiction and venue in the courts specified in this paragraph.",
+    "expected": []
+  },
+  {
+    "id": "test-093",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:SNCF_Connect-General_Conditions_of_Sale",
+    "text": "soit, par quelque moyen que ce soit, ou exploiter de quelque manière que ce soit, tout ou partie du",
+    "expected": []
+  },
+  {
+    "id": "test-094",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:SNCF_Connect-General_Conditions_of_Sale",
+    "text": "DROIT APPLICABLE ET JURIDICTIONS COMPÉTENTES..........................................................",
+    "expected": []
+  },
+  {
+    "id": "test-095",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Vinted-General_Conditions_of_Sale",
+    "text": "L’usage par l’Utilisateur des Services ou les Contenus publiés par l’Utilisateur enfreignent manifestement une loi, réglementation ou règle relative à la sécurité publique ou sont susceptibles d’avoir des conséquences graves sur la santé, la sécurité ou les intérêts économiques légitimes de VINTED, d’autres Utilisateurs, d’Utilisateurs Professionnels ou de tiers.",
+    "expected": []
+  },
+  {
+    "id": "test-096",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Doctolib-Terms_of_Service",
+    "text": "Doctolib SAS – 54 quai Charles Pasqua 92300 Levallois Perret – Contact : www.doctolib.fr/help – RCS : 794 598 813",
+    "expected": []
+  },
+  {
+    "id": "test-097",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Twitch-Terms_of_Service",
+    "text": "BY DOWNLOADING, INSTALLING, OR OTHERWISE USING THE TWITCH SERVICES, YOU REPRESENT THAT YOU ARE THE MINIMUM AGE, THAT YOUR PARENT OR LEGAL GUARDIAN AGREES TO BE BOUND BY THESE TERMS OF SERVICE IF YOU ARE BETWEEN THE MINIMUM AGE AND THE AGE OF LEGAL MAJORITY IN YOUR JURISDICTION OF RESIDENCE, AND THAT YOU HAVE NOT BEEN PREVIOUSLY REMOVED FROM AND ARE NOT PROHIBITED FROM RECEIVING THE TWITCH SERVICES.",
+    "expected": []
+  },
+  {
+    "id": "test-098",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Reddit-Terms_of_Service",
+    "text": "Instead, in such jurisdictions, the exclusions and limitations below shall apply only to the extent permitted by the laws of such jurisdictions.",
+    "expected": []
+  },
+  {
+    "id": "test-099",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:X-Terms_of_Service",
+    "text": "You may use the Services only if you agree to form a binding contract with us and are not a person barred from receiving services under the laws of the applicable jurisdiction.",
+    "expected": []
+  },
+  {
+    "id": "test-100",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Pinterest-Privacy_Policy",
+    "text": "When a user submits a complaint to Pinterest, Pinterest retains limited personal data of the complainant which includes their name, username, and user ID associated with their email address, plus the content of support tickets for two years. * To respond to requests from law enforcement authorities such as the police or courts: For example, we retain/preserve your information for as long as is reasonably necessary where we receive a legal request for example a preservation order or search warrant related to your account.",
+    "expected": []
+  },
+  {
+    "id": "test-101",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Vinted-General_Conditions_of_Sale",
+    "text": "VINTED n’achète ni ne vend les Articles figurant sur le Site.",
+    "expected": []
+  },
+  {
+    "id": "test-102",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Twitch-Terms_of_Service",
+    "text": "Unless expressly permitted in writing by Twitch, you may not sell, rent, lease, transfer, share, or provide access to your account to anyone else, including without limitation, charging anyone for access to administrative rights on your account.",
+    "expected": []
+  },
+  {
+    "id": "test-103",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Doctolib-Terms_of_Service",
+    "text": "suppression du Document étant définitive.",
+    "expected": []
+  },
+  {
+    "id": "test-104",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Doctolib-Terms_of_Service",
+    "text": "de santé, il doit formuler une demande expresse de suppression",
+    "expected": []
+  },
+  {
+    "id": "test-105",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Doctolib-Terms_of_Service",
+    "text": "suppression par l’Utilisateur d’un Document précédemment",
+    "expected": []
+  },
+  {
+    "id": "test-106",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:SNCF_Connect-General_Conditions_of_Sale",
+    "text": "destination finale et/ou (2) de suppression d’une des correspondances de votre trajet.",
+    "expected": []
+  },
+  {
+    "id": "test-107",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:TikTok-Terms_of_Service",
+    "text": "Details on how you can delete your account are covered under 'Your rights', above (Section 6.1).",
+    "expected": ["deletion-right"]
+  },
+  {
+    "id": "test-108",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Reddit-Privacy_Policy",
+    "text": "Users in the EEA, Switzerland, and UK have the right to request access to, rectification of, or erasure of their personal data; to data portability in certain circumstances; to request restriction of processing; to object to processing; and to withdraw consent for processing where they have previously provided consent.",
+    "expected": ["deletion-right"]
+  },
+  {
+    "id": "test-109",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Tumblr-Terms_of_Service",
+    "text": "Note also that this license to your User Content continues even if you stop using the Services, primarily because of the social nature of Content shared through Tumblr’s Services - when you post something publicly, others may choose to comment on it, making your User Content part of a social conversation that can’t later be erased without retroactively censoring the speech of others.",
+    "expected": ["content-license-broad"]
+  },
+  {
+    "id": "test-110",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Tumblr-Terms_of_Service",
+    "text": "We're also going to make it a practice to post old versions so it's easy to see changes/additions/deletions.",
+    "expected": []
+  },
+  {
+    "id": "test-111",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Vinted-General_Conditions_of_Sale",
+    "text": "VINTED pourra restreindre et/ou bloquer le Compte d’un Utilisateur, après en avoir informé cet Utilisateur par écrit et respecté un délai de préavis raisonnable, dans le cas où cet Utilisateur :",
+    "expected": []
+  },
+  {
+    "id": "test-112",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Vinted-General_Conditions_of_Sale",
+    "text": "Si l’Utilisateur n’accepte pas les nouvelles Conditions Générales dans les 30 jours suivant la date de notification d’une modification, VINTED se réserve le droit de restreindre la capacité de l’Utilisateur à utiliser le Site jusqu’à ce que qu’il ait accepté les Conditions Générales modifiées.",
+    "expected": []
+  },
+  {
+    "id": "test-113",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Vinted-General_Conditions_of_Sale",
+    "text": "VINTED peut à tout moment cesser ou suspendre l’exploitation du Site, ou la céder à des tiers, sous réserve d’en informer les Utilisateurs et de respecter un délai de préavis de trente (30) jours.",
+    "expected": []
+  },
+  {
+    "id": "test-114",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Doctolib-Terms_of_Service",
+    "text": "en erreur, Doctolib pourra, immédiatement sans préavis ni",
+    "expected": []
+  },
+  {
+    "id": "test-115",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Tumblr-Terms_of_Service",
+    "text": "We will provide notice to you by posting a revised version of the modified Terms of Service or User Guidelines on the Services, and, in some cases we may provide additional notice to you such as via email, or otherwise through the Services (such as through a notification on your Tumblr Dashboard or in our mobile applications).",
+    "expected": []
+  },
+  {
+    "id": "test-116",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Reddit-Privacy_Policy",
+    "text": "To the extent the law allows it, we will attempt to provide you with prior notice before disclosing your information in response to such a request.",
+    "expected": []
+  },
+  {
+    "id": "test-117",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:TikTok-Terms_of_Service",
+    "text": "For example, we have systems to detect content that breaches our rules and we respond to notices from users and authorities.",
+    "expected": []
+  },
+  {
+    "id": "test-118",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Doctolib-Terms_of_Service",
+    "text": "Avant la fin du Contrat, l’Utilisateur pourra récupérer ses Données",
+    "expected": []
+  },
+  {
+    "id": "test-119",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:SNCF_Connect-General_Conditions_of_Sale",
+    "text": "conditions et avec la même force probante que tout document qui serait établi, reçu ou conservé",
+    "expected": []
+  },
+  {
+    "id": "test-120",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-General_Conditions_of_Sale",
+    "text": "Veuillez noter que les exclusions prévues par la Directive (UE) 2015/2366 du Parlement européen et du Conseil du 25 novembre 2015 concernant les services de paiement dans le marché intérieur énumérées dans l’article 11.4, points (i) et (ii), des Conditions Générales d’Hyperwallet ne s’appliquent pas aux Membres de la Plateforme du fait de leur statut de non professionnels.",
+    "expected": []
+  },
+  {
+    "id": "test-121",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:SNCF_Connect-General_Conditions_of_Sale",
+    "text": "relatives à la fourniture des Prestations sont accessibles au moment de votre Commande.",
+    "expected": []
+  },
+  {
+    "id": "test-122",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:X-Terms_of_Service",
+    "text": "No advice or information, whether oral or written, obtained from the X Entities or through the Services, will create any warranty or representation not expressly made herein.",
+    "expected": []
+  },
+  {
+    "id": "test-123",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-General_Conditions_of_Sale",
+    "text": "Si tel est le cas, BlaBlaCar se réserve le droit de supprimer le Contenu Membre qui a été dûment signalé, d’une manière suffisamment détaillée et claire, et/ou de suspendre immédiatement le Compte signalé.",
+    "expected": []
+  },
+  {
+    "id": "test-124",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Reddit-Terms_of_Service",
+    "text": "We also support the responsible reporting of security vulnerabilities.",
+    "expected": []
+  },
+  {
+    "id": "test-125",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:SNCF_Connect-General_Conditions_of_Sale",
+    "text": "qui vous a été communiquée à l’issue de votre Commande, et indiquée également dans",
+    "expected": []
+  },
+  {
+    "id": "test-126",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-General_Conditions_of_Sale",
+    "text": "Le Client dispose de la possibilité de sauvegarder des données relatives à une ou des carte(s) bancaire(s) dans son Compte afin de ne pas avoir à saisir systématiquement ces informations lors de paiements ultérieurs.",
+    "expected": []
+  },
+  {
+    "id": "test-127",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Doctolib-Terms_of_Service",
+    "text": "Doctolib ne garantit pas que son annuaire contient l’ensemble des",
+    "expected": []
+  },
+  {
+    "id": "test-128",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:SNCF_Connect-General_Conditions_of_Sale",
+    "text": "Concernant les Prestations visées aux articles 6, 7, 8, 10 et 11 la vente étant directement réalisée",
+    "expected": []
+  },
+  {
+    "id": "test-129",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:TikTok-Terms_of_Service",
+    "text": "You may not transfer your rights or obligations under these Terms.",
+    "expected": []
+  },
+  {
+    "id": "test-130",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:SNCF_Connect-General_Conditions_of_Sale",
+    "text": "Les sommes dont le remboursement est dû au titre d’une Commande ainsi annulée seront",
+    "expected": []
+  },
+  {
+    "id": "test-131",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:SNCF_Connect-General_Conditions_of_Sale",
+    "text": "https://www.diplomatie.gouv.fr/fr/information-par-pays",
+    "expected": []
+  },
+  {
+    "id": "test-132",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:X-Privacy_Policy",
+    "text": "If you live in Switzerland, you can also contact our appointed representative at the following address:",
+    "expected": []
+  },
+  {
+    "id": "test-133",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:Reddit-Privacy_Policy",
+    "text": "International Data Transfers ----------------------------",
+    "expected": []
+  },
+  {
+    "id": "test-134",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-General_Conditions_of_Sale",
+    "text": "BlaBlaCar et/ou TotalEnergies Marketing France se réservent la possibilité à tout moment de modifier, suspendre ou mettre fin à cette offre sous réserve de vous en informer.",
+    "expected": []
+  },
+  {
+    "id": "test-135",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-General_Conditions_of_Sale",
+    "text": "« Site » désigne le site internet accessible à l’adresse www.blablacar.fr ;",
+    "expected": []
+  },
+  {
+    "id": "test-136",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:LinkedIn-Terms_of_Service",
+    "text": "Comply with all applicable laws, including, without limitation, privacy laws, intellectual property laws, anti-spam laws, export control laws, laws governing the content shared, and other applicable laws and regulatory requirements;",
+    "expected": []
+  },
+  {
+    "id": "test-137",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Vinted-General_Conditions_of_Sale",
+    "text": "Seuls les types spécifiques de Vendeurs professionnels, tels que définis dans les Conditions d’Utilisation pour les Utilisateurs Professionnels, sont autorisés à négocier sur Vinted.",
+    "expected": []
+  },
+  {
+    "id": "test-138",
+    "set": "test",
+    "lang": "en",
+    "source": "ota-pga:X-Terms_of_Service",
+    "text": "In the event that any provision of these Terms is held to be invalid or unenforceable, then that provision will be limited or eliminated to the minimum extent necessary, and the remaining provisions of these Terms will remain in full force and effect.",
+    "expected": []
+  },
+  {
+    "id": "test-139",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:SNCF_Connect-General_Conditions_of_Sale",
+    "text": "même en cas d’annulation de vos billets.",
+    "expected": []
+  },
+  {
+    "id": "test-140",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:Vinted-General_Conditions_of_Sale",
+    "text": "Dans le cas où vous devenez Vendeur Professionnel, VINTED traite également les données vous concernant conformément à la Politique de Confidentialité.",
+    "expected": []
+  },
+  {
+    "id": "test-141",
+    "set": "test",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-General_Conditions_of_Sale",
+    "text": "À compter de la Confirmation de la Réservation, BlaBlaCar vous transmet les coordonnées téléphoniques du Conducteur (si vous êtes Passager) ou du Passager (si vous êtes Conducteur), dans le cas où le Membre a donné son accord à la divulgation de son numéro de téléphone.",
+    "expected": []
+  }
+]

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "case-unlimited-retention-en",
+    "lang": "en",
+    "expected": ["unlimited-retention"],
+    "source": "ota-pga:Snapchat-Terms_of_Service",
+    "url": "https://raw.githubusercontent.com/OpenTermsArchive/pga-versions/main/Snapchat/Terms%20of%20Service.md",
+    "text": "The licences granted by you for Public Content continue for so long as the Public Content is on the Services and for a reasonable period of time after you remove or delete the Public Content from the Services (provided we may retain server copies of your Public Content indefinitely).",
+    "set": "cases",
+    "retrieved": "2026-12-16"
+  },
+  {
+    "id": "case-class-action-fr",
+    "lang": "fr",
+    "expected": ["class-action-waiver"],
+    "source": "ota-france:Spotify-Terms_of_Service",
+    "url": "https://raw.githubusercontent.com/OpenTermsArchive/france-versions/main/Spotify/Terms%20of%20Service.md",
+    "text": "DANS LES CAS OÙ LA LOI APPLICABLE LE PERMET, VOUS ET SPOTIFY CONVENEZ QUE CHACUN D'ENTRE VOUS PEUT PRÉSENTER DES RÉCLAMATIONS À L'ENCONTRE DE L'AUTRE UNIQUEMENT EN VOTRE QUALITÉ INDIVIDUELLE ET NON EN TANT QUE DEMANDEUR OU MEMBRE D'UN GROUPE DANS LE CADRE D'UNE ACTION PRÉSUMÉE D'UN GROUPE OU D'UN REPRÉSENTANT.",
+    "set": "cases",
+    "retrieved": "2026-12-16"
+  },
+  {
+    "id": "case-no-ai-training-en-1",
+    "lang": "en",
+    "expected": ["no-ai-training"],
+    "source": "ota-contrib:Gumb-Privacy_Policy",
+    "url": "https://raw.githubusercontent.com/OpenTermsArchive/contrib-versions/main/Gumb/Privacy%20Policy.md",
+    "text": "Your data is not used to train AI models.",
+    "set": "cases",
+    "retrieved": "2026-12-16"
+  },
+  {
+    "id": "case-no-ai-training-en-2",
+    "lang": "en",
+    "expected": ["no-ai-training"],
+    "source": "ota-contrib:Jottacloud-Privacy_Policy",
+    "url": "https://raw.githubusercontent.com/OpenTermsArchive/contrib-versions/main/Jottacloud/Privacy%20Policy.md",
+    "text": "Face data stays in your account, is processed on our own servers in Norway, and is not used to train AI models.",
+    "set": "cases",
+    "retrieved": "2026-12-16"
+  },
+  {
+    "id": "case-no-ai-training-en-3",
+    "lang": "en",
+    "expected": ["no-ai-training"],
+    "source": "ota-contrib:Dune-Privacy_Policy",
+    "url": "https://raw.githubusercontent.com/OpenTermsArchive/contrib-versions/main/Dune/Privacy%20Policy.md",
+    "text": "Dune does not use Dune AI inputs or outputs to train models.",
+    "set": "cases",
+    "retrieved": "2026-12-16"
+  },
+  {
+    "id": "case-no-ad-tracking-en",
+    "lang": "en",
+    "expected": ["no-ad-tracking"],
+    "source": "ota-contrib:Gofile-Privacy_Policy",
+    "url": "https://raw.githubusercontent.com/OpenTermsArchive/contrib-versions/main/Gofile/Privacy%20Policy.md",
+    "text": "We do not use tracking cookies, advertising cookies, analytics cookies, or any third-party cookies.",
+    "set": "cases",
+    "retrieved": "2026-12-16"
+  },
+  {
+    "id": "case-no-ad-tracking-fr",
+    "lang": "fr",
+    "expected": ["no-ad-tracking"],
+    "source": "site:makinfactory.com",
+    "url": "https://makinfactory.com/",
+    "text": "Le site ne collecte aucune donnée personnelle et n'utilise pas de cookies de suivi.",
+    "set": "cases",
+    "retrieved": "2026-12-16"
+  },
+  {
+    "id": "case-data-stays-in-eu-fr-1",
+    "lang": "fr",
+    "expected": ["data-stays-in-eu"],
+    "source": "ota-france:E.Leclerc-Privacy_Policy",
+    "url": "https://raw.githubusercontent.com/OpenTermsArchive/france-versions/main/E.Leclerc/Privacy%20Policy.md",
+    "text": "Vos Données Personnelles sont hébergées sur des serveurs situés en Union européenne.",
+    "set": "cases",
+    "retrieved": "2026-12-16"
+  },
+  {
+    "id": "case-data-stays-in-eu-fr-2",
+    "lang": "fr",
+    "expected": ["data-stays-in-eu"],
+    "source": "ota-france:Doctolib-Privacy_Policy",
+    "url": "https://raw.githubusercontent.com/OpenTermsArchive/france-versions/main/Doctolib/Privacy%20Policy.md",
+    "text": "L’ENSEMBLE DES DONNÉES À CARACTÈRE PERSONNEL DE SANTÉ SONT HÉBERGÉES AU SEIN DE L’UNION EUROPÉENNE.",
+    "set": "cases",
+    "retrieved": "2026-12-16"
+  },
+  {
+    "id": "case-hedged-eu-hosting-fr",
+    "lang": "fr",
+    "expected": [],
+    "source": "ota-france:Salto-Privacy_Policy",
+    "url": "https://raw.githubusercontent.com/OpenTermsArchive/france-versions/main/Salto/Privacy%20Policy.md",
+    "text": "Dans la mesure du possible, vos données à caractère personnel sont hébergées et traitées au sein de l'Union européenne.",
+    "set": "cases",
+    "retrieved": "2026-12-16"
+  },
+  {
+    "id": "case-notice-before-change-en",
+    "lang": "en",
+    "expected": ["notice-before-change"],
+    "source": "github-site-policy:github-terms-of-service",
+    "url": "https://raw.githubusercontent.com/github/site-policy/main/Policies/github-terms/github-terms-of-service.md",
+    "text": "We will notify our Users of material changes to this Agreement, such as price increases, at least 30 days prior to the change taking effect by posting a notice on our Website or sending email to the primary email address specified in your GitHub account.",
+    "set": "cases",
+    "retrieved": "2026-12-16"
+  },
+  {
+    "id": "case-notice-before-change-fr",
+    "lang": "fr",
+    "expected": ["notice-before-change"],
+    "source": "ota-france:Netflix-Terms_of_Service",
+    "url": "https://raw.githubusercontent.com/OpenTermsArchive/france-versions/main/Netflix/Terms%20of%20Service.md",
+    "text": "En cas de modifications substantielles, nous vous informerons au moins un mois avant que de telles modifications ne deviennent applicables.",
+    "set": "cases",
+    "retrieved": "2026-12-16"
+  }
+]

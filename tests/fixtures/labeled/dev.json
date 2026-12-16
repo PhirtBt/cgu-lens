@@ -1,0 +1,1162 @@
+[
+  {
+    "id": "dev-000",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Netflix-Privacy_Policy",
+    "text": "Cela peut également inclure la personnalisation et l'optimisation des fonctions et fonctionnalités du service (comme la manière dont les recommandations vous sont présentées) et la localisation du contenu Netflix en fonction de votre zone géographique, conformément aux conditions d'octroi de licences de nos partenaires de contenu.",
+    "expected": []
+  },
+  {
+    "id": "dev-001",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Spotify-Terms_of_Service",
+    "text": "Certains Contenus concédés sous licence par Spotify, fournis à Spotify, créés par Spotify ou mis à disposition par Spotify (par exemple, les podcasts) peuvent inclure de la publicité, et Spotify n'est pas responsable de ces publicités.",
+    "expected": ["liability-limitation"]
+  },
+  {
+    "id": "dev-002",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Qobuz-Terms_of_Service",
+    "text": "Plus généralement, les droits d'auteurs et les droits voisins sont réservés et XANDRIE SA est le titulaire ou concessionnaire exclusif de tous les éléments de propriété intellectuelle composant le Site, tels que logos, marques, dessins et modèles, fichiers audio et vidéo, textes, images, technologies et savoir-faire.",
+    "expected": []
+  },
+  {
+    "id": "dev-003",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Spotify-Privacy_Policy",
+    "text": "Étant donné la portée mondiale de notre entreprise, Spotify partage des données personnelles à l'échelle internationale avec les sociétés du groupe Spotify, les sous-traitants et les partenaires lors de l'exécution des activités décrites dans cette Politique.",
+    "expected": ["partner-sharing", "transfer-outside-eu"]
+  },
+  {
+    "id": "dev-004",
+    "set": "dev",
+    "lang": "fr",
+    "source": "fr-nosgestesclimat-cgu",
+    "text": "Nos Gestes Climat est un service public, son code est libre et réutilisable par tout le monde selon la licence MIT, sur ce dépôt de code : https://github.com/datagir/nosgestesclimat-site.",
+    "expected": []
+  },
+  {
+    "id": "dev-005",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-github-terms",
+    "text": "For example, you may be a member of an organization on GitHub with its own terms or license agreements; you may download an application that integrates with GitHub; or you may use GitHub to authenticate to another service.",
+    "expected": []
+  },
+  {
+    "id": "dev-006",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-github-terms",
+    "text": "You may grant additional rights by adopting a license.",
+    "expected": []
+  },
+  {
+    "id": "dev-007",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-github-terms",
+    "text": "If you choose to give us any ideas, know-how, algorithms, code contributions, suggestions, enhancement requests, recommendations or any other feedback for our products or services (collectively, “Feedback”), you acknowledge and agree that GitHub will have a royalty-free, fully paid-up, worldwide, transferable, sub-licensable, irrevocable and perpetual license to implement, use, modify, commercially exploit and/or incorporate the Feedback into our products, services, and documentation.",
+    "expected": ["content-license-broad"]
+  },
+  {
+    "id": "dev-008",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Cdiscount-General_Conditions_of_Sale",
+    "text": "Depuis la France au 39 79 (0,70cts/min + prix de l'appel) du lundi au vendredi de 9h à 20h et le week-end et les jours fériés de 9h à 18h.",
+    "expected": []
+  },
+  {
+    "id": "dev-009",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Cdiscount-General_Conditions_of_Sale",
+    "text": "Depuis l’Espagne au 0800 00 01 17 (numéro gratuit) du lundi au vendredi de 9h à 19h et le samedi de 9h à 18h.",
+    "expected": []
+  },
+  {
+    "id": "dev-010",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Cdiscount-General_Conditions_of_Sale",
+    "text": "- Par téléphone du lundi au vendredi de 9h à 20h et le samedi de 9h à 18h : depuis la France au 09 70 80 90 50 (numéro non surtaxé) ;",
+    "expected": []
+  },
+  {
+    "id": "dev-011",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Cdiscount-General_Conditions_of_Sale",
+    "text": "- Le « _prix de comparaison renseigné par le vendeur de la Marketplace_ » est le prix de référence renseigné par le vendeur de la Marketplace Cdiscount.",
+    "expected": []
+  },
+  {
+    "id": "dev-012",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-automattic-privacy",
+    "text": "Other vendors are listed in our more specific policies (e.g., our Cookie Policy). - Legal and regulatory requirements: We may disclose information about you in response to a subpoena, court order, or other governmental request.",
+    "expected": []
+  },
+  {
+    "id": "dev-013",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-automattic-privacy",
+    "text": "You can learn more about this sharing and how to opt out by clicking the \"Do Not Sell My Personal Information\" link in the footer of our websites, or from the settings page within our apps.",
+    "expected": []
+  },
+  {
+    "id": "dev-014",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-github-terms",
+    "text": "GitHub and our licensors, vendors, agents, and/or our content providers retain ownership of all intellectual property rights of any kind related to the Website and Service.",
+    "expected": []
+  },
+  {
+    "id": "dev-015",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-automattic-privacy",
+    "text": "We require vendors to agree to privacy commitments in order to share information with them.",
+    "expected": []
+  },
+  {
+    "id": "dev-016",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-Privacy_Policy",
+    "text": "7.2 En application du Digital Market Act, les “contrôleurs d'accès” ou “Gatekeepers” dont la liste est maintenue à jour par la Commission Européenne ont besoin de votre consentement pour vous exposer des publicités ciblées.",
+    "expected": []
+  },
+  {
+    "id": "dev-017",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-Privacy_Policy",
+    "text": "Publicité ciblée en ligne ------------------------------",
+    "expected": []
+  },
+  {
+    "id": "dev-018",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-Privacy_Policy",
+    "text": "Nous ne prenons jamais connaissance de vos communications avec d’autres membres de notre communauté à des fins promotionnelles ou de ciblage publicitaire.",
+    "expected": []
+  },
+  {
+    "id": "dev-019",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-Privacy_Policy",
+    "text": "Conformément à la législation applicable et avec votre consentement lorsqu’il est requis, nous pourrons utiliser les données que vous nous fournissez sur notre Plateforme, telles que certaines de vos données de profil et données de navigation, pour vous afficher (ou vous exclure) des publicités ciblées sur les plateformes de médias sociaux ou des sites tiers, selon votre profil et en fonction de vos intérêts ou activités sur notre plateforme.",
+    "expected": ["cross-site-tracking"]
+  },
+  {
+    "id": "dev-020",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-automattic-cookies",
+    "text": "If you are visiting one of our sites from the EU, then we do not set, or allow our ad partners to set, cookies that are used to show you targeted ads before you click to accept.",
+    "expected": ["cross-site-tracking"]
+  },
+  {
+    "id": "dev-021",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-automattic-cookies",
+    "text": "The opt-out works across all websites in our ads program.",
+    "expected": []
+  },
+  {
+    "id": "dev-022",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-automattic-cookies",
+    "text": "For more details on your choices regarding use of your web browsing activity for interest-based advertising visit youronlinechoices.eu (EU based) or optout.aboutads.info (US based).",
+    "expected": []
+  },
+  {
+    "id": "dev-023",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-automattic-cookies",
+    "text": "When you consent in this manner, we and our advertising partners may set third party advertising cookies in order to show you personalized ads on the website you are visiting and, if you are visiting a site in the WordPress.com network, on all websites within that network of sites.",
+    "expected": ["cross-site-tracking"]
+  },
+  {
+    "id": "dev-024",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Cdiscount-General_Conditions_of_Sale",
+    "text": "Tout manquement de l'Abonné et/ou du Bénéficiaire aux CGA entraînera la résiliation de l'Abonnement au Service dans les conditions de l'article 7.1 des CGA et l'annulation consécutive du Partage.",
+    "expected": []
+  },
+  {
+    "id": "dev-025",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Netflix-Terms_of_Service",
+    "text": "(ix) vous livrer aux activités mentionnées précédemment en lien avec l'utilisation, la création, le développement, la modification, l'instruction, l'affinage, l'entraînement, le test, le benchmarking ou la validation de tout outil, modèle, système, algorithme, produit ou autre technologie de machine learning.",
+    "expected": []
+  },
+  {
+    "id": "dev-026",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-Privacy_Policy",
+    "text": "En ce qui concerne la réservation de billets de bus et de train, votre adresse email, votre numéro de document d'identité (si applicable) et les informations relatives aux passagers sont requises.",
+    "expected": []
+  },
+  {
+    "id": "dev-027",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Qobuz-Terms_of_Service",
+    "text": "Les offres d’essai et de découvertes du service que XANDRIE SA peut proposer peuvent également être subordonnées à la saisie d’un moyen de paiement, sans que ces offres n'entraînent aucun prélèvement du Client pendant la durée spécifiée dans l’offre.",
+    "expected": []
+  },
+  {
+    "id": "dev-028",
+    "set": "dev",
+    "lang": "fr",
+    "source": "fr-club1-cgu",
+    "text": "Tout abus peut entraîner la fermeture d’un compte.",
+    "expected": []
+  },
+  {
+    "id": "dev-029",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-github-terms",
+    "text": "You grant GitHub and our Affiliates the right to store, host, archive, parse, display, and make copies of Your Content as necessary to provide, develop, and improve the Service, including by training AI Features, and for the purpose of training, developing, and improving artificial intelligence and machine learning models and technologies of our Affiliates.",
+    "expected": ["ai-training"]
+  },
+  {
+    "id": "dev-030",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-github-terms",
+    "text": "If your use of the Service is governed by a GitHub Customer Agreement or volume licensing agreement, those agreements govern the use of your data in connection with AI Features and Section J.3 does not apply to you.",
+    "expected": []
+  },
+  {
+    "id": "dev-031",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-github-terms",
+    "text": "Output may contain material that resembles code or content in the model's training data or that is subject to third-party copyrights or open source license terms.",
+    "expected": []
+  },
+  {
+    "id": "dev-032",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Spotify-Terms_of_Service",
+    "text": "Une partie qui a l'intention de faire une demande d'arbitrage doit d'abord envoyer un avis écrit du litige à l'autre partie, par courrier recommandé ou Federal Express (signature requise), ou dans le cas où nous n'avons pas votre adresse physique dans nos dossiers, par courrier électronique (l'<< Avis >>).",
+    "expected": []
+  },
+  {
+    "id": "dev-033",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Spotify-Terms_of_Service",
+    "text": "Si vous êtes situé, êtes basé, avez des bureaux ou faites affaire dans une juridiction dans laquelle la présente section 6.3 est exécutoire, les dispositions d'arbitrage obligatoires suivantes s'appliquent à vous :",
+    "expected": ["mandatory-arbitration"]
+  },
+  {
+    "id": "dev-034",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Spotify-Terms_of_Service",
+    "text": "IL N'Y A PAS DE JUGE OU DE JURY EN ARBITRAGE, ET LA RÉVISION PAR UN TRIBUNAL D'UNE SENTENCE ARBITRALE EST LIMITÉE.",
+    "expected": ["mandatory-arbitration"]
+  },
+  {
+    "id": "dev-035",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Spotify-Terms_of_Service",
+    "text": "Droit applicable, arbitrage obligatoire et juridiction",
+    "expected": ["mandatory-arbitration"]
+  },
+  {
+    "id": "dev-036",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Spotify-Terms_of_Service",
+    "text": "Veuillez lire attentivement les présentes Conditions d'utilisation (les << Conditions >>), car elles régissent votre utilisation des services personnalisés de Spotify (y compris l'accès à ces derniers) pour la diffusion de musique en continu et d'autres contenus, y compris tous nos sites Web et applications logicielles qui intègrent les présentes Conditions ou y renvoient (collectivement, le << Service Spotify >>), ainsi que la musique, les vidéos, les podcasts ou autre support mis à disposition par le biais du Service Spotify (le << Contenu >>).",
+    "expected": []
+  },
+  {
+    "id": "dev-037",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Spotify-Privacy_Policy",
+    "text": "Désormais, nous les appellerons collectivement le << Service Spotify >>.",
+    "expected": []
+  },
+  {
+    "id": "dev-038",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Netflix-Privacy_Policy",
+    "text": "* Des Agences de publicité : nous pouvons collecter des informations publicitaires vous concernant depuis d'autres sources pour aider à la diffusion des Publicités, y compris (collectivement désignées « Agences de publicité ») :",
+    "expected": ["cross-site-tracking"]
+  },
+  {
+    "id": "dev-039",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Netflix-Privacy_Policy",
+    "text": "* Les Fournisseurs marketing de Netflix : lorsque nous promouvons Netflix sur des services tiers, certains de ces services, ainsi que les Fournisseurs de services marketing que nous utilisons pour acheter, fournir, optimiser ou mesurer nos actions marketing (collectivement les « Fournisseurs marketing de Netflix ») peuvent recevoir des informations de notre part (par exemple, les étapes effectuées dans le processus d'abonnement à Netflix).",
+    "expected": ["partner-sharing"]
+  },
+  {
+    "id": "dev-040",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-github-terms",
+    "text": "You agree that any non-public Beta Preview information we give you, such as information about a private Beta Preview, will be considered GitHub’s confidential information (collectively, “Confidential Information”), regardless of whether it is marked or identified as such.",
+    "expected": []
+  },
+  {
+    "id": "dev-041",
+    "set": "dev",
+    "lang": "fr",
+    "source": "fr-club1-cgu",
+    "text": "Si le service est indisponible ou si vos données sont perdues, ce sera donc une faute collective.",
+    "expected": []
+  },
+  {
+    "id": "dev-042",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-automattic-privacy",
+    "text": "Throughout this Privacy Policy we'll refer to our websites, mobile applications, and other products and services collectively as \"Services.\" And if you'd like to learn more about which Automattic company is the controller of information about you, take a look at the section below on Controllers and Responsible Companies.",
+    "expected": []
+  },
+  {
+    "id": "dev-043",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-github-terms",
+    "text": "The “Agreement” refers, collectively, to all the terms, conditions, notices contained or referenced in this document (the “Terms of Service” or the \"Terms\") and all other operating rules, policies (including the GitHub Privacy Statement, available at github.com/site/privacy) and procedures that we may publish from time to time on the Website.",
+    "expected": []
+  },
+  {
+    "id": "dev-044",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Cdiscount-General_Conditions_of_Sale",
+    "text": "En cas d'offre d'essai gratuit, la durée de l'essai gratuit sera susceptible d'être modifiée par Cdiscount.",
+    "expected": []
+  },
+  {
+    "id": "dev-045",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Qobuz-Terms_of_Service",
+    "text": "Pendant la durée de ces offres d’essai et de découverte du service de streaming QOBUZ, le Client peut résilier à tout moment son abonnement en cours.",
+    "expected": []
+  },
+  {
+    "id": "dev-046",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Netflix-Terms_of_Service",
+    "text": "Le contenu disponible peut varier selon l'emplacement géographique, être limité par la loi ou par les droits que nos fournisseurs de contenu tiers nous accordent, et être modifié de temps à autre.",
+    "expected": []
+  },
+  {
+    "id": "dev-047",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Qobuz-Terms_of_Service",
+    "text": "Elles sont modifiables par contrat et s'appliquent dès leurs signatures",
+    "expected": []
+  },
+  {
+    "id": "dev-048",
+    "set": "dev",
+    "lang": "fr",
+    "source": "fr-nosgestesclimat-cgu",
+    "text": "L'Utilisateur peut à tout moment cliquer sur le bouton « comprendre le calcul » afin d'en apprendre plus sur le simulateur.",
+    "expected": []
+  },
+  {
+    "id": "dev-049",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-github-terms",
+    "text": "For any other modifications, your continued use of the Website constitutes agreement to our revisions of these Terms of Service.",
+    "expected": ["unilateral-change"]
+  },
+  {
+    "id": "dev-050",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-github-terms",
+    "text": "GitHub has the right to suspend or terminate your access to all or any part of the Website at any time, with or without cause, with or without notice, effective immediately.",
+    "expected": ["termination-discretion"]
+  },
+  {
+    "id": "dev-051",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-github-terms",
+    "text": "We reserve the right, at our sole discretion, to amend these Terms of Service at any time and will update these Terms of Service in the event of any such amendments.",
+    "expected": []
+  },
+  {
+    "id": "dev-052",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Qobuz-Terms_of_Service",
+    "text": "En cas de non-respect du délai de résiliation, l'abonnement sera automatiquement renouvelé.",
+    "expected": ["auto-renewal"]
+  },
+  {
+    "id": "dev-053",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Cdiscount-General_Conditions_of_Sale",
+    "text": "Cette information, délivrée dans des termes clairs et compréhensibles, mentionne, dans un encadré apparent, la date limite de non reconduction._",
+    "expected": []
+  },
+  {
+    "id": "dev-054",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Cdiscount-General_Conditions_of_Sale",
+    "text": "3.3 En cas d'offre promotionnelle portant sur le prix de l'Abonnement au Service lors de la souscription, l'Abonné reconnait que le prix promotionnel n'est applicable que pour la première année de souscription à l'Abonnement et ne saurait s'appliquer en cas de tacite reconduction pour les années suivantes.",
+    "expected": ["auto-renewal"]
+  },
+  {
+    "id": "dev-055",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Cdiscount-General_Conditions_of_Sale",
+    "text": "Dans le cadre d'une tacite reconduction de son Abonnement, le montant de l'Abonnement au Service sera prélevé le jour de la date d'anniversaire de l'Abonnement sur l'une des cartes bancaires enregistrées par l'Abonné dans son Espace Client pour ladite reconduction.",
+    "expected": ["auto-renewal"]
+  },
+  {
+    "id": "dev-056",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-Privacy_Policy",
+    "text": "* 5 ans après votre dernière utilisation de notre Plateforme, si vous n’avez pas fermé votre compte; * 30 jours après la fermeture de votre compte, sauf si vous avez reçu un avis négatif ou un signalement, auquel cas vos données sont conservées pendant 2 ans suivant la fermeture de votre compte.",
+    "expected": []
+  },
+  {
+    "id": "dev-057",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Doctolib-Privacy_Policy",
+    "text": "conservation des Données à caractère personnel.",
+    "expected": []
+  },
+  {
+    "id": "dev-058",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Cdiscount-General_Conditions_of_Sale",
+    "text": "Toute manœuvre répétée ou non du client ayant pour but de bénéficier à tort d’une remise promotionnelle (code promo, bon de réduction etc.), telle que des annulations partielles de commande en vue de conserver indument une remise promotionnelle, sera considérée comme frauduleuse.",
+    "expected": []
+  },
+  {
+    "id": "dev-059",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Spotify-Privacy_Policy",
+    "text": "Conservation des données ---------------------------------------------------------------",
+    "expected": []
+  },
+  {
+    "id": "dev-060",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-github-terms",
+    "text": "We will retain and use your information as necessary to comply with our legal obligations, resolve disputes, and enforce our agreements, but barring legal requirements, we will delete your full profile and the Content of your repositories within 90 days of cancellation or termination (though some information may remain in encrypted backups).",
+    "expected": []
+  },
+  {
+    "id": "dev-061",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-automattic-privacy",
+    "text": "We retain this information for the length of time described in our How Long We Keep Information section.",
+    "expected": []
+  },
+  {
+    "id": "dev-062",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-automattic-privacy",
+    "text": "To determine that period, we take into account a number of factors, like our legal and regulatory obligations (such as equal opportunity obligations) and whether we may need to retain personal data for internal business purposes like analyzing our applicant pool.",
+    "expected": []
+  },
+  {
+    "id": "dev-063",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-automattic-privacy",
+    "text": "(Here are account closure instructions for WordPress.com accounts.) Please keep in mind that we may continue to retain your information after closing your account, as described in How Long We Keep Information above — for example, when that information is reasonably needed to comply with (or demonstrate our compliance with) legal obligations such as law enforcement requests, or reasonably needed for our legitimate business interests.",
+    "expected": []
+  },
+  {
+    "id": "dev-064",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Vinted-Privacy_Policy",
+    "text": "Les prestataires de services suivants étant établis en dehors de l’Espace économique européen, vos données sont par conséquent susceptibles d’être transférées en dehors de l’Espace économique européen.",
+    "expected": ["transfer-outside-eu"]
+  },
+  {
+    "id": "dev-065",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Netflix-Privacy_Policy",
+    "text": "Pour en savoir plus sur nos transferts vers un pays tiers, consultez cet article : help.netflix.com/legal/uk-eea-disclosure-and-international-transfers.",
+    "expected": ["transfer-outside-eu"]
+  },
+  {
+    "id": "dev-066",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-Privacy_Policy",
+    "text": "Vos données sont-elles transférées, comment et où ? -------------------------------------------------------",
+    "expected": []
+  },
+  {
+    "id": "dev-067",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-Privacy_Policy",
+    "text": "Dans un tel cas, nous nous assurons que ce transfert soit effectué en conformité avec la réglementation applicable et garantisse un niveau de protection suffisant de la vie privée et des droits fondamentaux des personnes (notamment par les clauses contractuelles types de la Commission Européenne).",
+    "expected": []
+  },
+  {
+    "id": "dev-068",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-github-terms",
+    "text": "If you are a resident of a country outside the United States, your country’s minimum age may be older; in such a case, you are responsible for complying with your country’s laws. * Your login may only be used by one person — i.e., a single login may not be shared by multiple people.",
+    "expected": []
+  },
+  {
+    "id": "dev-069",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-github-terms",
+    "text": "A paid Organization may only provide access to as many Personal Accounts as your subscription allows. * You may not use GitHub in violation of export control or sanctions laws of the United States or any other applicable jurisdiction.",
+    "expected": []
+  },
+  {
+    "id": "dev-070",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-github-terms",
+    "text": "Except to the extent applicable law provides otherwise, this Agreement between you and GitHub and any access to or use of the Website or the Service are governed by the federal laws of the United States of America and the laws of the State of California, without regard to conflict of law provisions.",
+    "expected": ["foreign-law"]
+  },
+  {
+    "id": "dev-071",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Vinted-Privacy_Policy",
+    "text": "Responsable de la protection des données Vinted :",
+    "expected": []
+  },
+  {
+    "id": "dev-072",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-Privacy_Policy",
+    "text": "Comuto SA (dont le siège social est situé au 84, avenue de la République, 75011 Paris, France), en sa qualité de responsable du traitement, attache une grande importance à la protection et au respect de votre vie privée.",
+    "expected": []
+  },
+  {
+    "id": "dev-073",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Cdiscount-General_Conditions_of_Sale",
+    "text": "Si le bien est réparé dans le cadre de la garantie légale de conformité, le consommateur bénéficie d'une extension de six mois de la garantie initiale.",
+    "expected": []
+  },
+  {
+    "id": "dev-074",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Deezer-Terms_of_Service",
+    "text": "iv) DEEZER ne pourra être tenue pour responsable d’un manquement dans la conservation et la confidentialité du mot de passe du membre hors de son réseau, ni de toute utilisation de son compte par un tiers à qui le membre aurait communiqué ses identifiants et son mot de passe ou qui aurait accédé à ses identifiants ou au compte du membre suite à une faute, maladresse ou négligence du membre.",
+    "expected": ["liability-limitation"]
+  },
+  {
+    "id": "dev-075",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-github-terms",
+    "text": "(2) gives you sole control of the defense and settlement of the claim, demand, suit or proceeding (provided that you may not settle any claim, demand, suit or proceeding unless the settlement unconditionally releases GitHub of all liability); and (3) provides to you all reasonable assistance, at your expense.",
+    "expected": []
+  },
+  {
+    "id": "dev-076",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-github-terms",
+    "text": "GitHub provides the Website and the Service “as is” and “as available,” without warranty of any kind.",
+    "expected": ["liability-limitation"]
+  },
+  {
+    "id": "dev-077",
+    "set": "dev",
+    "lang": "fr",
+    "source": "fr-club1-cgu",
+    "text": "En cas de défaillance, CLUB1 ne peut être tenu pour responsable des dommages indirects tels que pertes d’exploitation, préjudices commerciaux, perte de clientèle, de chiffre d’affaires, de bénéfices ou d’économies prévus, ou de tout autre préjudice indirect.",
+    "expected": ["liability-limitation"]
+  },
+  {
+    "id": "dev-078",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-github-terms",
+    "text": "All provisions of this Agreement which, by their nature, should survive termination _will_ survive termination — including, without limitation: ownership provisions, warranty disclaimers, indemnity, and limitations of liability.",
+    "expected": []
+  },
+  {
+    "id": "dev-079",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Cdiscount-General_Conditions_of_Sale",
+    "text": "Toute période d'immobilisation du bien en vue de sa réparation ou de son remplacement suspend la garantie qui restait à courir jusqu'à la délivrance du bien remis en état.",
+    "expected": []
+  },
+  {
+    "id": "dev-080",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Spotify-Terms_of_Service",
+    "text": "Spotify et vous-même acceptez que tout différend, réclamation ou controverse entre vous et Spotify découlant de ou lié de quelque manière que ce soit à ces accords ou votre relation avec Spotify en tant qu'utilisateur du Service (qu'il s'agisse d'un contrat, d'une responsabilité délictuelle, d'une loi, d'une fraude, d'une fausse déclaration, ou toute autre théorie juridique, et que les réclamations surviennent pendant ou après la résiliation des accords) fasse l'objet d'un arbitrage individuel contraignant.",
+    "expected": ["mandatory-arbitration"]
+  },
+  {
+    "id": "dev-081",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Qobuz-Terms_of_Service",
+    "text": "XANDRIE SA se réserve le droit de résilier ou de suspendre l'accès immédiatement et à tout moment aux comptes principal et secondaires de l’offre DUO, en cas de non-respect des critères d'éligibilité et de non-respect des présentes CGUV.",
+    "expected": ["termination-discretion"]
+  },
+  {
+    "id": "dev-082",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-github-terms",
+    "text": "Upon request, we will make a reasonable effort to provide an Account owner with a copy of your lawful, non-infringing Account contents after Account cancellation, termination, or downgrade.",
+    "expected": []
+  },
+  {
+    "id": "dev-083",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-github-terms",
+    "text": "Our rights under this Agreement will survive any termination of this Agreement.",
+    "expected": []
+  },
+  {
+    "id": "dev-084",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-github-terms",
+    "text": "We will terminate the Accounts of repeat infringers of this policy.",
+    "expected": []
+  },
+  {
+    "id": "dev-085",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Vinted-Privacy_Policy",
+    "text": "Vinted peut partager vos données avec des tiers lors du transfert des obligations et des droits relatifs à la relation contractuelle entre vous et Vinted à ces tiers, conformément aux CG (disponible via le lien www.vinted.fr/terms-and-conditions), en particulier dans le cas du transfert d’un secteur d’activité, d'une fusion par constitution d’une nouvelle société, d'une fusion par absorption, d'une scission ou de tout changement de contrôle qui concerne Vinted.",
+    "expected": []
+  },
+  {
+    "id": "dev-086",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-Privacy_Policy",
+    "text": "Nous n’avons aucun contrôle sur la collecte ou le traitement de vos données mis en œuvre par nos partenaires commerciaux sur leur propre plateforme.",
+    "expected": []
+  },
+  {
+    "id": "dev-087",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Netflix-Privacy_Policy",
+    "text": "Pour en savoir plus sur la façon dont nous partageons et transférons vos données personnelles vers un pays tiers, suivez ce lien : help.netflix.com/legal/uk-eea-disclosure-and-international-transfers.",
+    "expected": ["transfer-outside-eu"]
+  },
+  {
+    "id": "dev-088",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Spotify-Terms_of_Service",
+    "text": "Tout manquement de la part de Spotify ou d'un tiers bénéficiaire à appliquer les présentes Conditions ou toute disposition de celles-ci ne saurait constituer une renonciation au droit de Spotify ou du tiers bénéficiaire concerné de les appliquer.",
+    "expected": []
+  },
+  {
+    "id": "dev-089",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-automattic-cookies",
+    "text": "Advertising cookies enable us and our partners to serve ads and to personalize those ads based on information like visits to our sites and other sites on the Internet.",
+    "expected": ["cross-site-tracking"]
+  },
+  {
+    "id": "dev-090",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-automattic-cookies",
+    "text": "Within the CMP we list as partners all the vendors that participate in the IAB’s Framework.",
+    "expected": []
+  },
+  {
+    "id": "dev-091",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-automattic-cookies",
+    "text": "We operate our ads program in partnership with third party vendors.",
+    "expected": []
+  },
+  {
+    "id": "dev-092",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-automattic-cookies",
+    "text": "This policy specifically explains how we, our partners, and users of our services deploy cookies, as well as the options you have to control them.",
+    "expected": []
+  },
+  {
+    "id": "dev-093",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-Privacy_Policy",
+    "text": "4.11 Conformément à la réglementation applicable, les transactions sont traitées par nos prestataires de services de paiement, respectivement PayPal (Europe) S.à r.l. et Cie, S.C.A., en tant que fournisseur de solution de paiement, établissement de crédit luxembourgeois dûment agréé en vertu de l'article 2 de la loi du 5 avril 1993 relative au secteur financier et par Adyen N.V. , un établissement financier régulé par la banque centrale néerlandaise.",
+    "expected": []
+  },
+  {
+    "id": "dev-094",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Netflix-Privacy_Policy",
+    "text": "Plus précisément, nous conservons les données personnelles aussi longtemps que nécessaire pour nous conformer aux finalités suivantes : pour fournir notre service ; pour administrer et exercer nos activités ; pour étudier, analyser et améliorer nos services ; pour envoyer des messages marketing et informatifs ; pour aider à la diffusion des publicités ; pour des finalités de sécurité, sûreté et prévention des fraudes ; et pour se conformer à la loi et faire appliquer les Conditions d'utilisation de Netflix.",
+    "expected": []
+  },
+  {
+    "id": "dev-095",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Deezer-Terms_of_Service",
+    "text": "Le Site et l’Application sont créés, développés et exploités par la société Deezer SA (ci-après « DEEZER »), Société Anonyme au capital de 1 223 689,41 euros, inscrite au RCS de PARIS sous le n° 898 969 852, et dont le siège social est le 24 rue de Calais 75009 Paris – FRANCE.",
+    "expected": []
+  },
+  {
+    "id": "dev-096",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Doctolib-Privacy_Policy",
+    "text": "du 27 avril 2016 (“RGPD”) et la Loi Informatique et Libertés du 6 janvier 1978 modifiée (“LIL”).",
+    "expected": []
+  },
+  {
+    "id": "dev-097",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-github-terms",
+    "text": "You also grant GitHub and its Affiliates a license to collect and use your Inputs and Outputs to develop, train and improve artificial intelligence and machine learning models and technologies including those that power AI Features, unless (a) you opt out through your account settings, or (b) your use of the Service is governed by a GitHub Customer Agreement or volume licensing agreement.",
+    "expected": ["ai-training"]
+  },
+  {
+    "id": "dev-098",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-github-terms",
+    "text": "However, any claim for injunctive relief with respect to a violation of section D.9 may be brought in any jurisdiction.",
+    "expected": []
+  },
+  {
+    "id": "dev-099",
+    "set": "dev",
+    "lang": "fr",
+    "source": "fr-club1-cgu",
+    "text": "CLUB1 n’exploitera vos données personnelles que dans le cadre de ces 4 finalités:",
+    "expected": []
+  },
+  {
+    "id": "dev-100",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-automattic-privacy",
+    "text": "We do not sell (or share) information through our ads program that identifies you personally, like your name or contact information.",
+    "expected": ["no-data-sale"]
+  },
+  {
+    "id": "dev-101",
+    "set": "dev",
+    "lang": "fr",
+    "source": "fr-club1-cgu",
+    "text": "CLUB1 ne transmettra ni ne revendra vos données personnelles.",
+    "expected": ["no-data-sale", "no-sharing"]
+  },
+  {
+    "id": "dev-102",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Qobuz-Terms_of_Service",
+    "text": "Le Client s'engage par les présentes à ne pas porter atteinte (modification, suppression...) à toutes mesures techniques de protection des droits, à ne pas faire obstacle, modifier, ou supprimer toute information relative au régime des droits sur les produits, ni à encourager ou aider des tiers à effectuer de tels actes.",
+    "expected": []
+  },
+  {
+    "id": "dev-103",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Netflix-Privacy_Policy",
+    "text": "Vous pouvez également faire corriger ou mettre à jour des données personnelles obsolètes ou inexactes, ou demander la suppression des données personnelles que nous détenons à votre sujet.",
+    "expected": ["deletion-right"]
+  },
+  {
+    "id": "dev-104",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Qobuz-Terms_of_Service",
+    "text": "Sauf suppression définitive du compte, tout abonnement reste valable pendant toute la durée de l’offre souscrite ou offerte (mensuelle ou annuelle), même en cas de désabonnement de la part du Client avant la fin de cette période.",
+    "expected": []
+  },
+  {
+    "id": "dev-105",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Cdiscount-General_Conditions_of_Sale",
+    "text": "Le Client bénéficie d’un droit d’accès à ses données, d’un droit de rectification ou d’effacement (« droit à l’oubli ») de ses données, d’un droit à la limitation du traitement, d’un droit à la portabilité de ses données et d’un droit à ne pas faire l’objet d’une décision individuelle automatisée (y compris le profilage).",
+    "expected": ["deletion-right"]
+  },
+  {
+    "id": "dev-106",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-automattic-privacy",
+    "text": "If you are located in certain parts of the world, including some US states and countries that fall under the scope of the European General Data Protection Regulation (aka the \"GDPR\"), you may have certain rights regarding your personal information, like the right to request access to or deletion of your data.",
+    "expected": ["deletion-right"]
+  },
+  {
+    "id": "dev-107",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-automattic-privacy",
+    "text": "As another example, when you delete a post, page, or comment from your WordPress.com site, it stays in your Trash folder for thirty days in case you change your mind and would like to restore that content, because starting from scratch is no fun.",
+    "expected": []
+  },
+  {
+    "id": "dev-108",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-automattic-privacy",
+    "text": "After the thirty days are up, the deleted content may remain on our backups and caches until purged.",
+    "expected": []
+  },
+  {
+    "id": "dev-109",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-automattic-cookies",
+    "text": "To find out more on how to manage and delete cookies, visit aboutcookies.org.",
+    "expected": []
+  },
+  {
+    "id": "dev-110",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Deezer-Terms_of_Service",
+    "text": "La prise en compte de la résiliation sera effective au terme de la période d’abonnement en cours sous réserve que sa notification ait été envoyée au moins 48 (quarante-huit) heures avant son terme, et jusqu’à la date et heure de fin telle qu’indiquée sur le compte de l’Abonné pour une offre d’essai ou de découverte, sauf indication contraire sur le Site.",
+    "expected": []
+  },
+  {
+    "id": "dev-111",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Netflix-Privacy_Policy",
+    "text": "Nous vous informerons de ces changements, conformément à la loi.",
+    "expected": []
+  },
+  {
+    "id": "dev-112",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Qobuz-Terms_of_Service",
+    "text": "De même, XANDRIE SA se réserve le droit, sans préavis ni indemnité, d'arrêter définitivement un service ou l'ensemble des services proposés sur le Site, et ne pourra être tenu responsable d'éventuels dommages, de quelque nature qu'ils soient, pouvant résulter de ce fait, à l'exception des livraisons de fichiers défectueux.",
+    "expected": ["liability-limitation", "termination-discretion"]
+  },
+  {
+    "id": "dev-113",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Vinted-Privacy_Policy",
+    "text": "Nous collectons et utilisons vos données à caractère personnel afin d’améliorer votre expérience lors de l’utilisation de la Plateforme, en vous permettant de personnaliser votre fil d’actualité et vos résultats de recherche, en vous fournissant des suggestions pertinentes et en conservant vos recherches précédentes, en vous envoyant des notifications et, autrement, en rendant l’utilisation de la Plateforme plus agréable.",
+    "expected": []
+  },
+  {
+    "id": "dev-114",
+    "set": "dev",
+    "lang": "fr",
+    "source": "fr-club1-cgu",
+    "text": "Une modification du paragraphe précédent, contrairement au reste des CGU, ne peut se faire par une simple notification.",
+    "expected": []
+  },
+  {
+    "id": "dev-115",
+    "set": "dev",
+    "lang": "fr",
+    "source": "fr-nosgestesclimat-cgu",
+    "text": "Il se réserve la liberté de faire évoluer, de modifier ou de suspendre, sans préavis, la plateforme pour des raisons de maintenance ou pour tout autre motif jugé nécessaire.",
+    "expected": []
+  },
+  {
+    "id": "dev-116",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-automattic-privacy",
+    "text": "If you'd like, you can also read more about the data we collect on behalf of our users in our Privacy Notice.",
+    "expected": []
+  },
+  {
+    "id": "dev-117",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Deezer-Terms_of_Service",
+    "text": "– renseigner toutes les informations nécessaires en cas de demande de facture",
+    "expected": []
+  },
+  {
+    "id": "dev-118",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Spotify-Privacy_Policy",
+    "text": "* âgés de moins de 13 ans ; ou * dont le traitement des données personnelles est illégal en raison de leur âge ; ou * dont le traitement des données personnelles nécessite le consentement des parents.",
+    "expected": []
+  },
+  {
+    "id": "dev-119",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Doctolib-Privacy_Policy",
+    "text": "service proposé par un Acteur de santé, Emails de",
+    "expected": []
+  },
+  {
+    "id": "dev-120",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-Privacy_Policy",
+    "text": "* Concernant l’offre covoiturage proposée dans le cadre d’un abonnement au télépéage Ulys, le Numéro Client que vous communiquez à BlaBlaCar est transmis à ASF, société du Groupe VINCI Autoroutes, émettrice de l’abonnement au télépéage afin de bénéficier de la remise sur les frais de gestion selon les conditions de l’offre covoiturage.",
+    "expected": []
+  },
+  {
+    "id": "dev-121",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-automattic-cookies",
+    "text": "Our mission is to democratize publishing.",
+    "expected": []
+  },
+  {
+    "id": "dev-122",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Netflix-Privacy_Policy",
+    "text": "* Droit de ne pas faire l'objet d'une décision automatisée : vous pouvez avoir le droit de ne pas être soumis à une décision prise uniquement de manière automatisée, dans le cas où cette décision aurait une conséquence légale sur vous ou produirait un effet significatif similaire.",
+    "expected": []
+  },
+  {
+    "id": "dev-123",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-automattic-cookies",
+    "text": "Some cookies are necessary for technical reasons; some enable a personalized experience for both visitors and registered users; and some allow the display of advertising from selected third party networks.",
+    "expected": []
+  },
+  {
+    "id": "dev-124",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Doctolib-Privacy_Policy",
+    "text": "conformément à la loi et aux normes établies par l'ANS (\"Agence du Numérique en Santé\"), en",
+    "expected": []
+  },
+  {
+    "id": "dev-125",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Netflix-Privacy_Policy",
+    "text": "* Informations sur le compte/profil Netflix : nous collectons des informations qui peuvent être associées à votre compte/profil Netflix, comme votre alias, vos sélections de listes d'amis ou d'équipes et les noms de ces équipes, lorsque vous utilisez des fonctionnalités comme le mode multijoueur local (par exemple, quand des joueurs se connectent à une « session de jeu Netflix sur TV » en scannant un QR code sur le téléviseur) et le mode multijoueur en ligne (interaction avec d'autres joueurs en ligne).",
+    "expected": []
+  },
+  {
+    "id": "dev-126",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Netflix-Terms_of_Service",
+    "text": "Nous pouvons proposer plusieurs offres d'abonnement, y compris avec ou sans publicité.",
+    "expected": []
+  },
+  {
+    "id": "dev-127",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-github-terms",
+    "text": "You grant us and other Users the licenses in Sections D.4–D.8.",
+    "expected": []
+  },
+  {
+    "id": "dev-128",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Qobuz-Terms_of_Service",
+    "text": "La période d'essai est réservée à tout nouvel abonné et chaque utilisateur a le droit à une seule période d'essai.",
+    "expected": []
+  },
+  {
+    "id": "dev-129",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Netflix-Privacy_Policy",
+    "text": "Veuillez noter que vous ne pouvez pas vous désabonner des messages transactionnels de notre part, notamment des messages concernant les transactions sur votre compte.",
+    "expected": []
+  },
+  {
+    "id": "dev-130",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Qobuz-Terms_of_Service",
+    "text": "22.3.3 Conditions d’utilisation de l’offre STUDIO DUO",
+    "expected": []
+  },
+  {
+    "id": "dev-131",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Qobuz-Terms_of_Service",
+    "text": "Les produits achetés à l’aide du portefeuille doivent être téléchargés sur le site internet Qobuz ou via l’Application Qobuz.",
+    "expected": []
+  },
+  {
+    "id": "dev-132",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-github-terms",
+    "text": "Short version: _We use these basic terms throughout the agreement, and they have specific meanings.",
+    "expected": []
+  },
+  {
+    "id": "dev-133",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Cdiscount-General_Conditions_of_Sale",
+    "text": "CDISCOUNT se réserve le droit de ne pas proposer un ou plusieurs des modes de paiements ci-dessus, pour tout motif légitime, notamment dans l’hypothèse où : - le partenaire de paiement ne propose plus le service considéré ; - l'une de vos précédentes commandes n'aurait pas été intégralement payée à l'échéance ou un litige relatif au paiement d'une de vos précédentes serait en cours de traitement ; - plusieurs éléments graves et concordants feraient peser un soupçon de fraude sur votre commande.",
+    "expected": []
+  },
+  {
+    "id": "dev-134",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Cdiscount-General_Conditions_of_Sale",
+    "text": "Le service paiement flash est entièrement sécurisé, pour en savoir plus sur le Paiement Flash, cliquez ici.",
+    "expected": []
+  },
+  {
+    "id": "dev-135",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Deezer-Terms_of_Service",
+    "text": "ii) Le membre s’engage à ne pas contourner, de quelque manière que ce soit, lesdites mesures techniques de protection, en vue de télécharger le Contenu proposé à l’écoute seulement sur le Site et/ou l’Application, ou plus généralement en vue d’utiliser lesdits Enregistrements à des fins non autorisées par les présentes CGU.",
+    "expected": []
+  },
+  {
+    "id": "dev-136",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Qobuz-Terms_of_Service",
+    "text": "Les présentes CGUV régissent l’offre d’abonnement payant PREMIUM (ci-après dénommée « l’offre PREMIUM ») sans publicité permettant au Client d'écouter l'ensemble des titres du catalogue musical du Site en qualité 320 kbps (Mp3) sur un seul appareil d’écoute à la fois (ordinateur personnel, tablette, smartphone, appareil audio connecté).",
+    "expected": []
+  },
+  {
+    "id": "dev-137",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-github-terms",
+    "text": "This Agreement may only be modified by a written amendment signed by an authorized representative of GitHub, or by the posting by GitHub of a revised version in accordance with Section R.",
+    "expected": []
+  },
+  {
+    "id": "dev-138",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-automattic-privacy",
+    "text": "We may also get information about you from other sources.",
+    "expected": []
+  },
+  {
+    "id": "dev-139",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Spotify-Terms_of_Service",
+    "text": "Dans le cadre des présentes Conditions, les Commentaires sont considérés comme un type de Contenu utilisateur.",
+    "expected": []
+  },
+  {
+    "id": "dev-140",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:BlaBlaCar-Privacy_Policy",
+    "text": "Notre Plateforme peut occasionnellement contenir des liens vers les sites internet de nos partenaires ou de sociétés tierces.",
+    "expected": []
+  },
+  {
+    "id": "dev-add-00",
+    "set": "dev",
+    "lang": "fr",
+    "source": "ota-france:Spotify-Terms_of_Service",
+    "text": "Par conséquent, vous accordez par les présentes à Spotify une licence non exclusive, transférable, pouvant donner lieu à une sous-licence, libre de droits, entièrement payée, irrévocable et mondiale pour reproduire, rendre disponible, exécuter et afficher, traduire, modifier, créer des œuvres dérivées, distribuer et utiliser de toute autre manière un tel Contenu utilisateur par le biais de tout support, seul ou en combinaison avec d'autres Contenus ou supports, de quelque manière que ce soit et par tout moyen, méthode ou technologie connu ou créé ultérieurement, en relation avec le Service Spotify.",
+    "expected": ["content-license-broad"]
+  },
+  {
+    "id": "dev-add-01",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-automattic-privacy",
+    "text": "We never directly sell your personal information in the conventional sense (i.e., for money).",
+    "expected": ["no-data-sale"]
+  },
+  {
+    "id": "dev-add-02",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-automattic-privacy",
+    "text": "To the extent that we share your information with certain advertising, marketing, or analytics vendors, this can be considered a \"sale\" or \"share\" in certain U.S. States, which you may have the right to opt out of.",
+    "expected": ["data-sale-sharing"]
+  },
+  {
+    "id": "dev-add-03",
+    "set": "dev",
+    "lang": "en",
+    "source": "en-automattic-privacy",
+    "text": "Because Automattic's Services are offered worldwide, the information about you that we process when you use the Services in the EU may be used, stored, and/or accessed by individuals operating outside the European Economic Area (EEA) who work for us, other members of our group of companies, or third-party data processors.",
+    "expected": ["transfer-outside-eu"]
+  }
+]

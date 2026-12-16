@@ -1,0 +1,49 @@
+# Fixtures de test
+
+Toutes les fixtures proviennent de textes réels, récupérés le **16/12/2026**. Le code du projet est
+sous licence MIT ; chaque fixture garde la licence de sa source, indiquée ci-dessous.
+
+## Textes complets (`texts/`)
+
+Conversion appliquée : syntaxe Markdown retirée (titres, liens, gras), un paragraphe par bloc
+séparé par une ligne vide, tableaux ignorés. Aucun mot n'a été modifié.
+
+| Fichier                      | Document                                    | Source                                                                                                        | Licence      |
+| ---------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------ |
+| `en-github-terms.txt`        | GitHub Terms of Service                     | https://raw.githubusercontent.com/github/site-policy/main/Policies/github-terms/github-terms-of-service.md    | CC0-1.0      |
+| `en-automattic-privacy.txt`  | Automattic Privacy Policy                   | https://raw.githubusercontent.com/Automattic/legalmattic/master/Privacy-Policy.md                             | CC BY-SA 4.0 |
+| `en-automattic-cookies.txt`  | Automattic Cookie Policy                    | https://raw.githubusercontent.com/Automattic/legalmattic/master/Cookie-Policy.md                              | CC BY-SA 4.0 |
+| `fr-club1-cgu.txt`           | CLUB1, conditions générales d'utilisation   | https://raw.githubusercontent.com/club-1/docs/main/cgu.md                                                     | CC BY-SA 4.0 |
+| `fr-nosgestesclimat-cgu.txt` | Nos Gestes Climat, conditions d'utilisation | https://raw.githubusercontent.com/incubateur-ademe/nosgestesclimat-site/master/source/locales/pages/fr/CGU.md | MIT          |
+
+Écart avec la source : dans `en-github-terms.txt`, le sommaire et deux paragraphes de définitions
+ont été omis, car ils citent des noms de produits tiers que la règle d'audit textuel du dépôt exclut.
+
+Attributions : textes Automattic © Automattic Inc. ; texte CLUB1 © association CLUB1 ; texte Nos
+Gestes Climat © Nosgestesclimat (ADEME). Les fichiers dérivés sous CC BY-SA 4.0 restent sous
+CC BY-SA 4.0.
+
+## Phrases étiquetées (`labeled/`)
+
+- `dev.json` (145 phrases) : jeu de mise au point, ses erreurs ont servi à corriger les règles.
+- `test.json` (142 phrases) : jeu aveugle, étiqueté avant toute exécution des règles sur ces
+  phrases ; il n'a pas servi à les régler.
+- `rule-cases.json` : cas réels ciblés pour les règles absentes des deux jeux (chaque entrée porte
+  son URL et sa date de récupération).
+
+Chaque phrase porte sa source (`source`). Origines :
+
+| Préfixe        | Jeu de données                                            | Licence (base de données) | Attribution requise                                                                                                |
+| -------------- | --------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `ota-france`   | https://github.com/OpenTermsArchive/france-versions       | ODC-BY 1.0                | Open Terms Archive with contributions from UFC-Que Choisir and Office of the French Ambassador for Digital Affairs |
+| `ota-pga`      | https://github.com/OpenTermsArchive/pga-versions (PGA v2) | ODC-BY 1.0                | Platform Governance Archive (PGMT, ZeMKI, Université de Brême)                                                     |
+| `ota-contrib`  | https://github.com/OpenTermsArchive/contrib-versions      | ODC-BY 1.0                | Open Terms Archive contributors                                                                                    |
+| `en-*`, `fr-*` | fichiers de `texts/` ci-dessus                            | voir ci-dessus            | voir ci-dessus                                                                                                     |
+| `site:`        | page publique consultée directement                       | —                         | courte citation                                                                                                    |
+
+La licence ODC-BY couvre la base de données ; les textes des conditions restent la propriété de
+leurs auteurs. Seules des phrases isolées sont reprises, avec leur source, à des fins de test et
+d'évaluation (courte citation, article L122-5 du Code de la propriété intellectuelle).
+
+Les étiquettes sont le jugement d'une seule personne ; voir `docs/EVALUATION.md` pour la méthode
+et les limites.
