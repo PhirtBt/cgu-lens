@@ -1,0 +1,90 @@
+/**
+ * Réglages de l'extension, stockés dans chrome.storage.local. Toute valeur illisible retombe
+ * sur la valeur par défaut, qui est toujours le choix le plus discret.
+ */
+import type { EngineId } from '../llm/engine';
+import type { RemoteConfig, RemoteFormat } from '../llm/remote';
+
+export interface Settings {
+  /** Mode automatique : détection sur chaque page (autorisation d'accès aux sites requise). */
+  autoMode: boolean;
+  /** Bannière discrète dans la page quand des conditions sont détectées (mode automatique). */
+  showBanner: boolean;
+  /** Décoche les finalités non essentielles des bandeaux de consentement. */
+  protectiveConsent: boolean;
+  /** Signale les asymétries trompeuses des bandeaux (refus absent, caché, plus petit). */
+  flagAsymmetries: boolean;
+  /** Enregistre les autorisations relevées dans le registre local. */
+  recordRegistry: boolean;
+  ai: { engine: EngineId; remote: RemoteConfig | null };
+  onboardingDone: boolean;
+}
+
+export const SETTINGS_KEY = 'settings';
+
+export const DEFAULT_SETTINGS: Settings = {
+  autoMode: false,
+  showBanner: true,
+  protectiveConsent: true,
+  flagAsymmetries: true,
+  recordRegistry: true,
+  ai: { engine: 'rules', remote: null },
+  onboardingDone: false,
+};
+
+const ENGINES: readonly EngineId[] = ['rules', 'chrome-builtin', 'remote'];
+const FORMATS: readonly RemoteFormat[] = ['chat-completions', 'ollama-chat'];
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function bool(value: unknown, fallback: boolean): boolean {
+  return typeof value === 'boolean' ? value : fallback;
+}
+
+function parseRemote(value: unknown): RemoteConfig | null {
+  if (!isRecord(value)) return null;
+  const { format, endpoint, model, apiKey } = value;
+  const knownFormat = FORMATS.find((known) => known === format);
+  if (!knownFormat || typeof endpoint !== 'string' || typeof model !== 'string') return null;
+  const config: RemoteConfig = { format: knownFormat, endpoint, model };
+  if (typeof apiKey === 'string' && apiKey.length > 0) config.apiKey = apiKey;
+  return config;
+}
+
+export function parseSettings(raw: unknown): Settings {
+  const value = isRecord(raw) ? raw : {};
+  const ai = isRecord(value.ai) ? value.ai : {};
+  const engine = ENGINES.find((known) => known === ai.engine) ?? 'rules';
+  const remote = parseRemote(ai.remote);
+  return {
+    autoMode: bool(value.autoMode, DEFAULT_SETTINGS.autoMode),
+    showBanner: bool(value.showBanner, DEFAULT_SETTINGS.showBanner),
+    protectiveConsent: bool(value.protectiveConsent, DEFAULT_SETTINGS.protectiveConsent),
+    flagAsymmetries: bool(value.flagAsymmetries, DEFAULT_SETTINGS.flagAsymmetries),
+    recordRegistry: bool(value.recordRegistry, DEFAULT_SETTINGS.recordRegistry),
+    // Un moteur distant sans configuration valide retombe sur les règles locales.
+    ai: { engine: engine === 'remote' && !remote ? 'rules' : engine, remote },
+    onboardingDone: bool(value.onboardingDone, DEFAULT_SETTINGS.onboardingDone),
+  };
+}
+
+export interface SettingsArea {
+  get(key: string): Promise<Record<string, unknown>>;
+  set(items: Record<string, unknown>): Promise<void>;
+}
+
+export async function loadSettings(area: SettingsArea): Promise<Settings> {
+  const stored = await area.get(SETTINGS_KEY);
+  return parseSettings(stored[SETTINGS_KEY]);
+}
+
+export async function saveSettings(
+  area: SettingsArea,
+  patch: Partial<Settings>,
+): Promise<Settings> {
+  const next = parseSettings({ ...(await loadSettings(area)), ...patch });
+  await area.set({ [SETTINGS_KEY]: next });
+  return next;
+}

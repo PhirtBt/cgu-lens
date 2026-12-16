@@ -1,0 +1,737 @@
+{
+  "lang": {
+    "message": "en"
+  },
+  "extName": {
+    "message": "CGU Lens"
+  },
+  "extDescription": {
+    "message": "Finds terms of service and privacy policies, summarizes their risky clauses locally and keeps a register of what you allowed."
+  },
+  "actionTitle": {
+    "message": "CGU Lens: analyze this page"
+  },
+  "actionTitleDetected": {
+    "message": "CGU Lens: terms or consent banner detected, click to analyze"
+  },
+  "disclaimer": {
+    "message": "A reading aid, not legal advice."
+  },
+  "close": {
+    "message": "Close"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "skipToContent": {
+    "message": "Skip to content"
+  },
+  "bannerTitle": {
+    "message": "CGU Lens"
+  },
+  "bannerText": {
+    "message": "Terms of service or a privacy policy are shown on this page."
+  },
+  "bannerConsent": {
+    "message": "Consent banner: {0} non-essential box(es) unticked. Nothing is confirmed on your behalf."
+  },
+  "bannerOpen": {
+    "message": "See the analysis"
+  },
+  "bannerHide": {
+    "message": "Hide"
+  },
+  "bannerOpenHint": {
+    "message": "Click the CGU Lens icon in the toolbar to open the analysis."
+  },
+  "noteTitle": {
+    "message": "CGU Lens: your turn to confirm"
+  },
+  "noteText": {
+    "message": "Your protective choices are ready. Check them, then click “{0}” yourself."
+  },
+  "panelIdle": {
+    "message": "Click the CGU Lens icon in the toolbar to analyze the current page. Access is temporary and limited to this tab."
+  },
+  "panelPickPdf": {
+    "message": "Analyze a PDF from your computer"
+  },
+  "panelReading": {
+    "message": "Reading the page…"
+  },
+  "panelReadingPdfFile": {
+    "message": "Reading the PDF…"
+  },
+  "panelReadingPdf": {
+    "message": "Reading the PDF: page {0} of {1}…"
+  },
+  "panelAnalyzing": {
+    "message": "Analyzing: {0}%"
+  },
+  "panelDashboard": {
+    "message": "Register and settings"
+  },
+  "docKind_terms": {
+    "message": "Terms of service"
+  },
+  "docKind_privacy": {
+    "message": "Privacy policy"
+  },
+  "docKind_cookies": {
+    "message": "Cookie policy"
+  },
+  "docKind_legal_notice": {
+    "message": "Legal notice"
+  },
+  "docKind_sales": {
+    "message": "Terms of sale"
+  },
+  "docKind_unknown": {
+    "message": "Legal document"
+  },
+  "summaryTitle": {
+    "message": "What you accept without reading"
+  },
+  "statLength": {
+    "message": "{0} words ({1} characters)"
+  },
+  "statReading": {
+    "message": "About {0} min of reading"
+  },
+  "statPoints": {
+    "message": "{0} risky point(s), {1} to watch, {2} favourable"
+  },
+  "statPassages": {
+    "message": "{0} passage(s) quoted"
+  },
+  "statCoverage": {
+    "message": "Text analyzed: {0}%"
+  },
+  "statPartial": {
+    "message": "Partial analysis: only {0}% of the text was analyzed."
+  },
+  "pdfPages": {
+    "message": "Pages read: {0} of {1}"
+  },
+  "pdfPagesWithoutText": {
+    "message": "{0} page(s) without text (images only) were not analyzed."
+  },
+  "sevRed": {
+    "message": "Risky points"
+  },
+  "sevOrange": {
+    "message": "Points to watch"
+  },
+  "sevGreen": {
+    "message": "Favourable points, stated explicitly"
+  },
+  "noFindings": {
+    "message": "None of the catalogue points was found. This does not mean the text is risk-free."
+  },
+  "showInPage": {
+    "message": "Show in page"
+  },
+  "quoteNotFound": {
+    "message": "Passage not found in the page (it may have changed)."
+  },
+  "passageLink": {
+    "message": "Link to the passage"
+  },
+  "pdfPageLink": {
+    "message": "Open at page {0}"
+  },
+  "pdfPage": {
+    "message": "Page {0}"
+  },
+  "morePassages": {
+    "message": "{0} other passage(s)"
+  },
+  "quoteLabel": {
+    "message": "Exact quote"
+  },
+  "catalogVersion": {
+    "message": "Local rules, catalogue {0}"
+  },
+  "languageUnsupported": {
+    "message": "Unsupported language: the original text stays in the page, without a summary."
+  },
+  "linksTitle": {
+    "message": "Linked legal documents"
+  },
+  "linksIntro": {
+    "message": "This page is not a legal document itself, but it links to:"
+  },
+  "openLink": {
+    "message": "Open"
+  },
+  "openLinkHint": {
+    "message": "The document opens in a new tab; then click the CGU Lens icon to analyze it."
+  },
+  "analyzeAnyway": {
+    "message": "Analyze this page's text anyway"
+  },
+  "consentTitle": {
+    "message": "Consent banner"
+  },
+  "consentCmp": {
+    "message": "Detected tool: {0}"
+  },
+  "consentChanged": {
+    "message": "Boxes unticked by CGU Lens"
+  },
+  "consentNone": {
+    "message": "No non-essential box was ticked."
+  },
+  "consentUndo": {
+    "message": "Restore"
+  },
+  "consentUndone": {
+    "message": "Restored"
+  },
+  "consentUndoAll": {
+    "message": "Undo all"
+  },
+  "consentValidate": {
+    "message": "Nothing is saved until you click “{0}” in the page yourself."
+  },
+  "consentValidateNone": {
+    "message": "Nothing is saved until you confirm your choices in the page yourself."
+  },
+  "consentFailed": {
+    "message": "Boxes the page refused to change"
+  },
+  "consentApply": {
+    "message": "Untick non-essential purposes"
+  },
+  "consentCookieWall": {
+    "message": "This site makes access depend on your consent or a payment. CGU Lens reports it but never bypasses this choice."
+  },
+  "consentTerms": {
+    "message": "Terms acceptance box detected: CGU Lens never ticks or unticks it."
+  },
+  "asymTitle": {
+    "message": "Unbalanced presentation"
+  },
+  "asym_no_reject": {
+    "message": "No button to reject everything is offered."
+  },
+  "asym_reject_in_settings_only": {
+    "message": "Rejecting is only possible through the settings."
+  },
+  "asym_reject_is_link": {
+    "message": "Rejecting is shown as a plain link, less visible than the accept button."
+  },
+  "asym_reject_smaller": {
+    "message": "The reject button uses smaller text than the accept button."
+  },
+  "frameUnreachable": {
+    "message": "Part of the page comes from another site ({0}): Chrome does not grant access to it in on-demand mode. Automatic mode (Settings) can read it."
+  },
+  "registryRecorded": {
+    "message": "{0} item(s) added to your local register."
+  },
+  "err_no_legal_document": {
+    "message": "No terms of service or privacy policy was found on this page."
+  },
+  "err_unreadable_text": {
+    "message": "This document's text is unreadable (garbled characters): no summary is produced."
+  },
+  "err_unsupported_language": {
+    "message": "Unsupported language (French and English only): no summary is produced."
+  },
+  "err_pdf_password": {
+    "message": "This PDF is password-protected."
+  },
+  "err_pdf_protected": {
+    "message": "This PDF forbids copying its text: it is not analyzed."
+  },
+  "err_pdf_no_text_layer": {
+    "message": "This PDF only contains images, no text: it is not analyzed (no character recognition)."
+  },
+  "err_pdf_invalid": {
+    "message": "This file is not a readable PDF."
+  },
+  "err_pdf_unreachable": {
+    "message": "This PDF cannot be read again from its address. Save it, then pick the file."
+  },
+  "err_file_access_required": {
+    "message": "To read a file opened from your computer, allow file URL access: chrome://extensions › CGU Lens › Details › “Allow access to file URLs”. You can also pick the file below."
+  },
+  "err_injection_blocked": {
+    "message": "CGU Lens has no access to this tab. Click its icon in the toolbar: access is temporary and limited to this tab."
+  },
+  "err_restricted_page": {
+    "message": "Chrome does not let extensions read this page (internal pages, Chrome Web Store)."
+  },
+  "err_too_long": {
+    "message": "Document too long: partial analysis."
+  },
+  "err_ai_unavailable": {
+    "message": "Chrome's built-in AI model is not available on this device."
+  },
+  "err_ai_permission_missing": {
+    "message": "Access to the AI service is not allowed."
+  },
+  "err_ai_failed": {
+    "message": "The AI service did not answer correctly."
+  },
+  "err_ai_invalid_response": {
+    "message": "Unreadable AI response: no point is kept from it."
+  },
+  "pdfPassword": {
+    "message": "PDF password"
+  },
+  "pdfPasswordSubmit": {
+    "message": "Open"
+  },
+  "pdfWrongPassword": {
+    "message": "Password rejected."
+  },
+  "aiTitle": {
+    "message": "Complete with AI"
+  },
+  "aiGenerated": {
+    "message": "AI-generated"
+  },
+  "aiRun": {
+    "message": "Run the AI analysis"
+  },
+  "aiEngine_chrome_builtin": {
+    "message": "Chrome's built-in model, on this device"
+  },
+  "aiEngine_remote": {
+    "message": "Remote service: {0}"
+  },
+  "aiPreviewTitle": {
+    "message": "What will be sent, exactly"
+  },
+  "aiPreviewHost": {
+    "message": "Destination: {0}"
+  },
+  "aiPreviewPolicy": {
+    "message": "The service's data policy"
+  },
+  "aiPreviewRequests": {
+    "message": "{0} request(s), one per text chunk. First request:"
+  },
+  "aiPreviewChunk": {
+    "message": "Text of request {0}"
+  },
+  "aiSend": {
+    "message": "Send"
+  },
+  "aiRejected": {
+    "message": "{0} point(s) rejected: quote inexact or missing from the text."
+  },
+  "aiInvalid": {
+    "message": "{0} unreadable response(s) ignored."
+  },
+  "aiChunks": {
+    "message": "{0} of {1} chunk(s) analyzed by AI."
+  },
+  "aiDownload": {
+    "message": "Chrome must first download the model (several GB, once)."
+  },
+  "aiDownloadStart": {
+    "message": "Download the model and run the analysis"
+  },
+  "aiGrant": {
+    "message": "Allow access to {0}"
+  },
+  "aiAvailability_unavailable": {
+    "message": "Built-in model unavailable on this device or browser."
+  },
+  "aiAvailability_downloadable": {
+    "message": "Model available for download (several GB, by Chrome)."
+  },
+  "aiAvailability_downloading": {
+    "message": "Chrome is downloading the model."
+  },
+  "aiAvailability_available": {
+    "message": "Model ready on this device."
+  },
+  "dashTitle": {
+    "message": "CGU Lens: register and settings"
+  },
+  "tabRegistry": {
+    "message": "Register"
+  },
+  "tabWizard": {
+    "message": "First run"
+  },
+  "tabSettings": {
+    "message": "Settings"
+  },
+  "tabAbout": {
+    "message": "About"
+  },
+  "regIntro": {
+    "message": "What you allowed, stored only on this computer."
+  },
+  "regLimits": {
+    "message": "Chrome does not let any extension list all site permissions or the apps connected to your Google, Microsoft or Meta accounts. The register holds what was observed, imported or entered: it is never complete."
+  },
+  "regSearch": {
+    "message": "Search"
+  },
+  "regType": {
+    "message": "Type"
+  },
+  "regSource": {
+    "message": "Source"
+  },
+  "regIntrusiveness": {
+    "message": "Intrusiveness"
+  },
+  "regMinIntrusiveness": {
+    "message": "Minimum intrusiveness"
+  },
+  "regConfidence": {
+    "message": "Confidence"
+  },
+  "regSite": {
+    "message": "Site"
+  },
+  "regLabel": {
+    "message": "Detail"
+  },
+  "regFirstSeen": {
+    "message": "First seen"
+  },
+  "regLastSeen": {
+    "message": "Last seen"
+  },
+  "regActions": {
+    "message": "Actions"
+  },
+  "regAll": {
+    "message": "All"
+  },
+  "regSort": {
+    "message": "Sort by"
+  },
+  "sortLastSeen": {
+    "message": "Most recent"
+  },
+  "sortFirstSeen": {
+    "message": "Oldest"
+  },
+  "sortIntrusiveness": {
+    "message": "Most intrusive"
+  },
+  "sortSite": {
+    "message": "Site (A → Z)"
+  },
+  "sortType": {
+    "message": "Type"
+  },
+  "sortConfidence": {
+    "message": "Confidence"
+  },
+  "regEmpty": {
+    "message": "No entry."
+  },
+  "regCount": {
+    "message": "{0} entr(y/ies) shown out of {1}"
+  },
+  "regExport": {
+    "message": "Export (JSON)"
+  },
+  "regImport": {
+    "message": "Import a file"
+  },
+  "regImported": {
+    "message": "{0} entr(y/ies) added, {1} updated."
+  },
+  "regImportError": {
+    "message": "File rejected: {0}"
+  },
+  "regAdd": {
+    "message": "Add an entry manually"
+  },
+  "regClear": {
+    "message": "Erase everything"
+  },
+  "regClearConfirm": {
+    "message": "Erase the whole register? This cannot be undone."
+  },
+  "regCleared": {
+    "message": "Register erased."
+  },
+  "regRevoke": {
+    "message": "Revoke"
+  },
+  "regRemove": {
+    "message": "Remove from list"
+  },
+  "regRevokeCookies": {
+    "message": "Delete the “{0}” cookies of this site?"
+  },
+  "regRevokeExtension": {
+    "message": "Disable the “{0}” extension? Chrome may ask for confirmation."
+  },
+  "regRevokeDone": {
+    "message": "Done."
+  },
+  "regRevokeFailed": {
+    "message": "Failed: {0}"
+  },
+  "regCookiesRemoved": {
+    "message": "{0} cookie(s) deleted."
+  },
+  "regRevokeContact": {
+    "message": "Nothing to revoke in the browser: contact the site (right to object or to erasure)."
+  },
+  "regMenuPath": {
+    "message": "Page opened. Path: {0}"
+  },
+  "regQuarantined": {
+    "message": "Unreadable data was set aside (it is not erased)."
+  },
+  "regNewer": {
+    "message": "Register saved by a newer CGU Lens version: read-only."
+  },
+  "type_cookies": {
+    "message": "Cookies"
+  },
+  "type_site_permission": {
+    "message": "Site permission"
+  },
+  "type_oauth": {
+    "message": "Sign-in with an account"
+  },
+  "type_data_sharing": {
+    "message": "Data sharing"
+  },
+  "type_terms_acceptance": {
+    "message": "Terms acceptance"
+  },
+  "type_extension": {
+    "message": "Extension"
+  },
+  "source_auto": {
+    "message": "auto"
+  },
+  "source_imported": {
+    "message": "imported"
+  },
+  "source_manual": {
+    "message": "manual"
+  },
+  "confidence_certain": {
+    "message": "certain"
+  },
+  "confidence_probable": {
+    "message": "probable"
+  },
+  "confidence_declared": {
+    "message": "declared"
+  },
+  "intrusiveness_1": {
+    "message": "1 · low"
+  },
+  "intrusiveness_2": {
+    "message": "2 · moderate"
+  },
+  "intrusiveness_3": {
+    "message": "3 · high"
+  },
+  "intrusiveness_4": {
+    "message": "4 · very high"
+  },
+  "addType": {
+    "message": "Type"
+  },
+  "addProvider": {
+    "message": "Account (sign-ins)"
+  },
+  "addNote": {
+    "message": "Note"
+  },
+  "addSubmit": {
+    "message": "Add"
+  },
+  "addDone": {
+    "message": "Entry added."
+  },
+  "addInvalid": {
+    "message": "Entry rejected: check the site (domain name) and the detail."
+  },
+  "wizIntro": {
+    "message": "CGU Lens helps you read terms of service and keep track of what you allowed. Everything stays on this computer: no telemetry, nothing sent."
+  },
+  "wizExtensionsTitle": {
+    "message": "Installed extensions"
+  },
+  "wizExtensionsText": {
+    "message": "Lists your extensions and their permissions. Chrome will ask for the “Manage your apps, extensions, and themes” permission; you can remove it afterwards."
+  },
+  "wizExtensionsButton": {
+    "message": "List my extensions"
+  },
+  "wizExtensionsDone": {
+    "message": "{0} extension(s) saved to the register."
+  },
+  "wizCookiesTitle": {
+    "message": "Cookies already set"
+  },
+  "wizCookiesText": {
+    "message": "Sorts your cookies by category (Open Cookie Database). Chrome will ask for access to all sites, needed to read cookies; you can remove it right after."
+  },
+  "wizCookiesButton": {
+    "message": "Sort my cookies"
+  },
+  "wizCookiesDone": {
+    "message": "{0} site(s), {1} cookie(s) sorted."
+  },
+  "wizCookiesReliability": {
+    "message": "Classification: {0} by exact name, {1} by pattern, {2} unknown."
+  },
+  "wizDropAccess": {
+    "message": "Remove access to all sites now"
+  },
+  "wizAccessDropped": {
+    "message": "Access to all sites removed."
+  },
+  "wizAccountsTitle": {
+    "message": "Apps connected to your accounts"
+  },
+  "wizAccountsText": {
+    "message": "No extension can read these lists: open each provider's page (sign-in required) and add what you find to the register if you wish."
+  },
+  "wizVerified": {
+    "message": "Addresses checked on {0} (signed out)."
+  },
+  "wizNotVerified": {
+    "message": "link not checked"
+  },
+  "wizModeTitle": {
+    "message": "Operating mode"
+  },
+  "wizModeText": {
+    "message": "By default, CGU Lens only acts when you click its icon. Automatic mode (Settings) detects terms and banners on every page, after your explicit consent."
+  },
+  "wizFinish": {
+    "message": "Finish"
+  },
+  "wizPermissionDenied": {
+    "message": "Permission denied: nothing was read."
+  },
+  "setAuto": {
+    "message": "Automatic mode"
+  },
+  "setAutoHelp": {
+    "message": "Detects terms and consent banners on every page, shows a badge and a discreet banner. Chrome will ask for access to all sites; unticking removes it."
+  },
+  "setBanner": {
+    "message": "Discreet in-page banner"
+  },
+  "setBannerHelp": {
+    "message": "In automatic mode, signals detected terms. It never opens anything by itself."
+  },
+  "setConsent": {
+    "message": "Protective consent choices"
+  },
+  "setConsentHelp": {
+    "message": "Unticks non-essential purposes (ads, profiling, sharing, newsletter). Never confirms, never ticks the terms, never clicks a save or purchase button."
+  },
+  "setAsym": {
+    "message": "Flag deceptive layouts"
+  },
+  "setAsymHelp": {
+    "message": "Flags a reject option that is missing, hidden in settings, reduced to a link or written smaller."
+  },
+  "setRecord": {
+    "message": "Keep the permissions register"
+  },
+  "setRecordHelp": {
+    "message": "Stores observed permissions locally. Nothing is sent."
+  },
+  "setSaved": {
+    "message": "Setting saved."
+  },
+  "setPermissionDenied": {
+    "message": "Permission denied: setting unchanged."
+  },
+  "setAiTitle": {
+    "message": "AI option (off by default)"
+  },
+  "setAiHelp": {
+    "message": "Local rules remain the default engine. An AI engine complements the analysis on request; its points are marked “AI-generated” and any inexact quote is rejected."
+  },
+  "setAiRules": {
+    "message": "Local rules only (default)"
+  },
+  "setAiBuiltin": {
+    "message": "Chrome's built-in model (on this device, Chrome 138 or later)"
+  },
+  "setAiRemote": {
+    "message": "AI service with your own key (the text leaves your computer)"
+  },
+  "setAiUseRules": {
+    "message": "Back to local rules"
+  },
+  "setAiBuiltinHelp": {
+    "message": "The model runs on your device: no text is sent. Chrome downloads it once (several GB) and needs recent hardware."
+  },
+  "setAiPreset": {
+    "message": "Service"
+  },
+  "setAiCustom": {
+    "message": "Other address"
+  },
+  "setAiEndpoint": {
+    "message": "Address (https, or http://localhost)"
+  },
+  "setAiFormat": {
+    "message": "Request format"
+  },
+  "setAiFormatChat": {
+    "message": "chat/completions (Mistral AI and compatible services)"
+  },
+  "setAiFormatOllama": {
+    "message": "Ollama (/api/chat)"
+  },
+  "setAiModel": {
+    "message": "Model"
+  },
+  "setAiKey": {
+    "message": "API key"
+  },
+  "setAiKeyNote": {
+    "message": "The key is stored in chrome.storage.local, on this computer, unencrypted."
+  },
+  "setAiPreview": {
+    "message": "Exact sample request (the key is masked here, not when sent)"
+  },
+  "setAiSample": {
+    "message": "[The analyzed document's text goes here.]"
+  },
+  "setAiActivate": {
+    "message": "Enable"
+  },
+  "setAiActivated": {
+    "message": "AI option enabled."
+  },
+  "setAiDisabled": {
+    "message": "AI option disabled: local rules only."
+  },
+  "setAiInvalidEndpoint": {
+    "message": "Address rejected: https required (or http://localhost), model required."
+  },
+  "aboutVersion": {
+    "message": "Version {0}. Rule catalogue {1} ({2} rules)."
+  },
+  "aboutPrivacy": {
+    "message": "No telemetry. No network request to analyze an HTML page. For a PDF shown by Chrome, the file is read again from its address (same site). The remote AI option, off by default, sends nothing without a preview and your consent."
+  },
+  "aboutLicenses": {
+    "message": "Third-party data and libraries"
+  },
+  "aboutCookieDb": {
+    "message": "Cookie database: {0} names and {1} patterns, commit {2}."
+  },
+  "aboutPdfjs": {
+    "message": "pdf.js (Mozilla), local PDF reading"
+  }
+}
