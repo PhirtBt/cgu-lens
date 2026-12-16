@@ -1,0 +1,31 @@
+{
+  "name": "cgu-lens",
+  "version": "0.1.0",
+  "description": "Extension Chrome (MV3) qui détecte les CGU, résume leurs points dangereux et tient un registre local des autorisations.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "check": "npm run lint && npm run typecheck && npm run format:check && npm run test && npm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/chrome": "0.3.10",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "jsdom": "31.3.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "pdfjs-dist": "6.5.438"
+  }
+}
