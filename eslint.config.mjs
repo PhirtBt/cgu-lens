@@ -32,6 +32,7 @@ export default tseslint.config(
   {
     ignores: [
       'node_modules/',
+      '.cache/',
       'dist/',
       'dist-e2e/',
       'artifacts/',
