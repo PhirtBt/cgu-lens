@@ -1,11 +1,16 @@
 /**
- * Le registre ne relève que les permissions que Chrome demande à la personne. Sur un profil neuf,
- * chacune doit donc valoir « prompt » : si Chrome en accordait une d'office, l'inscrire ferait
- * croire à une autorisation donnée.
+ * Permissions vues par Chrome :
+ * - le registre ne relève que les permissions que Chrome demande à la personne ; sur un profil
+ *   neuf, chacune doit donc valoir « prompt » (sinon l'inscrire ferait croire à un accord) ;
+ * - les avertissements affichés à l'installation et à chaque demande facultative sont ceux que
+ *   docs/PERMISSIONS.md annonce.
  */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { QUERIED_PERMISSIONS } from '../../src/registry/grid';
 import {
+  DIST,
   launchWithExtension,
   startBlockingProxy,
   startFixtureServer,
@@ -44,4 +49,39 @@ test('aucune permission relevée n’est accordée d’office par Chrome', async
   }, QUERIED_PERMISSIONS);
   expect(states).toEqual(Object.fromEntries(QUERIED_PERMISSIONS.map((name) => [name, 'prompt'])));
   await page.close();
+});
+
+test('avertissements de Chrome : aucun à l’installation, ceux de PERMISSIONS.md ensuite', async () => {
+  const manifest = JSON.parse(readFileSync(join(DIST, 'manifest.json'), 'utf8')) as {
+    permissions: string[];
+  };
+  const warnings = (variant: object) =>
+    browser.worker.evaluate(
+      (text) => chrome.management.getPermissionWarningsByManifest(text),
+      JSON.stringify({ ...manifest, ...variant }),
+    );
+  const withPermission = (name: string) => ({ permissions: [...manifest.permissions, name] });
+  expect(await warnings({})).toEqual([]);
+  expect(await warnings(withPermission('cookies'))).toEqual([]);
+  expect(await warnings(withPermission('management'))).toEqual([
+    'Gérer vos applications, vos extensions et vos thèmes',
+  ]);
+  expect(await warnings({ host_permissions: ['https://*/*', 'http://*/*'] })).toEqual([
+    'Lire et modifier toutes vos données sur tous les sites Web',
+  ]);
+  expect(await warnings({ host_permissions: ['https://api.mistral.ai/*'] })).toEqual([
+    'Lire et modifier vos données sur api.mistral.ai',
+  ]);
+  expect(await warnings({ host_permissions: ['http://localhost/*'] })).toEqual([
+    'Lire et modifier vos données sur localhost',
+  ]);
+  const doc = readFileSync(join(DIST, '..', 'docs', 'PERMISSIONS.md'), 'utf8');
+  for (const text of [
+    'Gérer vos applications, vos extensions et vos thèmes',
+    'Lire et modifier toutes vos données sur tous les sites Web',
+    'Lire et modifier vos données sur api.mistral.ai',
+    'Lire et modifier vos données sur localhost',
+  ]) {
+    expect(doc).toContain(text);
+  }
 });
