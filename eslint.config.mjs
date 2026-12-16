@@ -53,7 +53,7 @@ export default tseslint.config(
     languageOptions: {
       parserOptions: {
         projectService: {
-          allowDefaultProject: ['eslint.config.mjs', 'scripts/*.mjs'],
+          allowDefaultProject: ['eslint.config.mjs', 'scripts/*.mjs', 'tests/fixtures/html/*.js'],
         },
         tsconfigRootDir: import.meta.dirname,
       },
@@ -111,5 +111,14 @@ export default tseslint.config(
   {
     files: ['scripts/**/*.mjs', 'eslint.config.mjs'],
     ...tseslint.configs.disableTypeChecked,
+  },
+  {
+    // Scripts des pages de test (servies au navigateur pendant les tests e2e).
+    files: ['tests/fixtures/**/*.js'],
+    ...tseslint.configs.disableTypeChecked,
+    languageOptions: {
+      sourceType: 'script',
+      globals: { ...globals.browser },
+    },
   },
 );

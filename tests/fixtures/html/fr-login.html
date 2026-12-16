@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Connexion</title>
+</head>
+<body>
+<header><nav><a href="/">Accueil</a></nav></header>
+<main>
+<h1>Connexion à votre espace</h1>
+<form action="/connexion" method="post">
+<p><label for="login-email">Adresse e-mail</label> <input id="login-email" name="email" type="email" autocomplete="username"></p>
+<p><label for="login-password">Mot de passe</label> <input id="login-password" name="password" type="password" autocomplete="current-password"></p>
+<p><a href="/mot-de-passe-oublie">Mot de passe oublié ?</a></p>
+<p><button type="submit">Se connecter</button></p>
+<p>En vous connectant, vous acceptez nos <a href="/cgu">conditions générales d’utilisation</a> et notre <a href="/politique-de-confidentialite">politique de confidentialité</a>.</p>
+</form>
+</main>
+<footer><a href="/mentions-legales">Mentions légales</a> <a href="/cgu">CGU</a></footer>
+</body>
+</html>

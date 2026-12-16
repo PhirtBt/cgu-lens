@@ -23,6 +23,26 @@ Attributions : textes Automattic © Automattic Inc. ; texte CLUB1 © association
 Gestes Climat © Nosgestesclimat (ADEME). Les fichiers dérivés sous CC BY-SA 4.0 restent sous
 CC BY-SA 4.0.
 
+## Pages HTML (`html/`)
+
+Pages de test construites autour de textes réels : la structure (en-tête, formulaire, modale,
+bandeau cookies, Shadow DOM, cadre, application monopage) est écrite pour le test, le texte
+juridique ou éditorial est repris sans modification de sa source. Les URL utilisées dans les tests
+sont fictives (domaine réservé `.invalid`) mais gardent des chemins réalistes.
+
+| Fichier                     | Rôle                                                 | Texte repris de                                                                                                                            | Licence      |
+| --------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
+| `en-github-terms.html`      | CGU en anglais (positif)                             | GitHub Terms of Service (voir ci-dessus, mêmes omissions)                                                                                  | CC0-1.0      |
+| `fr-ngc-privacy.html`       | Politique de confidentialité FR (positif)            | https://raw.githubusercontent.com/incubateur-ademe/nosgestesclimat-site/master/source/locales/pages/fr/privacy.md                          | MIT          |
+| `fr-club1-modal.html`       | CGU dans une modale + case à cocher (positif)        | CGU CLUB1 (voir ci-dessus)                                                                                                                 | CC BY-SA 4.0 |
+| `fr-ngc-cgu-shadow.html`    | CGU dans un Shadow DOM (positif)                     | CGU Nos Gestes Climat (voir ci-dessus)                                                                                                     | MIT          |
+| `fr-ngc-cgu-frame.html`     | CGU dans un cadre (positif)                          | CGU Nos Gestes Climat                                                                                                                      | MIT          |
+| `fr-iframe-host.html`       | Page hôte du cadre                                   | texte écrit pour le test (2 phrases)                                                                                                       | MIT (projet) |
+| `fr-spa.html`, `spa.js`     | Application monopage (positif après navigation)      | CGU Nos Gestes Climat                                                                                                                      | MIT          |
+| `en-go-telemetry-blog.html` | Article de blog sur la collecte de données (négatif) | https://raw.githubusercontent.com/golang/website/master/_content/blog/gotelemetry.md (« Telemetry in Go 1.23 and beyond », Robert Findley) | BSD-3-Clause |
+| `fr-cookie-banner.html`     | Page de contenu + bandeau cookies (négatif)          | https://raw.githubusercontent.com/incubateur-ademe/nosgestesclimat-site/master/source/locales/pages/fr/diffuser.md                         | MIT          |
+| `fr-login.html`             | Page de connexion (négatif)                          | texte écrit pour le test (libellés de formulaire)                                                                                          | MIT (projet) |
+
 ## Phrases étiquetées (`labeled/`)
 
 - `dev.json` (145 phrases) : jeu de mise au point, ses erreurs ont servi à corriger les règles.
