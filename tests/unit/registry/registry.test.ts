@@ -14,6 +14,7 @@ import {
   parseRegistryExport,
   recordObservations,
   removeEntries,
+  sanitizeObservations,
   sortEntries,
   type Observation,
 } from '../../../src/registry/registry';
@@ -468,5 +469,38 @@ describe('stockage', () => {
     expect(area.items.has(QUARANTINE_KEY)).toBe(false);
     expect(area.items.get('other')).toBe('réglage conservé');
     expect((await store.load()).data.entries).toEqual([]);
+  });
+});
+
+describe('relevés reçus d’une page ou du panneau', () => {
+  const valid: Observation = {
+    type: 'site-permission',
+    site: 'visio.exemple.net',
+    key: 'camera',
+    label: 'camera',
+    confidence: 'certain',
+    intrusiveness: 4,
+    details: { origin: 'https://visio.exemple.net' },
+    at: '2026-12-16T18:00:00.000Z',
+  };
+
+  it('ne garde que les relevés qui donnent une entrée valide', () => {
+    const received: unknown[] = [
+      valid,
+      null,
+      'texte',
+      { ...valid, type: 'inconnu' },
+      { ...valid, intrusiveness: 9 },
+      { ...valid, site: hostile.scriptUrl },
+      { ...valid, at: 'hier' },
+      { ...valid, details: 'pas un objet' },
+      { ...valid, note: 42 },
+    ];
+    expect(sanitizeObservations(received)).toEqual([valid]);
+  });
+
+  it('borne le nombre de relevés traités en une fois', () => {
+    const many = Array.from({ length: 20 }, (_, index) => ({ ...valid, key: `p${String(index)}` }));
+    expect(sanitizeObservations(many, 5)).toHaveLength(5);
   });
 });

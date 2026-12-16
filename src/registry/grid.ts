@@ -23,25 +23,26 @@ export function cookieIntrusiveness(category: CookieCategory): Intrusiveness {
   }
 }
 
-/** Noms de l'API Permissions (navigator.permissions.query) relevés pour le site courant. */
+/**
+ * Noms de l'API Permissions (navigator.permissions.query) relevés pour le site courant : seulement
+ * ceux que Chrome demande à la personne avant de les accorder, car eux seuls traduisent un
+ * consentement. Chrome accorde d'office, sans rien demander, les capteurs de mouvement, le
+ * gestionnaire de paiement, la synchronisation et le téléchargement en arrière-plan, le maintien de
+ * l'écran allumé, l'accès au stockage dans la page principale et l'écriture dans le presse-papiers :
+ * les inscrire ferait croire à une autorisation donnée. « persistent-storage » est accordé selon
+ * l'usage du site, sans demande : il n'est pas relevé non plus. Constat sur un profil neuf
+ * (tests/e2e/permissions.spec.ts vérifie que chaque nom ci-dessous vaut « prompt » d'office).
+ */
 export const PERMISSION_INTRUSIVENESS: Readonly<Record<string, Intrusiveness>> = {
   camera: 4,
   microphone: 4,
   geolocation: 3,
   'clipboard-read': 3,
-  'storage-access': 3,
-  'top-level-storage-access': 3,
-  'window-management': 2,
   notifications: 2,
-  midi: 2,
-  'payment-handler': 2,
-  accelerometer: 2,
-  gyroscope: 2,
-  magnetometer: 2,
+  'idle-detection': 2,
+  'window-management': 2,
   'local-fonts': 2,
-  'persistent-storage': 1,
-  'screen-wake-lock': 1,
-  'background-sync': 1,
+  midi: 2,
 };
 
 export const QUERIED_PERMISSIONS: readonly string[] = Object.keys(PERMISSION_INTRUSIVENESS);

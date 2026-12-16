@@ -97,7 +97,7 @@ describe('grille d’intrusivité', () => {
     expect(permissionIntrusiveness('camera')).toBe(4);
     expect(permissionIntrusiveness('geolocation')).toBe(3);
     expect(permissionIntrusiveness('notifications')).toBe(2);
-    expect(permissionIntrusiveness('persistent-storage')).toBe(1);
+    expect(permissionIntrusiveness('idle-detection')).toBe(2);
     expect(permissionIntrusiveness('inconnue')).toBe(2);
     expect(extensionIntrusiveness(['webRequest'], ['<all_urls>'])).toBe(4);
     expect(extensionIntrusiveness([], ['https://*/*'])).toBe(3);
@@ -264,7 +264,7 @@ describe('conversion des relevés', () => {
     ]);
   });
 
-  it('n’inscrit que les permissions accordées', () => {
+  it('n’inscrit que les permissions accordées après une demande de Chrome', () => {
     const observations = permissionObservations(
       'https://visio.exemple.net',
       [
@@ -272,6 +272,11 @@ describe('conversion des relevés', () => {
         { name: 'microphone', state: 'prompt' },
         { name: 'geolocation', state: 'denied' },
         { name: 'inconnue', state: 'granted' },
+        // Accordées d'office par Chrome, sans demande : ce ne sont pas des consentements.
+        { name: 'accelerometer', state: 'granted' },
+        { name: 'background-sync', state: 'granted' },
+        { name: 'payment-handler', state: 'granted' },
+        { name: 'storage-access', state: 'granted' },
       ],
       AT,
     );

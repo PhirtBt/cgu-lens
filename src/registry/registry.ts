@@ -16,7 +16,7 @@ import {
   type RegistryEntry,
   type RegistryExport,
 } from './types';
-import { validateExport } from './validate';
+import { isEntry, validateExport } from './validate';
 
 export function emptyRegistry(): RegistryData {
   return { schemaVersion: REGISTRY_SCHEMA_VERSION, entries: [] };
@@ -135,6 +135,43 @@ export function recordObservations(
     schemaVersion: data.schemaVersion,
     entries: [...byId.values()].slice(0, LIMITS.entries),
   };
+}
+
+function isRecordValue(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function hasObservationShape(value: unknown): value is Observation {
+  if (!isRecordValue(value)) return false;
+  const optionalString = (field: unknown) => field === undefined || typeof field === 'string';
+  return (
+    typeof value.type === 'string' &&
+    typeof value.site === 'string' &&
+    typeof value.key === 'string' &&
+    typeof value.label === 'string' &&
+    typeof value.confidence === 'string' &&
+    typeof value.intrusiveness === 'number' &&
+    typeof value.at === 'string' &&
+    (value.details === undefined || isRecordValue(value.details)) &&
+    optionalString(value.source) &&
+    optionalString(value.note)
+  );
+}
+
+/**
+ * Relevés reçus d'un autre contexte (page, panneau) : seuls sont gardés ceux qui produisent une
+ * entrée valide selon le schéma du registre. Les autres sont ignorés, sans erreur.
+ */
+export function sanitizeObservations(values: readonly unknown[], max = 500): Observation[] {
+  const accepted: Observation[] = [];
+  for (const value of values.slice(0, max)) {
+    if (!hasObservationShape(value)) continue;
+    const single = recordObservations(emptyRegistry(), [value]);
+    if (single.entries.length === 1 && single.entries.every((entry) => isEntry(entry))) {
+      accepted.push(value);
+    }
+  }
+  return accepted;
 }
 
 export function removeEntries(data: RegistryData, ids: readonly string[]): RegistryData {
