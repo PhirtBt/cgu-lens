@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { analyzeDocument } from '../../../src/analyzer/analyze';
 import { buildDocument } from '../../../src/analyzer/text';
 import {
+  classifyDocument,
   classifyText,
   classifyUrl,
   detectLegalDocument,
@@ -35,6 +36,15 @@ function attachDeclarativeShadow(dom: JSDOM, mode: ShadowRootMode): ShadowRoot {
 describe('classification', () => {
   it('reconnaît le type de document par le texte', () => {
     expect(classifyText('Conditions générales de vente')).toBe('sales');
+    // Documents sans page web (PDF) : titre, puis intitulé, puis adresse ; jamais le corps.
+    expect(classifyDocument('Conditions générales d’utilisation', '', '')).toBe('terms');
+    expect(
+      classifyDocument('', 'Politique de confidentialité\nNous collectons…', 'file:///x.pdf'),
+    ).toBe('privacy');
+    expect(classifyDocument('', 'Document', 'https://exemple.invalid/legal/cgv.pdf')).toBe('sales');
+    expect(classifyDocument('Rapport annuel', 'Bilan', 'https://exemple.invalid/r.pdf')).toBe(
+      'unknown',
+    );
     expect(classifyText('Conditions générales d’utilisation')).toBe('terms');
     expect(classifyText('Politique de confidentialité')).toBe('privacy');
     expect(classifyText('Gestion des cookies')).toBe('cookies');

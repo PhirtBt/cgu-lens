@@ -65,6 +65,17 @@ export function classifyUrl(url: string): LegalDocType | null {
   return null;
 }
 
+/**
+ * Type d'un document lu sans page web (PDF, texte analysé quand même) : son titre, puis le début
+ * de son premier bloc (l'intitulé, en général), puis son adresse. Le corps du texte n'est pas
+ * utilisé : des CGU parlent aussi de « données personnelles ».
+ */
+export function classifyDocument(title: string, firstBlock: string, url: string): LegalDocType {
+  return (
+    classifyText(title) ?? classifyText(firstBlock.slice(0, 160)) ?? classifyUrl(url) ?? 'unknown'
+  );
+}
+
 /** Occurrences de vocabulaire juridique pour 1 000 mots (FR + EN, la langue est mixte parfois). */
 export function legalDensity(text: string): number {
   const words = countWords(text);
