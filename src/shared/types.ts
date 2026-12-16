@@ -92,7 +92,15 @@ export type AnalysisErrorCode =
   | 'file-access-required'
   | 'injection-blocked'
   | 'restricted-page'
-  | 'too-long';
+  | 'too-long'
+  /** Moteur d'IA indisponible sur cet appareil (modèle absent, matériel insuffisant). */
+  | 'ai-unavailable'
+  /** Autorisation d'accès au service d'IA non accordée. */
+  | 'ai-permission-missing'
+  /** Le service d'IA a renvoyé une erreur ou n'a pas répondu. */
+  | 'ai-failed'
+  /** Réponse du service d'IA illisible (JSON invalide ou non conforme). */
+  | 'ai-invalid-response';
 
 export interface AnalysisResult {
   ok: boolean;
@@ -105,6 +113,19 @@ export interface AnalysisResult {
   error?: AnalysisErrorCode;
   /** Avertissements non bloquants (ex. analyse partielle). */
   warnings: AnalysisErrorCode[];
+  /** Présent quand l'analyse vient d'un moteur d'IA facultatif. */
+  ai?: AiReport;
+}
+
+/** Bilan d'une analyse par IA : citations rejetées et morceaux de texte réellement lus. */
+export interface AiReport {
+  engine: 'chrome-builtin' | 'remote';
+  /** Points rejetés parce que leur citation n'est pas une sous-chaîne exacte du texte. */
+  rejectedQuotes: number;
+  /** Réponses illisibles (JSON invalide ou non conforme au schéma). */
+  invalidResponses: number;
+  chunks: number;
+  chunksRead: number;
 }
 
 /** Résultat de la détection dans une frame. */
