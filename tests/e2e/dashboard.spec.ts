@@ -1,0 +1,105 @@
+/**
+ * Tableau de bord dans Chrome, avec l'extension réelle : assistant ouvert à l'installation,
+ * registre (ajout à la main, recherche, export JSON conforme au schéma publié, « Tout effacer »,
+ * réimport).
+ */
+import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import Ajv2020 from 'ajv/dist/2020.js';
+import { validateExport } from '../../src/registry/validate';
+import {
+  ROOT,
+  launchWithExtension,
+  startBlockingProxy,
+  type BlockingProxy,
+  type ExtensionBrowser,
+} from './harness';
+
+const SCREENSHOTS = join(ROOT, 'docs', 'screenshots');
+
+let proxy: BlockingProxy;
+let browser: ExtensionBrowser;
+
+test.beforeAll(async () => {
+  proxy = await startBlockingProxy();
+  browser = await launchWithExtension(proxy.port);
+});
+
+test.afterAll(async () => {
+  await browser.close();
+  await proxy.close();
+});
+
+async function dashboard(): Promise<Page> {
+  const isDashboard = (page: Page) => page.url().includes('/dashboard.html');
+  return (
+    browser.context.pages().find(isDashboard) ??
+    (await browser.context.waitForEvent('page', { predicate: isDashboard }))
+  );
+}
+
+test('premier lancement : l’assistant s’ouvre de lui-même, en français', async () => {
+  const page = await dashboard();
+  expect(new URL(page.url()).hash).toBe('#bienvenue');
+  await expect(page.locator('#bienvenue-title')).toHaveText('Premier lancement');
+  await expect(page.locator('body')).toContainText('aucune télémétrie, aucun envoi');
+  await page.screenshot({ path: join(SCREENSHOTS, 'assistant.png'), fullPage: true });
+});
+
+async function addEntry(page: Page, type: string, site: string, label: string): Promise<void> {
+  const details = page.locator('details', { hasText: 'Ajouter une entrée à la main' });
+  if ((await details.getAttribute('open')) === null) {
+    await details.locator('summary').click();
+  }
+  await page.selectOption('#add-type', type);
+  await page.fill('#add-site', site);
+  await page.fill('#add-label', label);
+  await page.selectOption('#add-level', '3');
+  await details.getByRole('button', { name: 'Ajouter', exact: true }).click();
+  await expect(details).toContainText('Entrée ajoutée.');
+}
+
+test('registre : ajout, recherche, export conforme au schéma, tout effacer, réimport', async () => {
+  const page = await dashboard();
+  await page.goto(`chrome-extension://${browser.extensionId}/dashboard.html#registre`);
+  await expect(page.locator('#registre-title')).toBeVisible();
+
+  await addEntry(page, 'oauth', 'agenda.exemple.fr', 'Connexion avec un compte');
+  await addEntry(page, 'terms-acceptance', 'boutique.exemple.fr', 'CGU acceptées en magasin');
+  const rows = page.locator('#registre tbody tr');
+  await expect(rows).toHaveCount(2);
+
+  await page.fill('#reg-search', 'boutique');
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText('boutique.exemple.fr');
+  await page.fill('#reg-search', '');
+  await expect(rows).toHaveCount(2);
+  await page.screenshot({ path: join(SCREENSHOTS, 'registre.png'), fullPage: true });
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Exporter (JSON)' }).click(),
+  ]);
+  const path = await download.path();
+  const exported: unknown = JSON.parse(readFileSync(path, 'utf8'));
+  expect(validateExport(exported)).toMatchObject({ ok: true });
+  const schema: unknown = JSON.parse(
+    readFileSync(join(ROOT, 'schemas', 'registry-export.schema.json'), 'utf8'),
+  );
+  const validate = new Ajv2020({ allErrors: true, strict: true }).compile(schema as object);
+  expect(validate(exported), JSON.stringify(validate.errors)).toBe(true);
+  expect((exported as { entries: unknown[] }).entries).toHaveLength(2);
+
+  page.once('dialog', (dialog) => void dialog.accept());
+  await page.getByRole('button', { name: 'Tout effacer' }).click();
+  await expect(rows).toHaveCount(0);
+  await expect(page.locator('#registre')).toContainText('Aucune entrée.');
+
+  await page.setInputFiles('#import-file', path);
+  await expect(page.locator('#registre')).toContainText(
+    '2 entrée(s) ajoutée(s), 0 mise(s) à jour.',
+  );
+  await expect(rows).toHaveCount(2);
+  expect(proxy.attempts).toEqual([]);
+});

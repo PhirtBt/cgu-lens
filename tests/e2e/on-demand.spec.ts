@@ -1,0 +1,182 @@
+/**
+ * Mode à la demande : clic réel sur l'icône, panneau latéral ouvert, analyse locale de la page,
+ * aucun accès réseau (mandataire bloquant) et aucune requête supplémentaire vers le site.
+ */
+import { expect, test, type Page } from '@playwright/test';
+import { join } from 'node:path';
+import {
+  ROOT,
+  attachToSidePanel,
+  clickExtensionIcon,
+  launchWithExtension,
+  pageTargets,
+  startBlockingProxy,
+  startFixtureServer,
+  waitForSummary,
+  type BlockingProxy,
+  type ExtensionBrowser,
+  type FixtureServer,
+  type SidePanel,
+} from './harness';
+
+const SCREENSHOTS = join(ROOT, 'docs', 'screenshots');
+
+let server: FixtureServer;
+let proxy: BlockingProxy;
+let browser: ExtensionBrowser;
+let panel: SidePanel | undefined;
+
+test.beforeAll(async () => {
+  server = await startFixtureServer();
+  proxy = await startBlockingProxy();
+  browser = await launchWithExtension(proxy.port);
+  // Adresses absolues des fixtures (cadre de fr-iframe-host.html, script de fr-spa.html).
+  await browser.context.route('**/frames/cgu', (route) =>
+    route.fulfill({ path: join(ROOT, 'tests/fixtures/html/fr-ngc-cgu-frame.html') }),
+  );
+  await browser.context.route(`**/spa.js`, (route) =>
+    route.fulfill({ path: join(ROOT, 'tests/fixtures/html/spa.js') }),
+  );
+});
+
+test.afterAll(async () => {
+  await panel?.detach();
+  await browser.close();
+  await proxy.close();
+  await server.close();
+});
+
+async function sidePanel(): Promise<SidePanel> {
+  panel ??= await attachToSidePanel(browser);
+  return panel;
+}
+
+async function open(path: string): Promise<Page> {
+  const page = await browser.context.newPage();
+  await page.goto(`${server.origin}${path}`);
+  return page;
+}
+
+/** Requêtes reçues par le site, hors icône d'onglet (/favicon.ico, demandée par Chrome lui-même). */
+function siteRequests(): string[] {
+  return server.requests.filter((path) => path !== '/favicon.ico');
+}
+
+test('un clic sur l’icône ouvre le panneau et résume la politique, sans réseau', async () => {
+  const page = await open('/html/fr-ngc-privacy.html');
+  const requestsBefore = siteRequests();
+
+  const tabId = await clickExtensionIcon(browser, page);
+  const summary = await waitForSummary(browser, tabId);
+
+  expect(summary).toMatchObject({ phase: 'result', error: null, docType: 'privacy' });
+  expect(summary.ruleIds.length).toBeGreaterThan(0);
+  expect(summary.quotesExact).toBe(true);
+  // Aucune permission accordée par la personne sur ce site : rien à inscrire au registre.
+  expect(summary.recorded).toBe(0);
+
+  const panelUrl = `chrome-extension://${browser.extensionId}/panel.html`;
+  expect((await pageTargets(browser)).some((url) => url.startsWith(panelUrl))).toBe(true);
+
+  // Aucune requête de l'extension vers le site ni vers le réseau pendant l'analyse.
+  expect(siteRequests()).toEqual(requestsBefore);
+  expect(proxy.attempts).toEqual([]);
+  await page.close();
+});
+
+test('CGU en anglais : points à risque, citations exactes, passage surligné dans la page', async () => {
+  const page = await open('/html/en-github-terms.html');
+  const tabId = await clickExtensionIcon(browser, page);
+  const summary = await waitForSummary(browser, tabId);
+  expect(summary).toMatchObject({ phase: 'result', docType: 'terms', quotesExact: true });
+  expect(summary.ruleIds).toEqual(expect.arrayContaining(['unilateral-change', 'ai-training']));
+
+  const view = await sidePanel();
+  await view.waitForText('Ce que vous acceptez sans le lire');
+  await view.screenshot(join(SCREENSHOTS, 'panneau-cgu.png'));
+  const quote = await view.evaluate<string>(
+    "document.querySelector('#app blockquote')?.textContent?.trim() ?? ''",
+  );
+  expect(quote.length).toBeGreaterThan(20);
+  expect(await view.clickButton('Voir dans la page')).toBe(true);
+
+  const highlighted = async () =>
+    page.evaluate(() => {
+      const highlight = CSS.highlights.get('cgu-lens-quote');
+      return highlight ? [...highlight].map((range) => (range as Range).toString()) : [];
+    });
+  await expect.poll(highlighted).toHaveLength(1);
+  const [range = ''] = await highlighted();
+  const squash = (text: string) => text.replace(/\s+/g, ' ').trim();
+  expect(squash(range)).toBe(squash(quote));
+  await page.close();
+});
+
+test('article qui parle de données sans être une politique : aucun résumé inventé', async () => {
+  const page = await open('/html/en-go-telemetry-blog.html');
+  const tabId = await clickExtensionIcon(browser, page);
+  const summary = await waitForSummary(browser, tabId);
+  // L'article renvoie vers une politique de confidentialité : le lien est proposé, rien n'est résumé.
+  expect(summary).toMatchObject({ phase: 'links', ruleIds: [], quotesExact: null });
+  expect(summary.links).toBeGreaterThan(0);
+  await page.close();
+});
+
+test('page de contenu sans document juridique ni lien : le dit, sans résumé', async () => {
+  const page = await open('/html/consent/trustarc.html');
+  const tabId = await clickExtensionIcon(browser, page);
+  const summary = await waitForSummary(browser, tabId);
+  expect(summary).toMatchObject({ phase: 'error', error: 'no-legal-document', ruleIds: [] });
+  await page.close();
+});
+
+test('CGU dans un Shadow DOM : lues et résumées', async () => {
+  const page = await open('/html/fr-ngc-cgu-shadow.html');
+  const tabId = await clickExtensionIcon(browser, page);
+  const summary = await waitForSummary(browser, tabId);
+  expect(summary).toMatchObject({ phase: 'result', docType: 'terms', quotesExact: true });
+  await page.close();
+});
+
+test('CGU dans un cadre de la même origine : lues et résumées', async () => {
+  const page = await open('/html/fr-iframe-host.html');
+  const tabId = await clickExtensionIcon(browser, page);
+  const summary = await waitForSummary(browser, tabId);
+  expect(summary).toMatchObject({ phase: 'result', docType: 'terms', quotesExact: true });
+  await page.close();
+});
+
+test('application monopage : analyse de la page affichée après navigation interne', async () => {
+  const page = await open('/html/fr-spa.html');
+  await page.click('#spa-cgu-link');
+  await expect.poll(() => page.url()).toBe(`${server.origin}/app/cgu`);
+  // Le contenu arrive après le changement d'adresse, comme après une réponse réseau.
+  await expect
+    .poll(() =>
+      page
+        .locator('#app')
+        .innerText()
+        .then((text) => text.length),
+    )
+    .toBeGreaterThan(2000);
+  const tabId = await clickExtensionIcon(browser, page);
+  const summary = await waitForSummary(browser, tabId);
+  expect(summary).toMatchObject({ phase: 'result', docType: 'terms', quotesExact: true });
+  await page.close();
+});
+
+test('page interne de Chrome : refus expliqué, aucune analyse', async () => {
+  const page = await browser.context.newPage();
+  await page.goto('chrome://version/');
+  // Chrome ne donne aucun accès aux pages chrome://, pas même leur adresse : l'identifiant de
+  // l'onglet est celui de l'onglet actif.
+  await clickExtensionIcon(browser, page).catch(() => undefined);
+  const tabId = await browser.worker.evaluate(async () => {
+    const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+    return tab?.id ?? -2;
+  });
+  const summary = await waitForSummary(browser, tabId);
+  expect(summary).toMatchObject({ phase: 'error', error: 'restricted-page', ruleIds: [] });
+  await (await sidePanel()).waitForText('Chrome');
+  await page.close();
+});

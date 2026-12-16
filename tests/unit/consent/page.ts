@@ -99,9 +99,7 @@ export function recordInteractions(page: FixturePage): Recorder {
   };
 }
 
-/** Boutons, liens et contrôles d'envoi de la page entière, Shadow DOM fermé compris. */
-export const FORBIDDEN_SELECTOR =
-  'button:not([role="switch"]):not([role="checkbox"]), a[href], area[href], input[type="submit"], input[type="button"], input[type="image"], input[type="reset"], [role="button"], summary';
+export { FORBIDDEN_SELECTOR } from '../../shared/forbidden';
 
 export function deepElements(page: FixturePage, selector: string): Element[] {
   const found: Element[] = [];
