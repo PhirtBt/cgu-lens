@@ -93,6 +93,12 @@ Générés le 16/12/2026 à partir des pages HTML ci-dessus, avec les outils ind
 Le PDF « réel » publié par un site tiers est testé dans les essais sur sites réels
 (`docs/REAL_SITES.md`), pas stocké ici : son texte n'est pas sous licence ouverte.
 
+## Entrées hostiles (`inputs/`)
+
+- `hostile-urls.json` : adresses hostiles (URL de script, URL `data:`) que le registre doit
+  refuser comme site, origine ou adresse de page. Ce sont des données d'entrée écrites pour les
+  tests ; elles ne proviennent d'aucun site.
+
 ## Phrases étiquetées (`labeled/`)
 
 - `dev.json` (145 phrases) : jeu de mise au point, ses erreurs ont servi à corriger les règles.

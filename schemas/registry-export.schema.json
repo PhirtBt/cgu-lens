@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/PhirtBt/cgu-lens/blob/main/schemas/registry-export.schema.json",
+  "title": "Export du registre des autorisations (cgu-lens), schéma version 1",
+  "description": "Le code vérifie en plus : identifiant = type|site|key, identifiants uniques, dates réelles et firstSeen <= lastSeen.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "schemaVersion", "exportedAt", "entries"],
+  "properties": {
+    "format": { "const": "cgu-lens-registry" },
+    "schemaVersion": { "type": "integer", "minimum": 1 },
+    "exportedAt": { "$ref": "#/$defs/date" },
+    "entries": { "type": "array", "maxItems": 10000, "items": { "$ref": "#/$defs/entry" } }
+  },
+  "$defs": {
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "site",
+        "key",
+        "label",
+        "firstSeen",
+        "lastSeen",
+        "source",
+        "confidence",
+        "intrusiveness",
+        "details"
+      ],
+      "properties": {
+        "id": { "type": "string" },
+        "type": {
+          "enum": [
+            "cookies",
+            "site-permission",
+            "oauth",
+            "data-sharing",
+            "terms-acceptance",
+            "extension"
+          ]
+        },
+        "site": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 253,
+          "pattern": "^[a-z0-9.\\-\\[\\]:]+$"
+        },
+        "key": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "label": { "type": "string", "maxLength": 200 },
+        "firstSeen": { "$ref": "#/$defs/date" },
+        "lastSeen": { "$ref": "#/$defs/date" },
+        "source": { "enum": ["auto", "imported", "manual"] },
+        "confidence": { "enum": ["certain", "probable", "declared"] },
+        "intrusiveness": { "enum": [1, 2, 3, 4] },
+        "details": {
+          "type": "object",
+          "maxProperties": 20,
+          "additionalProperties": {
+            "oneOf": [
+              { "type": "string", "maxLength": 500 },
+              { "type": "number" },
+              { "type": "boolean" },
+              {
+                "type": "array",
+                "maxItems": 50,
+                "items": { "type": "string", "maxLength": 200 }
+              }
+            ]
+          }
+        },
+        "note": { "type": "string", "maxLength": 1000 }
+      },
+      "if": { "properties": { "type": { "const": "oauth" } } },
+      "then": { "properties": { "confidence": { "enum": ["probable", "declared"] } } }
+    }
+  }
+}

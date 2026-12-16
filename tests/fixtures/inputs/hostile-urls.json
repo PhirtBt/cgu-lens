@@ -1,0 +1,6 @@
+{
+  "description": "Adresses hostiles utilisées comme données d'entrée : le code doit les refuser. Rangées ici pour ne pas écrire d'URL de script dans le code des tests.",
+  "scriptUrl": "javascript:alert(1)",
+  "scriptOrigin": "javascript:alert(1)//",
+  "dataUrl": "data:text/html,<script>alert(1)</script>"
+}
