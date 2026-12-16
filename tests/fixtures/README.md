@@ -43,6 +43,22 @@ sont fictives (domaine réservé `.invalid`) mais gardent des chemins réalistes
 | `fr-cookie-banner.html`     | Page de contenu + bandeau cookies (négatif)          | https://raw.githubusercontent.com/incubateur-ademe/nosgestesclimat-site/master/source/locales/pages/fr/diffuser.md                         | MIT          |
 | `fr-login.html`             | Page de connexion (négatif)                          | texte écrit pour le test (libellés de formulaire)                                                                                          | MIT (projet) |
 
+## PDF (`pdf/`)
+
+Générés le 16/12/2026 à partir des pages HTML ci-dessus, avec les outils indiqués.
+
+| Fichier                   | Cas testé                                | Fabrication                                                                                              | Licence du texte |
+| ------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------- | ---------------- |
+| `en-github-terms.pdf`     | PDF texte multipage (cas nominal)        | Impression PDF par Chrome 158 sans interface (`--print-to-pdf`) de `html/en-github-terms.html`           | CC0-1.0          |
+| `fr-ngc-cgu.pdf`          | PDF texte en français                    | Impression PDF par Chrome de `html/fr-ngc-cgu-frame.html`                                                | MIT              |
+| `fr-ngc-cgu-password.pdf` | PDF chiffré (mot de passe utilisateur)   | `fr-ngc-cgu.pdf` chiffré AES-256 avec pypdf ; mot de passe de test : `cgu-lens-test`                     | MIT              |
+| `fr-ngc-cgu-nocopy.pdf`   | PDF ouvert mais copie du texte interdite | `fr-ngc-cgu.pdf` chiffré avec pypdf, mot de passe propriétaire seul, droits limités à l'impression       | MIT              |
+| `fr-ngc-cgu-scanned.pdf`  | PDF scanné, sans couche texte            | Pages de `fr-ngc-cgu.pdf` converties en images (pdftoppm, 110 ppp) puis assemblées en PDF image (Pillow) | MIT              |
+| `invalid.pdf`             | Fichier corrompu                         | En-tête PDF suivi d'octets sans structure                                                                | —                |
+
+Le PDF « réel » publié par un site tiers est testé dans les essais sur sites réels
+(`docs/REAL_SITES.md`), pas stocké ici : son texte n'est pas sous licence ouverte.
+
 ## Phrases étiquetées (`labeled/`)
 
 - `dev.json` (145 phrases) : jeu de mise au point, ses erreurs ont servi à corriger les règles.
