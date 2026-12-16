@@ -1,31 +1,41 @@
 {
   "name": "cgu-lens",
   "version": "0.1.0",
-  "description": "Extension Chrome (MV3) qui détecte les CGU, résume leurs points dangereux et tient un registre local des autorisations.",
   "private": true,
-  "type": "module",
+  "description": "Extension Chrome qui repère les CGU et politiques de confidentialité, et résume localement leurs points dangereux.",
   "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "package": "node scripts/build.mjs && node scripts/zip.mjs",
     "lint": "eslint . --max-warnings 0",
-    "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "check": "npm run lint && npm run typecheck && npm run format:check && npm run test && npm run build"
+    "test:e2e": "playwright test",
+    "eval": "node scripts/eval.mjs",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm run test && npm run build"
+  },
+  "dependencies": {
+    "pdfjs-dist": "6.5.438"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
     "@types/chrome": "0.3.10",
+    "@types/node": "24.19.5",
+    "ajv": "8.20.0",
     "esbuild": "0.28.2",
     "eslint": "10.17.0",
+    "globals": "17.15.0",
     "jsdom": "31.3.0",
     "prettier": "3.10.3",
     "typescript": "6.0.3",
     "typescript-eslint": "8.76.0",
     "vitest": "5.1.2"
-  },
-  "dependencies": {
-    "pdfjs-dist": "6.5.438"
   }
 }

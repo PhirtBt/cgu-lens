@@ -1,5 +1,13 @@
-dist/
 node_modules/
+dist/
+dist-e2e/
+artifacts/
+test-results/
+playwright-report/
 coverage/
 package-lock.json
-tests/fixtures/
+tests/fixtures/**/*.html
+tests/fixtures/**/*.txt
+tests/fixtures/**/*.pdf
+# Rapport généré par npm run eval
+docs/EVALUATION.md
