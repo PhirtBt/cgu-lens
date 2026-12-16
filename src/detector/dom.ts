@@ -13,9 +13,15 @@ import {
 } from './detect';
 import { countWords } from '../analyzer/text';
 import { CONSENT_CONTAINER_HINT, FOOTER_HINT } from './vocabulary';
-
-/** Identifiant de l'hôte de l'interface injectée : jamais lu ni observé. */
-export const UI_HOST_ID = 'cgu-lens-root';
+import {
+  UI_HOST_ID,
+  defaultShadowOpener,
+  forEachElementDeep,
+  isElement,
+  isHidden,
+  parentAcrossShadow,
+  type ShadowOpener,
+} from '../shared/dom';
 
 const SKIP_TAGS = new Set([
   'SCRIPT',
@@ -87,69 +93,9 @@ const LAYOUT_TAGS = new Set(['NAV', 'HEADER', 'FOOTER', 'ASIDE']);
 
 const MODAL_SELECTOR = 'dialog[open], [role="dialog"], [role="alertdialog"], [aria-modal="true"]';
 
-type ShadowOpener = (element: Element) => ShadowRoot | null;
-
-/** `chrome.dom.openOrClosedShadowRoot` dans un script de contenu, sinon le Shadow DOM ouvert. */
-function defaultShadowOpener(): ShadowOpener {
-  const api = (globalThis as { chrome?: { dom?: { openOrClosedShadowRoot?: unknown } } }).chrome
-    ?.dom?.openOrClosedShadowRoot;
-  if (typeof api === 'function') {
-    return (element) => {
-      try {
-        return (api as (el: Element) => ShadowRoot | null)(element);
-      } catch {
-        return element.shadowRoot;
-      }
-    };
-  }
-  return (element) => element.shadowRoot;
-}
-
 export interface ReadOptions {
   shadowOpener?: ShadowOpener;
   frameId?: number;
-}
-
-function isElement(node: Node): node is Element {
-  return node.nodeType === 1;
-}
-
-// Pas de `instanceof HTMLElement` : les tests utilisent des fenêtres jsdom distinctes du contexte global.
-function isHidden(element: Element): boolean {
-  if ((element as Partial<HTMLElement>).hidden === true) return true;
-  const view = element.ownerDocument.defaultView;
-  if (!view) return false;
-  const style = view.getComputedStyle(element);
-  return style.display === 'none' || style.visibility === 'hidden';
-}
-
-/** Parent en traversant les frontières de Shadow DOM. */
-function parentAcrossShadow(node: Node): Element | null {
-  if (node.parentElement) return node.parentElement;
-  const root = node.getRootNode();
-  return root.nodeType === 11 && 'host' in root ? (root as ShadowRoot).host : null;
-}
-
-/** Visite tous les éléments, Shadow DOM compris. */
-export function forEachElementDeep(
-  root: Node,
-  visit: (element: Element) => void,
-  shadowOpener: ShadowOpener = defaultShadowOpener(),
-): void {
-  const stack: Node[] = [root];
-  while (stack.length > 0) {
-    const node = stack.pop();
-    if (!node) break;
-    if (isElement(node)) {
-      visit(node);
-      const shadow = shadowOpener(node);
-      if (shadow) stack.push(shadow);
-    }
-    for (let i = node.childNodes.length - 1; i >= 0; i--) {
-      const child = node.childNodes[i];
-      if (child) stack.push(child);
-    }
-  }
 }
 
 interface ExtractState {
@@ -308,7 +254,7 @@ function collectLinks(doc: Document, shadowOpener: ShadowOpener): RawLink[] {
           : (element.getAttribute('aria-label') ?? element.getAttribute('title') ?? '');
       links.push({ href, text, context: linkContext(element) });
     },
-    shadowOpener,
+    { shadowOpener },
   );
   return links;
 }
@@ -323,7 +269,7 @@ function visibleTexts(doc: Document, selector: string, shadowOpener: ShadowOpene
         if (text.length > 0) out.push(text);
       }
     },
-    shadowOpener,
+    { shadowOpener },
   );
   return out;
 }
@@ -357,7 +303,7 @@ function hasVisiblePasswordField(doc: Document, shadowOpener: ShadowOpener): boo
         fields.push(element);
       }
     },
-    shadowOpener,
+    { shadowOpener },
   );
   return fields.length > 0;
 }
@@ -381,7 +327,7 @@ function findLegalModal(
       if (words < MIN_LEGAL_WORDS || legalDensity(text) < MIN_LEGAL_DENSITY) return;
       candidates.push({ element, blocks, words });
     },
-    shadowOpener,
+    { shadowOpener },
   );
   let best: (typeof candidates)[number] | undefined;
   for (const candidate of candidates) {

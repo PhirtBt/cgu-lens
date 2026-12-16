@@ -2,7 +2,7 @@
  * Observation des pages dynamiques : contenu chargé après coup et navigation d'application
  * monopage (SPA). Les changements sont regroupés : on attend que la page soit stable.
  */
-import { UI_HOST_ID } from './dom';
+import { isOwnUi } from '../shared/dom';
 
 export type ChangeReason = 'mutation' | 'navigation';
 
@@ -20,18 +20,6 @@ export const DEFAULT_MAX_WAIT_MS = 5000;
 interface NavigationLike {
   addEventListener(type: 'navigatesuccess', listener: () => void): void;
   removeEventListener(type: 'navigatesuccess', listener: () => void): void;
-}
-
-function isOwnUi(node: Node): boolean {
-  let current: Node | null = node;
-  while (current) {
-    if (current.nodeType === 1 && (current as Element).id === UI_HOST_ID) return true;
-    const parent: Node | null = current.parentNode;
-    current =
-      parent ??
-      (current.nodeType === 11 && 'host' in current ? (current as ShadowRoot).host : null);
-  }
-  return false;
 }
 
 /** Observe la page ; renvoie une fonction qui arrête l'observation. */
