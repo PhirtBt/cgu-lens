@@ -1,0 +1,106 @@
+/**
+ * Interface exposée par le script de contenu dans son monde isolé (`globalThis.__cguLens`), et
+ * vues sérialisables renvoyées au panneau par chrome.scripting.executeScript.
+ */
+import type { RawBlock } from '../analyzer/text';
+import type { Asymmetry } from '../consent/consent';
+import type { ButtonKind, PurposeContext, PurposeKind } from '../consent/labels';
+import type { DetectionResult } from '../shared/types';
+
+export const PAGE_API_VERSION = 1;
+
+export interface FrameReading {
+  url: string;
+  title: string;
+  /** Attribut lang du document (peut être vide). */
+  lang: string;
+  /** Type MIME du document (« application/pdf » dans la visionneuse PDF de Chrome). */
+  contentType: string;
+  isTop: boolean;
+  detection: DetectionResult;
+  /** Blocs de texte de la zone lue (modale juridique, sinon zone principale). */
+  blocks: RawBlock[];
+  /**
+   * Cadres d'un autre site qui contiennent probablement un bandeau de consentement ou un
+   * document juridique : en mode à la demande, Chrome n'en donne pas l'accès.
+   */
+  foreignFrames: ForeignFrame[];
+}
+
+export interface ForeignFrame {
+  origin: string;
+  cmp: string | null;
+  legal: boolean;
+}
+
+export interface ToggleView {
+  id: number;
+  label: string;
+  title: string;
+  kind: PurposeKind;
+  checked: boolean;
+  disabled: boolean;
+  context: PurposeContext;
+}
+
+export interface ButtonView {
+  label: string;
+  kind: ButtonKind;
+}
+
+export interface ConsentView {
+  cmp: string | null;
+  tcf: boolean;
+  toggles: ToggleView[];
+  buttons: ButtonView[];
+  asymmetries: Asymmetry[];
+  cookieWall: boolean;
+}
+
+export interface ChangeView {
+  id: number;
+  label: string;
+  title: string;
+  kind: PurposeKind;
+  from: boolean;
+  to: boolean;
+  undone: boolean;
+}
+
+export interface FailedView {
+  label: string;
+  reason: string;
+}
+
+export interface ApplyView {
+  consent: ConsentView;
+  changes: ChangeView[];
+  failed: FailedView[];
+  /** Libellé du bouton mis en évidence : c'est à la personne de cliquer dessus. */
+  validateLabel: string | null;
+}
+
+export type SelfFetch =
+  | { ok: true; base64: string; size: number; contentType: string }
+  | { ok: false; reason: 'http' | 'too-large' | 'network'; status?: number };
+
+export interface PageApi {
+  version: number;
+  read(): FrameReading;
+  scanConsent(): ConsentView;
+  applyDefaults(): Promise<ApplyView>;
+  undo(changeId: number): Promise<ApplyView>;
+  undoAll(): Promise<ApplyView>;
+  /** Met en évidence une citation dans la page ; `false` si le passage est introuvable. */
+  highlight(quote: string): boolean;
+  clearHighlight(): void;
+  /** Noms des permissions de site accordées (API Permissions de la page). */
+  grantedPermissions(): Promise<string[]>;
+  /** Relit le document affiché depuis son adresse (visionneuse PDF), même origine. */
+  fetchSelf(maxBytes: number): Promise<SelfFetch>;
+}
+
+/** Accès typé à l'interface installée dans le monde isolé (absente si non injectée). */
+export function pageApiOf(scope: object): PageApi | undefined {
+  return (scope as { __cguLens?: PageApi }).__cguLens;
+}
