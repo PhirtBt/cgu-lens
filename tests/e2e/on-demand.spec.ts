@@ -161,25 +161,32 @@ test('CGU en anglais : points à risque, citations exactes, passage surligné da
   );
   expect(quote.length).toBeGreaterThan(20);
 
-  // Menu « ⋯ » : s'ouvre depuis son bouton, côté où il y a de la place ; Échap le referme.
+  // Menu « ⋯ » : s'ouvre depuis son bouton, du côté où il y a de la place (il reste entier dans
+  // le panneau, vers le bas ou vers le haut selon la place) ; Échap le referme.
   expect(await view.clickButton('⋯')).toBe(true);
   await view.waitForSelector('#app .menu.open');
   expect(
-    await view.evaluate<{ items: string[]; side: boolean; y: string; focused: string }>(`(() => {
+    await view.evaluate<{
+      items: string[];
+      side: boolean;
+      inside: boolean;
+      focused: string;
+    }>(`(() => {
       const menu = document.querySelector('#app .menu.open');
       const trigger = menu.parentElement.querySelector('.menu-trigger').getBoundingClientRect();
       const expected = trigger.left + trigger.width / 2 > innerWidth / 2 ? 'right' : 'left';
+      const box = menu.getBoundingClientRect();
       return {
         items: [...menu.querySelectorAll('[role=menuitem]')].map((item) => item.textContent),
         side: menu.dataset.x === expected,
-        y: menu.dataset.y,
+        inside: box.top >= 0 && box.bottom <= innerHeight && box.left >= 0 && box.right <= innerWidth,
         focused: document.activeElement?.textContent ?? '',
       };
     })()`),
   ).toEqual({
     items: ['Copier la citation', 'Lien vers le passage'],
     side: true,
-    y: 'down',
+    inside: true,
     focused: 'Copier la citation',
   });
   await view.evaluate(

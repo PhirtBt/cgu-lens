@@ -3,7 +3,7 @@
  * des réglages), jamais répétée ailleurs dans l'interface.
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import en from '../../../src/_locales/en/messages.json';
 import fr from '../../../src/_locales/fr/messages.json';
@@ -26,7 +26,7 @@ describe('mention « pas un avis juridique »', () => {
       const count =
         (source.match(/data-i18n="disclaimer"/g) ?? []).length +
         (source.match(/t\(\s*'disclaimer'\s*\)/g) ?? []).length;
-      for (let i = 0; i < count; i++) uses.push(path.slice(SRC.length + 1));
+      for (let i = 0; i < count; i++) uses.push(relative(SRC, path).split(sep).join('/'));
     }
     expect(uses.sort()).toEqual(['ui/dashboard.html', 'ui/panel.html']);
   });
