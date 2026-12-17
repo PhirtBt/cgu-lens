@@ -11,9 +11,8 @@
  */
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 
 export const COOKIE_DB_COMMIT = 'f4c74cb948703ec7392f541c75812b6ed97a3512';
 export const COOKIE_DB_REPOSITORY = 'https://github.com/jkwakman/Open-Cookie-Database';
@@ -162,7 +161,16 @@ async function main() {
   );
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+/** Lancé directement (et non importé par build.mjs) ; chemins réels, pour Windows et les liens. */
+function invokedDirectly() {
+  try {
+    return realpathSync(process.argv[1] ?? '') === realpathSync(import.meta.filename);
+  } catch {
+    return false;
+  }
+}
+
+if (invokedDirectly()) {
   main().catch((error) => {
     console.error(`Impossible de préparer la base de cookies : ${error.message}`);
     process.exit(1);

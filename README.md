@@ -17,8 +17,9 @@ dépôt.
 
 ## Installer (Chrome 116 ou plus récent)
 
-1. `git clone https://github.com/PhirtBt/cgu-lens.git && cd cgu-lens`
-2. `npm ci && npm run build` (Node 22.13 ou plus récent ; crée le dossier `dist/`)
+1. `git clone https://github.com/PhirtBt/cgu-lens.git`, puis `cd cgu-lens`
+2. `npm ci`, puis `npm run build` (Node 22.13 ou plus récent ; crée le dossier `dist/`). Une
+   commande par ligne : Windows PowerShell 5 ne connaît pas `&&`.
 3. Ouvrir `chrome://extensions` et activer le **Mode développeur**.
 4. Cliquer sur **Charger l'extension non empaquetée** et choisir le dossier `dist/`.
 5. Épingler l'icône CGU Lens, puis cliquer dessus (ou Alt+Maj+L) sur une page de conditions.

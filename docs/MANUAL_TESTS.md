@@ -83,7 +83,7 @@ fait pas. Limite indiquée dans le README.
 
 ### Préparation (commune)
 
-1. `npm ci && npm run build` (ou télécharger l'archive `cgu-lens-<version>.zip` produite par la CI
+1. `npm ci`, puis `npm run build` (ou télécharger l'archive `cgu-lens-<version>.zip` produite par la CI
    et la décompresser).
 2. Dans Chrome, ouvrir `chrome://extensions`, activer le mode développeur, cliquer sur « Charger
    l'extension non empaquetée » et choisir le dossier `dist/`.

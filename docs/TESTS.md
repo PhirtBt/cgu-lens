@@ -8,7 +8,8 @@
 | `npm run test:real` | Essais sur sept sites réels, hors CI : vraie connexion, aucun clic dans les pages ([MANUAL_TESTS.md](MANUAL_TESTS.md)).                             |
 
 La CI (`.github/workflows/ci.yml`) lance `npm run check`, construit l'archive de l'extension et
-la publie comme artefact, puis lance les tests de bout en bout avec le Chromium de Playwright.
+la publie comme artefact, puis lance les tests de bout en bout avec le Chromium de Playwright. Un
+troisième travail refait `npm ci` puis `npm run check` sous Windows Server 2025.
 Les actions sont épinglées par empreinte de commit.
 
 Aucun test n'est désactivé : `tests/unit/meta/no-skipped-tests.test.ts` fait échouer la suite si
