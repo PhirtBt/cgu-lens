@@ -91,7 +91,7 @@ Générés le 16/12/2026 à partir des pages HTML ci-dessus, avec les outils ind
 | `invalid.pdf`             | Fichier corrompu                         | En-tête PDF suivi d'octets sans structure                                                                | —                |
 
 Le PDF « réel » publié par un site tiers est testé dans les essais sur sites réels
-(`docs/REAL_SITES.md`), pas stocké ici : son texte n'est pas sous licence ouverte.
+(`docs/MANUAL_TESTS.md`), pas stocké ici : son texte n'est pas sous licence ouverte.
 
 ## Entrées hostiles (`inputs/`)
 
