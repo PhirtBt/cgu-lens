@@ -10,19 +10,26 @@ L'analyse d'une page ou d'un PDF est faite sur l'ordinateur, par le catalogue de
 (`docs/RULES.md`). Aucune donnée ne part vers un tiers.
 
 Depuis la version qui regroupe tout le site dans une seule vue (17/12/2026), un clic sur l'icône
-fait lire aussi les documents juridiques liés depuis la page : politique de confidentialité,
-politique cookies, CGU. C'est le seul accès réseau par défaut, et il est borné :
+(ou l'ouverture automatique du pop-up, en mode automatique) fait lire aussi les documents
+juridiques liés depuis la page : politique de confidentialité, politique cookies, CGU. C'est le
+seul accès réseau par défaut, et il est borné :
 
 - uniquement sur la **même origine** que la page ouverte (même protocole, même domaine, même
   port) : un lien vers un autre site n'est jamais lu, il est proposé à l'ouverture ;
 - au plus **3 requêtes** (un document par type), en lecture (`GET`), **sans cookies** ni référent ;
-- une redirection vers un autre site est abandonnée ;
+- une redirection vers un autre site est refusée **avant toute requête vers cet autre site**
+  (lecture en mode `same-origin`) ; le document est marqué « autre site, non lu ». Jusqu'au
+  17/12/2026 après-midi, la redirection était suivie puis abandonnée : une requête, sans cookies,
+  partait donc vers l'autre site (vu sur github.com, dont la politique liée redirige vers
+  docs.github.com) ;
+- un même document n'est lu qu'une fois par page, que le pop-up ou le panneau le demande ;
 - le réglage « Lire aussi les documents liés du site » (page des réglages) le désactive.
 
 Les tests de bout en bout le vérifient : Chrome est lancé derrière un mandataire qui refuse et note
-toute connexion, et le serveur des pages de test note chaque requête reçue ; après le clic sur
-l'icône, aucune connexion n'est tentée hors du site, et le site ne reçoit que les requêtes des
-documents liés attendus (`tests/e2e/on-demand.spec.ts`).
+toute connexion, et le serveur des pages de test note chaque requête reçue, avec l'hôte visé ;
+après le clic sur l'icône, aucune connexion n'est tentée hors du site, le site ne reçoit que les
+requêtes des documents liés attendus, et un lien qui redirige vers un autre site n'y envoie rien
+(`tests/e2e/on-demand.spec.ts`).
 
 Les autres accès au réseau possibles viennent d'une action de la personne :
 
@@ -79,13 +86,21 @@ L'inscription se coupe dans Réglages (« Tenir le registre des autorisations »
 
 ## Ce que l'extension modifie dans les pages
 
-Seulement ce qui est visible et annulable : les cases non essentielles d'un bandeau de
-consentement (décochées, marquées, rétablies une par une ou toutes ensemble), les marques autour
-des éléments et la bannière discrète du mode automatique, affichée dans un Shadow DOM fermé. D'elle-
-même, elle ne clique jamais sur un bouton : ni « J'accepte », ni un bouton de validation ou
-d'enregistrement du consentement, ni un achat, et n'envoie aucun formulaire.
+Seulement ce qui est visible et annulable :
 
-Une seule exception, à votre demande : le bouton **Minimum** du panneau. Quand vous cliquez dessus,
+- le **pop-up** de l'extension, dans un Shadow DOM fermé, en bas à droite de la page ; il ignore les
+  clics simulés par la page (seuls les clics réels de la personne comptent) ;
+- à l'ouverture du panneau (Détails) et si le réglage « Choix protecteurs dans les Détails » est
+  actif, les cases non essentielles d'un bandeau de consentement (décochées, marquées, rétablies
+  une par une ou toutes ensemble) et les marques autour des éléments ;
+- « **Masquer le bandeau** », sur votre clic ou, si vous l'avez activé, en mode automatique : le
+  bandeau est caché à l'affichage et le défilement rendu ; rien n'est cliqué ni enregistré, et
+  « Réafficher le bandeau » rétablit les styles d'origine.
+
+D'elle-même, l'extension ne clique jamais sur un bouton : ni « J'accepte », ni un bouton de
+validation ou d'enregistrement du consentement, ni un achat, et n'envoie aucun formulaire.
+
+Une seule exception, à votre demande : le bouton **Minimum** du pop-up. Quand vous cliquez dessus,
 et seulement alors, l'extension active le bouton de **refus** du bandeau (« Tout refuser »,
 « Continuer sans accepter », « Nécessaires uniquement »…), ou « Enregistrer mes choix » une fois
 toutes les cases non essentielles décochées, et au besoin « Paramétrer » pour l'atteindre. Le
@@ -93,6 +108,6 @@ libellé est revérifié juste avant le clic : jamais « Accepter », jamais la 
 achat, un abonnement ou une création de compte, jamais un bouton hors du bandeau, un lien qui quitte
 la page ou un envoi de formulaire ; rien sur un mur de cookies. Le site enregistre alors votre refus
 (cookie ou stockage local) : l'extension note le nom de ce qu'il a écrit, jamais la valeur, pour
-que « Annuler le Minimum » puisse l'effacer et recharger la page. Vérifié par les tests unitaires
+que « Annuler » puisse l'effacer et recharger la page. Vérifié par les tests unitaires
 (`tests/unit/consent/minimum.test.ts`) et de bout en bout (cas TF1+ / Didomi). Aucun texte de page
 n'est inséré avec `innerHTML`.

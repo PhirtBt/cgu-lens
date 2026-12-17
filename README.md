@@ -1,19 +1,20 @@
 # CGU Lens
 
-Extension Chrome (Manifest V3) qui repère les conditions d'utilisation, CGU et politiques de
-confidentialité, résume **sur votre ordinateur** leurs points dangereux en français avec des
-citations exactes, montre ce que vous acceptez sans le lire, décoche les cases non essentielles des
-bandeaux de consentement sans jamais valider à votre place (sauf si vous cliquez sur **Minimum**,
-qui refuse pour vous le non-essentiel), et tient un registre local de ce que vous avez autorisé.
+Extension Chrome (Manifest V3) qui repère les conditions d'utilisation, CGU, politiques de
+confidentialité et bandeaux de cookies, et vous dit **en quelques mots, sur votre ordinateur**, ce
+que vous acceptez : un verdict en quatre niveaux (Normal, À noter, Risqué, Abusif), chaque raison
+appuyée sur une citation exacte du texte. Un bouton **Minimum** refuse pour vous le non-essentiel,
+seulement quand vous cliquez. Un registre local garde ce que vous avez autorisé.
 
 > **Aide à la lecture, pas un avis juridique.**
 
-| Vue d'ensemble d'un site                                      | Après « Minimum »                                            | Détail des CGU                                           | Thème sombre                                                                      |
-| ------------------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| ![Vue d'ensemble](docs/screenshots/panneau-minimum-avant.png) | ![Avant / après](docs/screenshots/panneau-minimum-apres.png) | ![Panneau sur des CGU](docs/screenshots/panneau-cgu.png) | ![Vue d'ensemble, thème sombre](docs/screenshots/panneau-vue-ensemble-sombre.png) |
+| Pop-up sur un site (Abusif)               | Après « Minimum »                                        | Risqué (GitHub)                                                        | Détails : explications et citations                                               |
+| ----------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| ![Pop-up](docs/screenshots/popup-tf1.png) | ![Après Minimum](docs/screenshots/popup-tf1-minimum.png) | ![Pop-up sur les CGU de GitHub](docs/sites-reels/github-cgu-popup.png) | ![Vue d'ensemble, thème sombre](docs/screenshots/panneau-vue-ensemble-sombre.png) |
 
-Captures produites par les tests de bout en bout dans Chrome (`tests/e2e`), sur les pages de test du
-dépôt.
+Captures produites par les tests dans Chrome : pages de test du dépôt (`tests/e2e`, maquette
+TF1+ ; son titre vient des CGU de la maquette, voir [docs/MANUAL_TESTS.md](docs/MANUAL_TESTS.md)) et
+CGU réelles de GitHub (`tests/real-sites`).
 
 ## Installer (Chrome 116 ou plus récent)
 
@@ -29,10 +30,23 @@ L'archive prête à charger (`cgu-lens-<version>.zip`) est aussi produite par `n
 
 ## Utiliser
 
-- **Clic sur l'icône** : le panneau latéral s'ouvre sur une seule vue d'ensemble du site : niveau
-  de risque global, bandeau de consentement, document affiché et documents juridiques liés depuis la
-  page (politique de confidentialité, politique cookies, CGU), lus d'emblée sur le même site, avec
-  les points les plus graves de chacun. Cadres et Shadow DOM compris. Rien n'est lu avant ce clic.
+- **Clic sur l'icône** : un petit pop-up s'ouvre dans la page, en bas à droite. Il donne le
+  verdict en quelques mots avec un pictogramme, 1 à 3 mots-clés (« Suivi inter-sites », « Transfert
+  hors UE »…) et, si un bandeau de cookies est affiché, le bouton **Minimum**. Le bord et le reflet
+  prennent la teinte du niveau : bleu calme (Normal), cyan (À noter), ambre (Risqué), rouge néon
+  (Abusif). Quand tout est normal, une seule ligne discrète. Rien n'est lu avant ce clic. Pour lire
+  le verdict, l'extension lit la page (cadres et Shadow DOM compris) et les documents juridiques
+  liés du même site (politique de confidentialité, cookies, CGU ; au plus 3).
+- **Niveaux** : **Normal** pour les pratiques courantes (cookies techniques, mesure d'audience,
+  refus aussi simple qu'accepter) ; **À noter** pour ce qui est courant mais facultatif (publicité
+  refusable, partenaires) ; **Risqué** pour le suivi entre sites, la revente, l'entraînement d'IA,
+  un transfert hors UE sans garantie, un refus compliqué ou pénalisé ; **Abusif** seulement avec
+  une citation à l'appui : refus impossible ou payant, cession large de vos contenus, renonciation
+  aux recours, conservation sans limite, changements « sans préavis ». Critères détaillés dans
+  [docs/RULES.md](docs/RULES.md).
+- **Détails** (menu du pop-up) : « Explications et citations » ouvre le panneau latéral sur une
+  vue d'ensemble du site (chaque raison, sa citation, le bandeau, chaque document) ; « Masquer le
+  bandeau » ; « Registre et réglages ».
 - **Détail d'un document** (un clic) : « Ce que vous acceptez sans le lire » (mots, temps de
   lecture, points par gravité), puis chaque point avec sa citation exacte, « Voir dans la page »
   (surlignage) et un lien vers le passage.
@@ -42,30 +56,36 @@ L'archive prête à charger (`cgu-lens-<version>.zip`) est aussi produite par `n
   sans couche de texte (scanné) : le panneau le dit et ne résume rien (pas de reconnaissance de
   caractères).
 - **Bandeau de consentement** (OneTrust, Didomi, Cookiebot, Axeptio, Usercentrics, TrustArc,
-  Sourcepoint, tarteaucitron, IAB TCF, bandeaux maison) : les finalités non essentielles sont
-  décochées et marquées en bleu, le bouton qui enregistre vos choix est marqué en vert, **vous seul
-  validez**. Chaque case peut être rétablie, ou toutes d'un coup (« Tout annuler »). Un mur de
-  cookies (« accepter ou payer ») est signalé, jamais contourné. Un bandeau affiché dans un cadre
-  d'un autre site (Sourcepoint, par exemple) n'est accessible qu'en mode automatique : à la demande,
-  le panneau le signale comme inaccessible.
-- **Minimum** (bouton principal de la vue d'ensemble, quand un bandeau est lu) : en un clic de
-  votre part, décoche toutes les finalités non essentielles et les inscriptions commerciales, puis
-  active le bouton de refus du bandeau (« Tout refuser », « Continuer sans accepter »…, ou
-  « Enregistrer » une fois toutes les cases décochées). Les cookies indispensables restent actifs.
-  « Avant / après » montre ce qui a changé et pourquoi ; « Annuler le Minimum » efface le choix
+  Sourcepoint, tarteaucitron, IAB TCF, bandeaux maison) : à l'ouverture du panneau (Détails), les
+  finalités non essentielles sont décochées et marquées en bleu (réglage « Choix protecteurs dans
+  les Détails »), le bouton qui enregistre vos choix est marqué en vert, **vous seul validez**.
+  Chaque case peut être rétablie, ou toutes d'un coup (« Tout annuler »). Un mur de cookies
+  (« accepter ou payer ») est signalé, jamais contourné. Un bandeau affiché dans un cadre d'un
+  autre site (Sourcepoint, par exemple) n'est accessible qu'en mode automatique : à la demande, le
+  panneau le signale comme inaccessible.
+- **Minimum** (pop-up, quand un bandeau est affiché) : en un clic de votre part, décoche toutes
+  les finalités non essentielles et les inscriptions commerciales, puis active le bouton de refus
+  du bandeau (« Tout refuser », « Continuer sans accepter »…, ou « Enregistrer » une fois toutes
+  les cases décochées). Les cookies indispensables restent actifs ; « Annuler » efface le choix
   enregistré par le site et recharge la page. Jamais de clic sur « Accepter », sur la case des CGU,
   sur un achat, une création de compte ou un envoi de formulaire ; rien sur un mur de cookies.
+- **Masquer le bandeau** (menu Détails, ou réglage du mode automatique) : cache le bandeau à
+  l'affichage et rend le défilement, sans rien cliquer ni accepter. Le site peut le réafficher à
+  la page suivante ; un mur de cookies reste bloquant.
 - **Registre** (Registre et réglages) : cookies, permissions de sites, extensions, connexions via
   un compte (toujours « probables »), CGU acceptées. Recherche, tri, filtres, révocation ou lien
   vers la bonne page, export JSON (schéma versionné), import, « Tout effacer ».
-- **Apparence** (Réglages) : thème du système, clair ou sombre ; animations selon le système ou
-  réduites. Micro-interactions légères (CSS, sans bibliothèque), coupées en mouvement réduit : bouton
-  Minimum magnétique, cartes qui s'inclinent selon la vitesse du pointeur, squelettes pendant la
+- **Apparence** (Réglages) : thème sombre par défaut, clair ou celui du système ; animations
+  selon le système ou réduites. Pop-up en verre dépoli bleu nuit (repli opaque si le navigateur ne
+  sait pas flouter), contrastes vérifiés au pire cas. Micro-interactions légères (CSS, sans
+  bibliothèque), coupées en mouvement réduit : bouton Minimum magnétique, menu « Détails » qui
+  naît du point de clic, cartes qui s'inclinent selon la vitesse du pointeur, squelettes pendant la
   lecture, pastilles de filtre à indicateur glissant, menu « ⋯ » qui s'ouvre depuis son bouton,
   cœur qui se remplit sur les points favorables, interrupteurs qui s'écrasent à l'appui, champ de
   recherche qui s'élargit, appui long pour révoquer ou effacer.
-- **Mode automatique** (facultatif, désactivé par défaut) : détection sur chaque page, badge et
-  bannière discrète ; il demande l'accès à tous les sites, que vous pouvez retirer à tout moment.
+- **Mode automatique** (facultatif, désactivé par défaut) : le pop-up s'ouvre seul quand un
+  bandeau de cookies ou des conditions sont détectés, une fois par site, sans rien modifier dans la
+  page ; il demande l'accès à tous les sites, que vous pouvez retirer à tout moment.
 
 ## Confidentialité
 
@@ -92,8 +112,11 @@ choix avec votre clé, après un aperçu exact de ce qui sera envoyé. Les point
 - **PDF** chiffré, protégé contre la copie ou scanné : aucun résumé (pas de reconnaissance de
   caractères). Au-delà de 400 pages, lecture partielle signalée ; au-delà de 40 Mio, le PDF n'est
   pas lu et le panneau le dit.
-- **Ouverture** : Chrome n'ouvre le panneau latéral que sur un geste (clic sur l'icône ou
-  raccourci) ; il ne peut pas s'ouvrir tout seul.
+- **Ouverture** : Chrome n'ouvre le panneau latéral que sur un geste (clic sur l'icône, sur
+  « Détails » ou raccourci). Le pop-up, lui, s'ouvre seul en mode automatique.
+- **Niveaux** : les données sensibles (santé, opinions…) ne sont pas encore repérées ; un refus
+  pénalisé (une partie du site devient payante) est « Risqué », pas « Abusif ». Résultats
+  discutables relevés sur des sites réels : [docs/MANUAL_TESTS.md](docs/MANUAL_TESTS.md).
 - **Cadres d'un autre site** (certains bandeaux, CGU dans un cadre tiers) : lisibles seulement en
   mode automatique. Pages internes de Chrome et Chrome Web Store : inaccessibles aux extensions.
 - **Fichiers de l'ordinateur** (`file://`) : il faut activer « Autoriser l'accès aux URL de
