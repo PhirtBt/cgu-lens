@@ -1141,5 +1141,11 @@
   },
   "regSearchPlaceholder": {
     "message": "Site, type, libellé…"
+  },
+  "ovNoDocumentLinks": {
+    "message": "Pas de document juridique sur cette page. Ceux qu'elle cite sont listés plus bas : ouvrez-en un pour le lire."
+  },
+  "ovOtherSite": {
+    "message": "autre site, non lu"
   }
 }

@@ -210,6 +210,11 @@ test('article qui parle de données sans être une politique : aucun résumé in
   // L'article renvoie vers une politique de confidentialité : le lien est proposé, rien n'est résumé.
   expect(summary).toMatchObject({ phase: 'links', ruleIds: [], quotesExact: null });
   expect(summary.links).toBeGreaterThan(0);
+  // Le lien mène à un autre site : il n'est pas lu d'emblée, et le panneau le dit sans contradiction.
+  const view = await sidePanel();
+  await view.waitForText('Pas de document juridique sur cette page.');
+  await view.waitForText('autre site, non lu');
+  expect(await view.text()).not.toContain('ni dans ses liens');
   await page.close();
 });
 

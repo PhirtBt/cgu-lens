@@ -1357,7 +1357,10 @@ function renderHero(state: TabState): HTMLElement {
     bar.value = done;
     append(section, h('p', { class: 'muted' }, t('ovReadingDocs', done + 1, total)), bar);
   } else if (!finished) {
-    append(section, h('p', {}, t('ovNoDocument')));
+    append(
+      section,
+      h('p', {}, state.otherLinks.length > 0 ? t('ovNoDocumentLinks') : t('ovNoDocument')),
+    );
   }
   if (state.docs.some((doc) => doc.origin === 'link' && doc.status !== 'pending')) {
     append(section, h('p', { class: 'muted' }, t('ovLinkedNote', safeHost(state.url))));
@@ -1540,7 +1543,13 @@ function renderOtherLinks(state: TabState): HTMLElement | null {
           {},
           link.text || link.href,
           ' ',
-          h('span', { class: 'muted' }, `(${t(DOC_TYPE_KEYS[link.type])})`),
+          h(
+            'span',
+            { class: 'muted' },
+            safeOrigin(link.href) === safeOrigin(state.url)
+              ? `(${t(DOC_TYPE_KEYS[link.type])})`
+              : `(${t(DOC_TYPE_KEYS[link.type])} · ${t('ovOtherSite')})`,
+          ),
         ),
         ' ',
         button(t('openLink'), () => {

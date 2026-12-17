@@ -1141,5 +1141,11 @@
   },
   "regSearchPlaceholder": {
     "message": "Site, type, label…"
+  },
+  "ovNoDocumentLinks": {
+    "message": "No legal document on this page. The ones it links to are listed below: open one to read it."
+  },
+  "ovOtherSite": {
+    "message": "other site, not read"
   }
 }
