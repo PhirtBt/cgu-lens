@@ -4,6 +4,7 @@
  */
 import type { RawBlock } from '../analyzer/text';
 import type { Asymmetry } from '../consent/consent';
+import type { MinimumStatus } from '../consent/minimum';
 import type { ButtonKind, PurposeContext, PurposeKind } from '../consent/labels';
 import type { DetectionResult } from '../shared/types';
 
@@ -82,6 +83,30 @@ export interface ApplyView {
   validateLabel: string | null;
 }
 
+/** Résultat de « Minimum » renvoyé au panneau. */
+export interface MinimumView {
+  status: MinimumStatus;
+  /** Cases décochées par Minimum (titre, état avant et après). */
+  changes: ChangeView[];
+  failed: FailedView[];
+  /** Libellé du bouton activé (refus ou enregistrement), `null` si aucun. */
+  clicked: string | null;
+  clickedKind: 'reject-all' | 'save-choices' | null;
+  openedSettings: boolean;
+  closed: boolean;
+  /** Ce que le site a enregistré en réponse (clés seulement, jamais les valeurs). */
+  written: { area: 'cookie' | 'local'; key: string; created: boolean }[];
+  /** Cases indispensables laissées actives. */
+  kept: string[];
+}
+
+export interface MinimumUndoView {
+  restored: string[];
+  failed: string[];
+  /** La page va se recharger pour que le bandeau réapparaisse. */
+  reloading: boolean;
+}
+
 export type SelfFetch =
   | { ok: true; base64: string; size: number; contentType: string }
   | { ok: false; reason: 'http' | 'too-large' | 'network'; status?: number };
@@ -115,6 +140,10 @@ export interface PageApi {
    * site : la lecture d'un document lié ne contacte que le site déjà ouvert.
    */
   fetchDocument(url: string, maxBytes: number): Promise<DocFetch>;
+  /** « Minimum » : uniquement sur clic de la personne dans le panneau. */
+  minimum(): Promise<MinimumView>;
+  /** Efface ce que le site a enregistré après « Minimum », puis recharge la page. */
+  undoMinimum(): Promise<MinimumUndoView>;
 }
 
 /** Accès typé à l'interface installée dans le monde isolé (absente si non injectée). */

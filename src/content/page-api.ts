@@ -15,6 +15,7 @@ import {
   type ConsentScan,
 } from '../consent/consent';
 import { cmpForFrameUrl } from '../consent/cmp';
+import { applyMinimum, restoreStorage, type StorageChange } from '../consent/minimum';
 import { purposeTitle } from '../consent/labels';
 import { extractBlocks, readPage } from '../detector/dom';
 import { classifyUrl, detectLegalDocument } from '../detector/detect';
@@ -32,6 +33,8 @@ import {
   type DocFetch,
   type ForeignFrame,
   type FrameReading,
+  type MinimumUndoView,
+  type MinimumView,
   type PageApi,
   type SelfFetch,
 } from './types';
@@ -42,6 +45,8 @@ let nextToggleId = 1;
 const changes: ConsentChange[] = [];
 let validateElement: Element | null = null;
 let lastScan: ConsentScan | null = null;
+/** Ce que le site a enregistré après le dernier « Minimum » (pour l'annulation). */
+let minimumWritten: StorageChange[] = [];
 
 function toggleId(element: Element): number {
   let id = toggleIds.get(element);
@@ -251,6 +256,67 @@ export function createPageApi(): PageApi {
 
     fetchDocument(url: string, maxBytes: number): Promise<DocFetch> {
       return fetchLinkedDocument(url, maxBytes);
+    },
+
+    async minimum(): Promise<MinimumView> {
+      const report = await applyMinimum(document, { shadowOpener: opener });
+      for (const change of report.changes) {
+        changes.push(change);
+        if (report.status !== 'done') markChanged(change.element);
+      }
+      minimumWritten = report.written;
+      clearValidateMark();
+      lastScan = scanConsent(document, { shadowOpener: opener });
+      if (report.status === 'needs-user') {
+        const view = consentView(lastScan);
+        const save = lastScan.buttons.find(
+          (b) => b.kind === 'save-choices' || b.kind === 'reject-all',
+        );
+        if (save && view.toggles.length > 0) {
+          validateElement = save.element;
+          markValidate(save.element);
+          showValidateNote(document, t('noteTitle'), t('noteText', save.label), t('close'));
+        }
+      }
+      return {
+        status: report.status,
+        changes: report.changes.map((change) => ({
+          id: change.id,
+          label: change.label,
+          title: purposeTitle(change.label),
+          kind: change.kind,
+          from: change.from,
+          to: change.to,
+          undone: change.undone,
+        })),
+        failed: report.failed.map((failure) => ({
+          label: purposeTitle(failure.toggle.label),
+          reason: failure.reason,
+        })),
+        clicked: report.clicked?.label ?? null,
+        clickedKind:
+          report.clicked?.kind === 'reject-all' || report.clicked?.kind === 'save-choices'
+            ? report.clicked.kind
+            : null,
+        openedSettings: report.openedSettings,
+        closed: report.closed,
+        written: report.written.map((change) => ({
+          area: change.area,
+          key: change.key,
+          created: change.before === null,
+        })),
+        kept: report.kept.map((label) => purposeTitle(label)),
+      };
+    },
+
+    undoMinimum(): Promise<MinimumUndoView> {
+      const { restored, failed } = restoreStorage(document, minimumWritten);
+      minimumWritten = [];
+      // Le bandeau ne réapparaît qu'au rechargement ; laissé au panneau le temps de répondre.
+      setTimeout(() => {
+        location.reload();
+      }, 300);
+      return Promise.resolve({ restored, failed, reloading: true });
     },
   };
 }

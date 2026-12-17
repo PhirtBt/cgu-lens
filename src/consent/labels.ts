@@ -114,6 +114,11 @@ export function classifyButton(label: string, isSubmit: boolean): ButtonKind {
   return isSubmit ? 'submit' : 'other';
 }
 
+/** Création d'un compte ou inscription : jamais activée par CGU Lens. */
+export const ACCOUNT_CREATION = rx(
+  "\\b(?:créer (?:un|mon|votre) compte|création (?:de|du) compte|s['’]inscrire|je m['’]inscris|inscrivez-vous|inscription|sign ?up|create (?:an |your |my )?account|register|join now)\\b",
+);
+
 /** Formulaire de commande : ses cases « offres » sont décochées comme dans une inscription. */
 export const ORDER_FORM = rx(
   '\\b(?:commander|valider (?:ma |la |votre )?commande|passer (?:la |ma )?commande|finaliser (?:ma |la |votre )?commande|paiement|payer|checkout|place (?:my |your )?order|complete (?:my |your )?(?:order|purchase))\\b',

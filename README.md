@@ -48,6 +48,13 @@ L'archive prête à charger (`cgu-lens-<version>.zip`) est aussi produite par `n
   cookies (« accepter ou payer ») est signalé, jamais contourné. Un bandeau affiché dans un cadre
   d'un autre site (Sourcepoint, par exemple) n'est accessible qu'en mode automatique : à la demande,
   le panneau le signale comme inaccessible.
+- **Minimum** (bouton principal de la vue d'ensemble, quand un bandeau est lu) : en un clic de
+  votre part, décoche toutes les finalités non essentielles et les inscriptions commerciales, puis
+  active le bouton de refus du bandeau (« Tout refuser », « Continuer sans accepter »…, ou
+  « Enregistrer » une fois toutes les cases décochées). Les cookies indispensables restent actifs.
+  « Avant / après » montre ce qui a changé et pourquoi ; « Annuler le Minimum » efface le choix
+  enregistré par le site et recharge la page. Jamais de clic sur « Accepter », sur la case des CGU,
+  sur un achat, une création de compte ou un envoi de formulaire ; rien sur un mur de cookies.
 - **Registre** (Registre et réglages) : cookies, permissions de sites, extensions, connexions via
   un compte (toujours « probables »), CGU acceptées. Recherche, tri, filtres, révocation ou lien
   vers la bonne page, export JSON (schéma versionné), import, « Tout effacer ».

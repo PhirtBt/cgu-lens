@@ -16,6 +16,7 @@ import {
   startFixtureServer,
   waitForSummary,
   type BlockingProxy,
+  type PanelSummary,
   type ExtensionBrowser,
   type FixtureServer,
   type Interactions,
@@ -228,5 +229,101 @@ test('TF1+ (Didomi) : chaque catégorie de cookies est expliquée avec le texte 
   expect(details).toContain('dit par la page');
   // Lecture seule : aucun bouton du bandeau n'est activé.
   expect((await interactionsOf(page)).clicks).toEqual([]);
+  await page.close();
+});
+
+/** Attend que le panneau publie le résultat du bouton « Minimum » pour cet onglet. */
+async function waitForMinimum(tabId: number): Promise<PanelSummary['minimum']> {
+  const deadline = Date.now() + 15_000;
+  for (;;) {
+    const summary = await waitForSummary(browser, tabId);
+    if (summary.minimum.length > 0) return summary.minimum;
+    if (Date.now() > deadline) throw new Error('Aucun résultat « Minimum » publié');
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+}
+
+test("Minimum sur TF1+ (Didomi) : un clic refuse, le site reste accessible, et s'annule", async () => {
+  const page = await browser.context.newPage();
+  await recordInteractions(page);
+  const url = `${server.origin}/html/site-tf1/index.html`;
+  // Le mandataire garde les tentatives des tests précédents (cadre Sourcepoint de la page).
+  const attemptsBefore = proxy.attempts.length;
+  await page.goto(url);
+  const tabId = await clickExtensionIcon(browser, page);
+  await waitForSummary(browser, tabId);
+  const view = await sidePanel();
+  await view.waitForText('Minimum');
+  await view.waitForText('Garde les cookies indispensables');
+  await view.waitForText("N'accepte jamais de CGU, d'achat ni de création de compte.");
+  await view.screenshot(join(SCREENSHOTS, 'panneau-minimum-avant.png'));
+  // Le bouton n'agit que sur clic : la lecture seule n'a rien activé dans la page.
+  expect((await interactionsOf(page)).clicks).toEqual([]);
+
+  expect(await view.clickButton('Minimum')).toBe(true);
+  await view.waitForText('Minimum appliqué : le site a enregistré votre refus.');
+  const [minimum] = await waitForMinimum(tabId);
+  expect(minimum).toEqual({
+    status: 'done',
+    clicked: 'TOUT REFUSER',
+    closed: true,
+    changes: 0,
+    written: ['cookie:didomi_token', 'local:euconsent-v2'],
+  });
+
+  // Un seul clic dans la page : « TOUT REFUSER ». Jamais « TOUT ACCEPTER », aucun envoi.
+  const interactions = await interactionsOf(page);
+  expect(interactions.clicks.map((click) => click.id)).toEqual(['didomi-notice-disagree-button']);
+  expect(interactions.submits).toEqual([]);
+  expect(
+    await page.evaluate(() => (window as unknown as { __tf1Choice?: string }).__tf1Choice),
+  ).toBe('refus');
+
+  // Le site reste accessible : pas de navigation, plus de voile, défilement rendu, lien cliquable.
+  expect(page.url()).toBe(url);
+  expect(await page.locator('#didomi-host').count()).toBe(0);
+  expect(
+    await page.evaluate(() => ({
+      locked: document.body.classList.contains('didomi-popup-open'),
+      overflow: getComputedStyle(document.body).overflow,
+    })),
+  ).toEqual({ locked: false, overflow: 'visible' });
+  await page.locator('#watch-link').click({ trial: true, timeout: 2_000 });
+  expect(
+    await page.evaluate(() => {
+      const link = document.querySelector('#watch-link');
+      if (!link) return false;
+      const box = link.getBoundingClientRect();
+      return link.contains(
+        document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2),
+      );
+    }),
+  ).toBe(true);
+
+  // Avant / après : ce qui a été refusé, et pourquoi ; les cookies indispensables restent actifs.
+  expect(await view.clickButton('Avant / après')).toBe(true);
+  await view.waitForText('Votre choix sur ce site');
+  const table = await view.evaluate<string>(
+    "document.querySelector('#app table.before-after')?.innerText ?? ''",
+  );
+  expect(table).toContain('refus (« TOUT REFUSER »)');
+  expect(table).toContain('Cookies indispensables');
+  expect(table).toContain('Nécessaires au site : toujours gardés.');
+  await view.waitForText('Enregistré par le site : didomi_token, euconsent-v2.');
+  await view.screenshot(join(SCREENSHOTS, 'panneau-minimum-apres.png'));
+
+  // Annuler : le choix enregistré est effacé et la page rechargée, le bandeau revient.
+  const reloaded = page.waitForEvent('load');
+  expect(await view.clickButton('Annuler le Minimum')).toBe(true);
+  await reloaded;
+  await page.locator('#didomi-notice').waitFor({ state: 'visible' });
+  expect(
+    await page.evaluate(() => ({
+      cookie: document.cookie.includes('didomi_token'),
+      stored: localStorage.getItem('euconsent-v2'),
+    })),
+  ).toEqual({ cookie: false, stored: null });
+  await view.waitForText('Choix effacé.');
+  expect(proxy.attempts.slice(attemptsBefore)).toEqual([]);
   await page.close();
 });

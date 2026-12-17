@@ -1000,5 +1000,98 @@
   },
   "consentDoneTitle": {
     "message": "Ce que CGU Lens a fait"
+  },
+  "minButton": {
+    "message": "Minimum"
+  },
+  "minHint": {
+    "message": "Refuse le non-essentiel. Garde les cookies indispensables au fonctionnement du site."
+  },
+  "minSafety": {
+    "message": "Agit seulement quand vous cliquez. N'accepte jamais de CGU, d'achat ni de création de compte."
+  },
+  "minWorking": {
+    "message": "Réglage du bandeau…"
+  },
+  "minDone": {
+    "message": "Minimum appliqué : le site a enregistré votre refus."
+  },
+  "minDoneOpen": {
+    "message": "Minimum appliqué, mais le bandeau est encore affiché : vérifiez-le dans la page."
+  },
+  "minNeedsUser": {
+    "message": "Cases non essentielles décochées. Aucun bouton de refus sûr : validez vous-même dans la page."
+  },
+  "minCookieWall": {
+    "message": "Ce bandeau fait payer le refus : CGU Lens ne choisit pas à votre place."
+  },
+  "minNoBanner": {
+    "message": "Aucun bandeau à régler sur cette page."
+  },
+  "minBeforeAfter": {
+    "message": "Avant / après"
+  },
+  "minColItem": {
+    "message": "Élément"
+  },
+  "minColBefore": {
+    "message": "Avant"
+  },
+  "minColAfter": {
+    "message": "Après"
+  },
+  "minOn": {
+    "message": "coché"
+  },
+  "minOff": {
+    "message": "décoché"
+  },
+  "minRowChoice": {
+    "message": "Votre choix sur ce site"
+  },
+  "minChoiceNone": {
+    "message": "aucun"
+  },
+  "minChoiceRefused": {
+    "message": "refus (« {0} »)"
+  },
+  "minChoiceSaved": {
+    "message": "choix enregistrés (« {0} »)"
+  },
+  "minWhyChoice": {
+    "message": "Refuse tous les usages non essentiels de vos données."
+  },
+  "minActive": {
+    "message": "actifs"
+  },
+  "minWhyEssential": {
+    "message": "Nécessaires au site : toujours gardés."
+  },
+  "minWhyOptin": {
+    "message": "Envoi d'offres ou partage de vos coordonnées."
+  },
+  "minWhyOther": {
+    "message": "Usage non essentiel de vos données."
+  },
+  "minWritten": {
+    "message": "Enregistré par le site : {0}."
+  },
+  "minOpenedSettings": {
+    "message": "Le refus se trouvait dans les paramètres du bandeau : CGU Lens les a ouverts."
+  },
+  "minUndo": {
+    "message": "Annuler le Minimum"
+  },
+  "minUndoHint": {
+    "message": "Efface le choix enregistré par le site et recharge la page : le bandeau réapparaît."
+  },
+  "minUndone": {
+    "message": "Choix effacé. La page se recharge : cliquez à nouveau sur l'icône CGU Lens pour la relire."
+  },
+  "minUndoFailed": {
+    "message": "Non effacé : {0}. Supprimez les cookies de ce site dans Chrome pour revenir en arrière."
+  },
+  "minWhyLine": {
+    "message": "Pourquoi : {0}"
   }
 }

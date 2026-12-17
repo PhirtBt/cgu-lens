@@ -81,7 +81,18 @@ L'inscription se coupe dans Réglages (« Tenir le registre des autorisations »
 
 Seulement ce qui est visible et annulable : les cases non essentielles d'un bandeau de
 consentement (décochées, marquées, rétablies une par une ou toutes ensemble), les marques autour
-des éléments et la bannière discrète du mode automatique, affichée dans un Shadow DOM fermé. Elle
-ne clique jamais sur « J'accepte », sur un bouton de validation ou d'enregistrement du
-consentement, ni sur un achat, et n'envoie aucun formulaire (vérifié par les tests unitaires et de
-bout en bout du module de consentement). Aucun texte de page n'est inséré avec `innerHTML`.
+des éléments et la bannière discrète du mode automatique, affichée dans un Shadow DOM fermé. D'elle-
+même, elle ne clique jamais sur un bouton : ni « J'accepte », ni un bouton de validation ou
+d'enregistrement du consentement, ni un achat, et n'envoie aucun formulaire.
+
+Une seule exception, à votre demande : le bouton **Minimum** du panneau. Quand vous cliquez dessus,
+et seulement alors, l'extension active le bouton de **refus** du bandeau (« Tout refuser »,
+« Continuer sans accepter », « Nécessaires uniquement »…), ou « Enregistrer mes choix » une fois
+toutes les cases non essentielles décochées, et au besoin « Paramétrer » pour l'atteindre. Le
+libellé est revérifié juste avant le clic : jamais « Accepter », jamais la case des CGU, jamais un
+achat, un abonnement ou une création de compte, jamais un bouton hors du bandeau, un lien qui quitte
+la page ou un envoi de formulaire ; rien sur un mur de cookies. Le site enregistre alors votre refus
+(cookie ou stockage local) : l'extension note le nom de ce qu'il a écrit, jamais la valeur, pour
+que « Annuler le Minimum » puisse l'effacer et recharger la page. Vérifié par les tests unitaires
+(`tests/unit/consent/minimum.test.ts`) et de bout en bout (cas TF1+ / Didomi). Aucun texte de page
+n'est inséré avec `innerHTML`.

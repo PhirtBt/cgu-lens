@@ -318,6 +318,14 @@ export interface PanelSummary {
   }[];
   risk: string;
   consentChanges: number;
+  /** Résultat du bouton « Minimum », par cadre (vide tant qu'il n'a pas été cliqué). */
+  minimum: {
+    status: string;
+    clicked: string | null;
+    closed: boolean;
+    changes: number;
+    written: string[];
+  }[];
   unreachable: string[];
   recorded: number;
 }

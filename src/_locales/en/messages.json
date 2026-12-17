@@ -1000,5 +1000,98 @@
   },
   "consentDoneTitle": {
     "message": "What CGU Lens did"
+  },
+  "minButton": {
+    "message": "Minimum"
+  },
+  "minHint": {
+    "message": "Refuses everything non-essential. Keeps the cookies the site needs to work."
+  },
+  "minSafety": {
+    "message": "Acts only when you click. Never accepts terms, a purchase or an account creation."
+  },
+  "minWorking": {
+    "message": "Setting the banner…"
+  },
+  "minDone": {
+    "message": "Minimum applied: the site recorded your refusal."
+  },
+  "minDoneOpen": {
+    "message": "Minimum applied, but the banner is still shown: check it in the page."
+  },
+  "minNeedsUser": {
+    "message": "Non-essential boxes unticked. No safe refuse button: confirm it yourself in the page."
+  },
+  "minCookieWall": {
+    "message": "This banner makes refusing paid: CGU Lens does not choose for you."
+  },
+  "minNoBanner": {
+    "message": "No banner to set on this page."
+  },
+  "minBeforeAfter": {
+    "message": "Before / after"
+  },
+  "minColItem": {
+    "message": "Item"
+  },
+  "minColBefore": {
+    "message": "Before"
+  },
+  "minColAfter": {
+    "message": "After"
+  },
+  "minOn": {
+    "message": "ticked"
+  },
+  "minOff": {
+    "message": "unticked"
+  },
+  "minRowChoice": {
+    "message": "Your choice on this site"
+  },
+  "minChoiceNone": {
+    "message": "none"
+  },
+  "minChoiceRefused": {
+    "message": "refusal (“{0}”)"
+  },
+  "minChoiceSaved": {
+    "message": "choices saved (“{0}”)"
+  },
+  "minWhyChoice": {
+    "message": "Refuses every non-essential use of your data."
+  },
+  "minActive": {
+    "message": "on"
+  },
+  "minWhyEssential": {
+    "message": "Needed by the site: always kept."
+  },
+  "minWhyOptin": {
+    "message": "Marketing messages or sharing your details."
+  },
+  "minWhyOther": {
+    "message": "Non-essential use of your data."
+  },
+  "minWritten": {
+    "message": "Recorded by the site: {0}."
+  },
+  "minOpenedSettings": {
+    "message": "The refuse button was in the banner's settings: CGU Lens opened them."
+  },
+  "minUndo": {
+    "message": "Undo Minimum"
+  },
+  "minUndoHint": {
+    "message": "Erases the choice recorded by the site and reloads the page: the banner comes back."
+  },
+  "minUndone": {
+    "message": "Choice erased. The page is reloading: click the CGU Lens icon again to read it."
+  },
+  "minUndoFailed": {
+    "message": "Not erased: {0}. Delete this site's cookies in Chrome to go back."
+  },
+  "minWhyLine": {
+    "message": "Why: {0}"
   }
 }

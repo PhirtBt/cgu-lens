@@ -12,8 +12,22 @@
  */
 import { RULES_BY_ID } from '../analyzer/rules';
 import { countWords, type BuildOptions, type RawBlock } from '../analyzer/text';
-import { bannerDocument, explainCategories, type CategorySource } from '../consent/categories';
-import type { ApplyView, ConsentView, DocFetch, FrameReading, SelfFetch } from '../content/types';
+import {
+  bannerDocument,
+  categoriesIn,
+  explainCategories,
+  type CategorySource,
+} from '../consent/categories';
+import type {
+  ApplyView,
+  ChangeView,
+  ConsentView,
+  DocFetch,
+  FrameReading,
+  MinimumUndoView,
+  MinimumView,
+  SelfFetch,
+} from '../content/types';
 import { readPage } from '../detector/dom';
 import { MIN_LEGAL_WORDS, classifyDocument } from '../detector/detect';
 import {
@@ -52,7 +66,7 @@ import type {
   SourceDocument,
 } from '../shared/types';
 import type { AnalysisReply, AnalysisRequest } from './analysis-worker';
-import { renderCategories } from './cookies-view';
+import { categoryText, renderCategories } from './cookies-view';
 import { append, button, clear, externalLink, h } from './dom';
 import { pdfPageUrl, textFragmentUrl } from './links';
 import { globalRisk, planSiteDocuments, topFindings, type RiskSummary } from './overview';
@@ -64,6 +78,8 @@ interface FrameConsent {
   frameId: number;
   consent: ConsentView;
   applied: ApplyView | null;
+  /** Résultat du bouton « Minimum », s'il a été utilisé. */
+  minimum: MinimumView | null;
 }
 
 interface AiState {
@@ -118,6 +134,8 @@ interface TabState {
   otherLinks: LegalLink[];
   fallbackBlocks: RawBlock[];
   consent: FrameConsent[];
+  /** « Minimum » : jamais lancé seul, seulement au clic sur le bouton. */
+  minimum: 'idle' | 'working' | 'done';
   unreachable: string[];
   recorded: number;
   view: View;
@@ -154,6 +172,7 @@ function newState(tabId: number, url = ''): TabState {
     otherLinks: [],
     fallbackBlocks: [],
     consent: [],
+    minimum: 'idle',
     unreachable: [],
     recorded: 0,
     view: { kind: 'overview' },
@@ -243,6 +262,22 @@ function asConsentView(value: unknown): ConsentView | null {
 function asApplyView(value: unknown): ApplyView | null {
   return isRecord(value) && Array.isArray(value.changes) && isRecord(value.consent)
     ? (value as unknown as ApplyView)
+    : null;
+}
+
+function asMinimumView(value: unknown): MinimumView | null {
+  return isRecord(value) &&
+    typeof value.status === 'string' &&
+    Array.isArray(value.changes) &&
+    Array.isArray(value.written) &&
+    Array.isArray(value.kept)
+    ? (value as unknown as MinimumView)
+    : null;
+}
+
+function asMinimumUndoView(value: unknown): MinimumUndoView | null {
+  return isRecord(value) && Array.isArray(value.restored) && Array.isArray(value.failed)
+    ? (value as unknown as MinimumUndoView)
     : null;
 }
 
@@ -391,6 +426,7 @@ async function analyzeTab(tabId: number): Promise<void> {
   const state = newState(tabId);
   states.set(tabId, state);
   currentTabId = tabId;
+  minimumNotices.delete(tabId);
   setWorking(state, t('panelReading'));
   const tab = await chrome.tabs.get(tabId).catch(() => null);
   state.url = tab?.url ?? '';
@@ -614,6 +650,19 @@ async function publishSummary(state: TabState): Promise<void> {
       (sum, entry) => sum + (entry.applied?.changes.filter((c) => !c.undone).length ?? 0),
       0,
     ),
+    minimum: state.consent.flatMap((entry) =>
+      entry.minimum
+        ? [
+            {
+              status: entry.minimum.status,
+              clicked: entry.minimum.clicked,
+              closed: entry.minimum.closed,
+              changes: entry.minimum.changes.length,
+              written: entry.minimum.written.map((item) => `${item.area}:${item.key}`),
+            },
+          ]
+        : [],
+    ),
     unreachable: state.unreachable,
     recorded: state.recorded,
   };
@@ -808,6 +857,7 @@ async function handleConsent(state: TabState): Promise<void> {
     frameId: scan.frameId,
     consent: scan.view,
     applied: null,
+    minimum: null,
   }));
   if (settings.protectiveConsent) {
     for (const entry of state.consent) await applyInFrame(state, entry);
@@ -895,6 +945,107 @@ function categoryReports(state: TabState, view: ConsentView) {
       .map((toggle) => ({ title: toggle.title, checked: toggle.checked })),
   );
 }
+
+// --- Minimum ------------------------------------------------------------------------------
+
+/** Message affiché après l'annulation du Minimum, le temps que la page se recharge. */
+const minimumNotices = new Map<number, string>();
+
+async function callMinimum(
+  state: TabState,
+  frameId: number,
+  action: 'minimum' | 'undoMinimum',
+): Promise<unknown> {
+  try {
+    const [entry] = await chrome.scripting.executeScript({
+      target: { tabId: state.tabId, frameIds: [frameId] },
+      func: async (name: string) => {
+        const api = (
+          globalThis as unknown as {
+            __cguLens?: { minimum(): Promise<unknown>; undoMinimum(): Promise<unknown> };
+          }
+        ).__cguLens;
+        if (!api) return null;
+        return name === 'minimum' ? api.minimum() : api.undoMinimum();
+      },
+      args: [action],
+    });
+    return entry?.result ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** « Minimum » : uniquement sur clic de la personne, dans chaque cadre où un bandeau a été lu. */
+async function runMinimum(state: TabState): Promise<void> {
+  if (state.minimum === 'working') return;
+  state.minimum = 'working';
+  render();
+  for (const entry of state.consent) {
+    entry.minimum = asMinimumView(await callMinimum(state, entry.frameId, 'minimum'));
+  }
+  // Bandeau encore ouvert (validation laissée à la personne) : l'état des cases est relu. Un
+  // bandeau fermé garde sa lecture d'avant le clic, qui sert à expliquer les catégories.
+  if (state.consent.some((entry) => entry.minimum?.status === 'needs-user')) {
+    const scans = await scanFrames(state);
+    for (const entry of state.consent) {
+      const scan = scans.find((item) => item.frameId === entry.frameId);
+      if (scan && entry.minimum?.status === 'needs-user') entry.consent = scan.view;
+    }
+  }
+  state.minimum = 'done';
+  await publishSummary(state);
+  render();
+}
+
+/**
+ * Annulation : si le site a enregistré un refus, il est effacé et la page rechargée (le bandeau
+ * réapparaît) ; sinon les cases décochées sont recochées.
+ */
+async function undoMinimum(state: TabState): Promise<void> {
+  const failed: string[] = [];
+  let reloading = false;
+  for (const entry of state.consent) {
+    const minimum = entry.minimum;
+    if (!minimum) continue;
+    if (minimum.status === 'done') {
+      const reply = asMinimumUndoView(await callMinimum(state, entry.frameId, 'undoMinimum'));
+      if (!reply) failed.push(minimum.written.map((item) => item.key).join(', '));
+      else {
+        failed.push(...reply.failed);
+        reloading ||= reply.reloading;
+      }
+    } else if (minimum.changes.length > 0) {
+      await undoInFrame(state, entry, null);
+    }
+    entry.minimum = null;
+  }
+  state.minimum = 'idle';
+  const notice =
+    failed.length > 0 ? t('minUndoFailed', failed.join(', ')) : reloading ? t('minUndone') : null;
+  if (notice) minimumNotices.set(state.tabId, notice);
+  await publishSummary(state);
+  render();
+}
+
+/** Ce que le Minimum a fait, cadre par cadre : le pire cas l'emporte. */
+function minimumOutcome(state: TabState): MinimumView['status'] | 'open' | null {
+  const results = state.consent.flatMap((entry) => (entry.minimum ? [entry.minimum] : []));
+  if (results.length === 0) return null;
+  if (results.some((result) => result.status === 'cookie-wall')) return 'cookie-wall';
+  if (results.some((result) => result.status === 'needs-user')) return 'needs-user';
+  if (results.some((result) => result.status === 'done' && !result.closed)) return 'open';
+  if (results.some((result) => result.status === 'done')) return 'done';
+  return 'no-banner';
+}
+
+const OUTCOME_KEYS: Record<NonNullable<ReturnType<typeof minimumOutcome>>, MessageKey> = {
+  done: 'minDone',
+  open: 'minDoneOpen',
+  'needs-user': 'minNeedsUser',
+  'cookie-wall': 'minCookieWall',
+  'no-banner': 'minNoBanner',
+};
 
 // --- Registre -----------------------------------------------------------------------------
 
@@ -1120,9 +1271,11 @@ function renderIdle(): HTMLElement {
     const file = input.files?.[0];
     if (file) void analyzeLocalFile(file);
   });
+  const notice = currentTabId === null ? undefined : minimumNotices.get(currentTabId);
   return h(
     'section',
     { class: 'card' },
+    notice ? h('p', { class: 'notice', attrs: { role: 'status' } }, notice) : null,
     h('p', {}, t('panelIdle')),
     h('label', { class: 'file-button', attrs: { for: 'pdf-file' } }, t('panelPickPdf')),
     input,
@@ -1182,6 +1335,7 @@ function renderHero(state: TabState): HTMLElement {
     if (risk.partners > 0) append(section, h('p', {}, t('riskPartners', risk.partners)));
     if (risk.asymmetries > 0) append(section, h('p', {}, t('riskAsym')));
   }
+  append(section, renderMinimumBox(state));
   if (pending.length > 0) {
     const total = state.docs.length;
     const done = total - pending.length;
@@ -1195,6 +1349,52 @@ function renderHero(state: TabState): HTMLElement {
     append(section, h('p', { class: 'muted' }, t('ovLinkedNote', safeHost(state.url))));
   }
   return section;
+}
+
+/**
+ * Bouton principal « Minimum », visible dès qu'un bandeau ou une case commerciale est lu. Il ne
+ * fait rien tant que la personne ne clique pas dessus.
+ */
+function renderMinimumBox(state: TabState): HTMLElement | null {
+  if (state.consent.length === 0) return null;
+  const box = h('div', { class: 'minimum', attrs: { 'aria-live': 'polite' } });
+  const outcome = minimumOutcome(state);
+  if (state.minimum === 'working') {
+    const run = button(t('minButton'), () => undefined, 'primary minimum-button');
+    run.disabled = true;
+    run.setAttribute('aria-busy', 'true');
+    append(box, run, h('p', { class: 'muted' }, t('minWorking')));
+    return box;
+  }
+  if (state.minimum === 'done' && outcome) {
+    append(
+      box,
+      h('p', { class: outcome === 'done' ? 'minimum-done' : 'warning' }, t(OUTCOME_KEYS[outcome])),
+    );
+    const actions = h('div', { class: 'actions' });
+    if (outcome !== 'cookie-wall' && outcome !== 'no-banner') {
+      append(
+        actions,
+        button(t('minBeforeAfter'), () => {
+          openView(state, { kind: 'consent' });
+        }),
+        button(t('minUndo'), () => void undoMinimum(state), 'secondary'),
+      );
+    }
+    append(box, actions);
+    return box;
+  }
+  if (state.consent.every((entry) => entry.consent.cookieWall)) {
+    append(box, h('p', { class: 'warning' }, t('minCookieWall')));
+    return box;
+  }
+  append(
+    box,
+    button(t('minButton'), () => void runMinimum(state), 'primary minimum-button'),
+    h('p', { class: 'minimum-hint' }, t('minHint')),
+    h('p', { class: 'muted' }, t('minSafety')),
+  );
+  return box;
 }
 
 function renderConsentCard(state: TabState): HTMLElement | null {
@@ -1791,69 +1991,80 @@ function renderConsent(state: TabState): HTMLElement | null {
     const view = entry.consent;
     if (view.cmp) append(section, h('p', { class: 'muted' }, t('consentCmp', view.cmp)));
     if (view.cookieWall) append(section, h('p', { class: 'warning' }, t('consentCookieWall')));
-    append(section, renderCategories(categoryReports(state, view), sourceLabel));
-    append(section, h('h3', {}, t('consentDoneTitle')));
-    if (view.toggles.some((toggle) => toggle.kind === 'terms-acceptance')) {
-      append(section, h('p', { class: 'muted' }, t('consentTerms')));
+    if (entry.minimum && entry.minimum.status !== 'no-banner') {
+      append(section, renderMinimumDetail(state, entry, entry.minimum));
     }
-    const applied = entry.applied;
-    if (!applied) {
-      const candidates = view.toggles.filter(
-        (toggle) =>
-          (toggle.kind === 'non-essential' || toggle.kind === 'marketing-optin') &&
-          toggle.checked &&
-          !toggle.disabled,
-      );
-      if (candidates.length > 0) {
-        append(
-          section,
-          button(t('consentApply'), () => void applyInFrame(state, entry).then(render), 'primary'),
-        );
-      } else {
-        append(section, h('p', {}, t('consentNone')));
+    append(section, renderCategories(categoryReports(state, view), sourceLabel));
+    // Après un refus enregistré par le site, le bandeau est fermé : l'annulation passe par
+    // « Annuler le Minimum » plutôt que case par case.
+    if (entry.minimum?.status !== 'done') {
+      append(section, h('h3', {}, t('consentDoneTitle')));
+      if (view.toggles.some((toggle) => toggle.kind === 'terms-acceptance')) {
+        append(section, h('p', { class: 'muted' }, t('consentTerms')));
       }
-    } else {
-      if (applied.changes.length === 0) {
-        append(section, h('p', {}, t('consentNone')));
-      } else {
-        const list = h('ul', { class: 'changes' });
-        for (const change of applied.changes) {
-          append(
-            list,
-            h(
-              'li',
-              {},
-              h('span', {}, change.title || change.label),
-              ' ',
-              change.undone
-                ? h('span', { class: 'muted' }, t('consentUndone'))
-                : button(t('consentUndo'), () => void undoInFrame(state, entry, change.id)),
-            ),
-          );
-        }
-        append(section, h('p', {}, t('consentChanged')), list);
-        if (applied.changes.some((change) => !change.undone)) {
+      const applied = entry.applied;
+      if (!applied) {
+        const candidates = view.toggles.filter(
+          (toggle) =>
+            (toggle.kind === 'non-essential' || toggle.kind === 'marketing-optin') &&
+            toggle.checked &&
+            !toggle.disabled,
+        );
+        if (candidates.length > 0) {
           append(
             section,
-            button(t('consentUndoAll'), () => void undoInFrame(state, entry, null)),
+            button(
+              t('consentApply'),
+              () => void applyInFrame(state, entry).then(render),
+              'primary',
+            ),
           );
+        } else {
+          append(section, h('p', {}, t('consentNone')));
         }
+      } else {
+        if (applied.changes.length === 0) {
+          append(section, h('p', {}, t('consentNone')));
+        } else {
+          const list = h('ul', { class: 'changes' });
+          for (const change of applied.changes) {
+            append(
+              list,
+              h(
+                'li',
+                {},
+                h('span', {}, change.title || change.label),
+                ' ',
+                change.undone
+                  ? h('span', { class: 'muted' }, t('consentUndone'))
+                  : button(t('consentUndo'), () => void undoInFrame(state, entry, change.id)),
+              ),
+            );
+          }
+          append(section, h('p', {}, t('consentChanged')), list);
+          if (applied.changes.some((change) => !change.undone)) {
+            append(
+              section,
+              button(t('consentUndoAll'), () => void undoInFrame(state, entry, null)),
+            );
+          }
+        }
+        if (applied.failed.length > 0) {
+          const list = h('ul');
+          for (const failed of applied.failed) append(list, h('li', {}, failed.label));
+          append(section, h('p', {}, t('consentFailed')), list);
+        }
+        append(
+          section,
+          h(
+            'p',
+            { class: 'notice' },
+            applied.validateLabel
+              ? t('consentValidate', applied.validateLabel)
+              : t('consentValidateNone'),
+          ),
+        );
       }
-      if (applied.failed.length > 0) {
-        const list = h('ul');
-        for (const failed of applied.failed) append(list, h('li', {}, failed.label));
-        append(section, h('p', {}, t('consentFailed')), list);
-      }
-      append(
-        section,
-        h(
-          'p',
-          { class: 'notice' },
-          applied.validateLabel
-            ? t('consentValidate', applied.validateLabel)
-            : t('consentValidateNone'),
-        ),
-      );
     }
     if (settings.flagAsymmetries && view.asymmetries.length > 0) {
       const list = h('ul');
@@ -1866,6 +2077,104 @@ function renderConsent(state: TabState): HTMLElement | null {
   }
   for (const origin of state.unreachable)
     append(section, h('p', { class: 'muted' }, t('frameUnreachable', origin)));
+  return section;
+}
+
+/** Pourquoi une case a été décochée : l'usage de sa catégorie, en une phrase. */
+function minimumReason(change: ChangeView): string {
+  if (change.kind === 'marketing-optin') return t('minWhyOptin');
+  const [category] = categoriesIn(change.title || change.label);
+  return category ? categoryText(category, 'use') : t('minWhyOther');
+}
+
+/** Tableau « Avant / après » du Minimum, avec l'annulation. */
+function renderMinimumDetail(state: TabState, entry: FrameConsent, minimum: MinimumView) {
+  const section = h('section', { class: 'minimum-detail' }, h('h3', {}, t('minBeforeAfter')));
+  const rows: [string, string, string, string][] = [];
+  const unticked = [
+    ...(entry.applied?.changes.filter((change) => !change.undone) ?? []),
+    ...minimum.changes,
+  ];
+  for (const change of unticked) {
+    rows.push([
+      change.title || change.label,
+      change.from ? t('minOn') : t('minOff'),
+      change.to ? t('minOn') : t('minOff'),
+      minimumReason(change),
+    ]);
+  }
+  const after =
+    minimum.clicked === null
+      ? t('minChoiceNone')
+      : minimum.clickedKind === 'save-choices'
+        ? t('minChoiceSaved', minimum.clicked)
+        : t('minChoiceRefused', minimum.clicked);
+  rows.push([
+    t('minRowChoice'),
+    t('minChoiceNone'),
+    after,
+    minimum.clicked === null ? t(OUTCOME_KEYS[minimum.status]) : t('minWhyChoice'),
+  ]);
+  const kept = minimum.kept.length > 0 ? ` (${minimum.kept.join(', ')})` : '';
+  rows.push([t('cat_essential'), t('minActive'), t('minActive'), `${t('minWhyEssential')}${kept}`]);
+  const table = h(
+    'table',
+    { class: 'before-after' },
+    h(
+      'thead',
+      {},
+      h(
+        'tr',
+        {},
+        h('th', { attrs: { scope: 'col' } }, t('minColItem')),
+        h('th', { attrs: { scope: 'col' } }, t('minColBefore')),
+        h('th', { attrs: { scope: 'col' } }, t('minColAfter')),
+      ),
+    ),
+  );
+  const body = h('tbody');
+  for (const [item, before, afterValue, why] of rows) {
+    append(
+      body,
+      h(
+        'tr',
+        { class: before === afterValue ? 'same' : 'changed' },
+        h(
+          'th',
+          { attrs: { scope: 'row' } },
+          item,
+          h('span', { class: 'why' }, t('minWhyLine', why)),
+        ),
+        h('td', {}, before),
+        h('td', {}, afterValue),
+      ),
+    );
+  }
+  append(table, body);
+  append(section, table);
+  if (minimum.openedSettings) append(section, h('p', { class: 'muted' }, t('minOpenedSettings')));
+  if (minimum.written.length > 0) {
+    append(
+      section,
+      h(
+        'p',
+        { class: 'muted' },
+        t('minWritten', minimum.written.map((item) => item.key).join(', ')),
+      ),
+    );
+  }
+  if (minimum.failed.length > 0) {
+    const list = h('ul');
+    for (const failed of minimum.failed) append(list, h('li', {}, failed.label));
+    append(section, h('p', {}, t('consentFailed')), list);
+  }
+  if (minimum.status === 'done' || minimum.changes.length > 0) {
+    append(
+      section,
+      button(t('minUndo'), () => void undoMinimum(state), 'secondary'),
+      h('p', { class: 'muted' }, t('minUndoHint')),
+    );
+  }
   return section;
 }
 
