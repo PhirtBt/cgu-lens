@@ -9,7 +9,8 @@ package-lock.json
 tests/fixtures/**/*.html
 tests/fixtures/**/*.txt
 tests/fixtures/**/*.pdf
-# Rapport généré par npm run eval
+# Rapports générés par npm run eval et npm run test:real
 docs/EVALUATION.md
+docs/sites-reels/resultats.json
 src/registry/cookie-db.generated.json
 .cache/

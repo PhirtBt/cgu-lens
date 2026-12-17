@@ -1,0 +1,262 @@
+{
+  "chrome": "158.0.8127.88",
+  "sites": [
+    {
+      "id": "ban-cgu-texte",
+      "name": "Base Adresse Nationale, CGU (fichier sur raw.githubusercontent.com)",
+      "url": "https://raw.githubusercontent.com/BaseAdresseNationale/adresse.data.gouv.fr/a8ce76a2ab4e6302d3c59c3937861b91fd3328cb/public/markdown/cgu.md",
+      "language": "fr",
+      "scenario": "CGU en français servies en texte brut",
+      "expected": "CGU reconnues, points relevés, citations exactes, aucune requête après le clic",
+      "visitedAt": "2026-12-17T03:23:40.910Z",
+      "httpStatus": 200,
+      "finalUrl": "https://raw.githubusercontent.com/BaseAdresseNationale/adresse.data.gouv.fr/a8ce76a2ab4e6302d3c59c3937861b91fd3328cb/public/markdown/cgu.md",
+      "title": "",
+      "consentElementsInPage": [],
+      "pageRequestsBeforeClick": 1,
+      "summary": {
+        "consentChanges": 0,
+        "docType": "terms",
+        "error": null,
+        "kind": "html",
+        "links": 0,
+        "phase": "result",
+        "quotesExact": true,
+        "recorded": 1,
+        "ruleIds": [
+          "partner-sharing",
+          "unilateral-change",
+          "termination-discretion",
+          "liability-limitation"
+        ],
+        "unreachable": []
+      },
+      "panelText": "https://raw.githubusercontent.com/BaseAdresseNationale/adresse.data.gouv.fr/a8ce76a2ab4e6302d3c59c3937861b91fd3328cb/public/markdown/cgu.md Conditions d'utilisation · FR · Règles locales, catalogue 1.0.1 Ce que vous acceptez sans le lire 1 937 mots (13 401 caractères) Environ 10 min de lecture 1 point(s) à risque, 3 à surveiller, 0 favorable(s) 4 passage(s) cité(s) Texte analysé : 100 % Points à risque Modification unilatérale sans préavis Le service peut changer ces conditions quand il le veut, sans vous prévenir à l’avance. L’IGN et l’ANCT se réservent également la faculté de modifier à tout",
+      "pageRequestsAfterClick": [],
+      "extensionRequests": [],
+      "tunnelsAfterClick": [],
+      "clicksInPage": [],
+      "submitsInPage": []
+    },
+    {
+      "id": "ban-cgu-github",
+      "name": "Base Adresse Nationale, CGU (page GitHub)",
+      "url": "https://github.com/BaseAdresseNationale/adresse.data.gouv.fr/blob/a8ce76a2ab4e6302d3c59c3937861b91fd3328cb/public/markdown/cgu.md",
+      "language": "fr",
+      "scenario": "Les mêmes CGU affichées par GitHub, sans compte",
+      "expected": "CGU reconnues dans la page, citations exactes, aucune requête de l’extension",
+      "visitedAt": "2026-12-17T03:23:47.913Z",
+      "httpStatus": 200,
+      "finalUrl": "https://github.com/BaseAdresseNationale/adresse.data.gouv.fr/blob/a8ce76a2ab4e6302d3c59c3937861b91fd3328cb/public/markdown/cgu.md",
+      "title": "adresse.data.gouv.fr/public/markdown/cgu.md at a8ce76a2ab4e6302d3c59c3937861b91fd3328cb · BaseAdresseNationale/adresse.data.gouv.fr · GitHub",
+      "consentElementsInPage": [],
+      "pageRequestsBeforeClick": 98,
+      "summary": {
+        "consentChanges": 0,
+        "docType": "terms",
+        "error": null,
+        "kind": "html",
+        "links": 0,
+        "phase": "result",
+        "quotesExact": true,
+        "recorded": 1,
+        "ruleIds": [
+          "partner-sharing",
+          "unilateral-change",
+          "termination-discretion",
+          "liability-limitation"
+        ],
+        "unreachable": []
+      },
+      "panelText": "adresse.data.gouv.fr/public/markdown/cgu.md at a8ce76a2ab4e6302d3c59c3937861b91fd3328cb · BaseAdresseNationale/adresse.data.gouv.fr · GitHub Conditions d'utilisation · FR · Règles locales, catalogue 1.0.1 Ce que vous acceptez sans le lire 1 985 mots (13 395 caractères) Environ 10 min de lecture 1 point(s) à risque, 3 à surveiller, 0 favorable(s) 4 passage(s) cité(s) Texte analysé : 100 % Points à risque Modification unilatérale sans préavis Le service peut changer ces conditions quand il le veut, sans vous prévenir à l’avance. L’IGN et l’ANCT se réservent également la faculté de modifier à tou",
+      "pageRequestsAfterClick": [],
+      "extensionRequests": [],
+      "tunnelsAfterClick": [],
+      "clicksInPage": [],
+      "submitsInPage": []
+    },
+    {
+      "id": "rubygems-cgu",
+      "name": "RubyGems.org, Terms of Service",
+      "url": "https://rubygems.org/policies/terms-of-service",
+      "language": "en",
+      "scenario": "Conditions d’utilisation en anglais",
+      "expected": "CGU reconnues, points relevés, citations exactes, aucune requête après le clic",
+      "visitedAt": "2026-12-17T03:23:58.041Z",
+      "httpStatus": 200,
+      "finalUrl": "https://rubygems.org/policies/terms-of-service",
+      "title": "Terms of Service | RubyGems.org | your community gem host",
+      "consentElementsInPage": [],
+      "pageRequestsBeforeClick": 46,
+      "summary": {
+        "consentChanges": 0,
+        "docType": "terms",
+        "error": null,
+        "kind": "html",
+        "links": 0,
+        "phase": "result",
+        "quotesExact": true,
+        "recorded": 0,
+        "ruleIds": [
+          "liability-limitation",
+          "content-license-broad",
+          "termination-discretion",
+          "notice-before-change"
+        ],
+        "unreachable": []
+      },
+      "panelText": "Terms of Service | RubyGems.org | your community gem host Conditions d'utilisation · EN · Règles locales, catalogue 1.0.1 Ce que vous acceptez sans le lire 2 451 mots (15 046 caractères) Environ 13 min de lecture 1 point(s) à risque, 2 à surveiller, 1 favorable(s) 14 passage(s) cité(s) Texte analysé : 100 % Points à risque Licence très large sur vos contenus Vous accordez au service des droits étendus (mondiaux, perpétuels, cessibles ou sous-licenciables) sur ce que vous publiez ou envoyez. You grant to Provider a non-exclusive, worldwide, royalty-free, perpetual, license (including the right ",
+      "pageRequestsAfterClick": [],
+      "extensionRequests": [],
+      "tunnelsAfterClick": [],
+      "clicksInPage": [],
+      "submitsInPage": []
+    },
+    {
+      "id": "hex-confidentialite",
+      "name": "Hex.pm, Privacy Policy",
+      "url": "https://hex.pm/policies/privacy",
+      "language": "en",
+      "scenario": "Politique de confidentialité en anglais",
+      "expected": "Politique reconnue, points relevés, citations exactes, aucune requête après le clic",
+      "visitedAt": "2026-12-17T03:24:05.028Z",
+      "httpStatus": 200,
+      "finalUrl": "https://hex.pm/policies/privacy",
+      "title": "Privacy Policy | Hex",
+      "consentElementsInPage": [
+        "h3#cookies.section-heading"
+      ],
+      "pageRequestsBeforeClick": 8,
+      "summary": {
+        "consentChanges": 0,
+        "docType": "privacy",
+        "error": null,
+        "kind": "html",
+        "links": 0,
+        "phase": "result",
+        "quotesExact": true,
+        "recorded": 0,
+        "ruleIds": [
+          "transfer-outside-eu",
+          "deletion-right",
+          "unlimited-retention",
+          "no-ad-tracking"
+        ],
+        "unreachable": []
+      },
+      "panelText": "Privacy Policy | Hex Politique de confidentialité · EN · Règles locales, catalogue 1.0.1 Ce que vous acceptez sans le lire 2 531 mots (15 421 caractères) Environ 13 min de lecture 2 point(s) à risque, 0 à surveiller, 2 favorable(s) 7 passage(s) cité(s) Texte analysé : 100 % Points à risque Transfert de données hors de l’UE Vos données peuvent être envoyées dans des pays hors de l’Union européenne, où la protection peut être moindre. Account and package data is stored in the United States on Google Cloud Platform and Amazon AWS servers. Voir dans la page Lien vers le passage 1 autre(s) passage(",
+      "pageRequestsAfterClick": [],
+      "extensionRequests": [],
+      "tunnelsAfterClick": [],
+      "clicksInPage": [],
+      "submitsInPage": []
+    },
+    {
+      "id": "canonical-nda-pdf",
+      "name": "Canonical, accord de confidentialité (PDF sur assets.ubuntu.com)",
+      "url": "https://assets.ubuntu.com/v1/1ade15ae-canonical-nda.pdf",
+      "language": "en",
+      "scenario": "Contrat en PDF ouvert dans la visionneuse de Chrome",
+      "expected": "PDF lu après le clic (au plus une relecture à la même adresse), citations exactes",
+      "pdf": true,
+      "visitedAt": "2026-12-17T03:24:11.810Z",
+      "httpStatus": null,
+      "finalUrl": "https://assets.ubuntu.com/v1/1ade15ae-canonical-nda.pdf",
+      "title": "",
+      "consentElementsInPage": [],
+      "pageRequestsBeforeClick": 6,
+      "summary": {
+        "consentChanges": 0,
+        "docType": "terms",
+        "error": null,
+        "kind": "pdf",
+        "links": 0,
+        "phase": "result",
+        "quotesExact": true,
+        "recorded": 1,
+        "ruleIds": [
+          "partner-sharing",
+          "no-sharing",
+          "foreign-law"
+        ],
+        "unreachable": []
+      },
+      "panelText": "1ade15ae-canonical-nda.pdf Conditions d'utilisation · EN · Règles locales, catalogue 1.0.1 Ce que vous acceptez sans le lire 1 404 mots (9 013 caractères) Environ 8 min de lecture 0 point(s) à risque, 2 à surveiller, 1 favorable(s) 4 passage(s) cité(s) Texte analysé : 100 % Pages lues : 2 sur 2 Points à surveiller Partage avec des « partenaires » Vos données peuvent être partagées avec des partenaires, filiales ou tiers dont la liste n’est pas toujours précisée. scientific and technical specifications and documentation and pending or abandoned patent applications of Canonical or its Affiliates",
+      "pageRequestsAfterClick": [
+        "https://assets.ubuntu.com/v1/1ade15ae-canonical-nda.pdf"
+      ],
+      "extensionRequests": [
+        "https://assets.ubuntu.com/v1/1ade15ae-canonical-nda.pdf"
+      ],
+      "tunnelsAfterClick": [],
+      "clicksInPage": [],
+      "submitsInPage": []
+    },
+    {
+      "id": "pubdev-accueil",
+      "name": "pub.dev, page d’accueil",
+      "url": "https://pub.dev/",
+      "language": "en",
+      "scenario": "Page d’accueil qui renvoie vers ses documents juridiques",
+      "expected": "Aucun résumé inventé : liens vers les documents proposés, aucun clic dans la page",
+      "visitedAt": "2026-12-17T03:24:20.211Z",
+      "httpStatus": 200,
+      "finalUrl": "https://pub.dev/",
+      "title": "The official repository for Dart and Flutter packages.",
+      "consentElementsInPage": [],
+      "pageRequestsBeforeClick": 36,
+      "summary": {
+        "consentChanges": 0,
+        "docType": "unknown",
+        "error": null,
+        "kind": "html",
+        "links": 3,
+        "phase": "links",
+        "quotesExact": null,
+        "recorded": 0,
+        "ruleIds": [],
+        "unreachable": []
+      },
+      "panelText": "Documents juridiques liés Cette page n'est pas elle-même un document juridique, mais elle renvoie vers : API Terms (Conditions d'utilisation) Ouvrir Privacy (Politique de confidentialité) Ouvrir Terms (Conditions d'utilisation) Ouvrir Le document s'ouvre dans un nouvel onglet ; cliquez ensuite sur l'icône CGU Lens pour l'analyser. Analyser quand même le texte de cette page",
+      "pageRequestsAfterClick": [],
+      "extensionRequests": [],
+      "tunnelsAfterClick": [],
+      "clicksInPage": [],
+      "submitsInPage": []
+    },
+    {
+      "id": "ubuntu-cookies",
+      "name": "Ubuntu Server, documentation (ubuntu.com)",
+      "url": "https://ubuntu.com/server/docs/",
+      "language": "en",
+      "scenario": "Page de documentation avec bandeau de consentement aux cookies",
+      "expected": "Bandeau signalé, aucun clic sur ses boutons ni ailleurs, aucun résumé inventé",
+      "visitedAt": "2026-12-17T03:24:27.418Z",
+      "httpStatus": 200,
+      "finalUrl": "https://ubuntu.com/server/docs/",
+      "title": "Ubuntu Server documentation",
+      "consentElementsInPage": [
+        "dialog.cookie-policy"
+      ],
+      "pageRequestsBeforeClick": 60,
+      "summary": {
+        "consentChanges": 0,
+        "docType": "unknown",
+        "error": null,
+        "kind": "html",
+        "links": 1,
+        "phase": "links",
+        "quotesExact": null,
+        "recorded": 0,
+        "ruleIds": [],
+        "unreachable": []
+      },
+      "panelText": "Documents juridiques liés Cette page n'est pas elle-même un document juridique, mais elle renvoie vers : cookie policy (Politique cookies) Ouvrir Le document s'ouvre dans un nouvel onglet ; cliquez ensuite sur l'icône CGU Lens pour l'analyser. Analyser quand même le texte de cette page Bandeau de consentement Présentation déséquilibrée Refuser n'est possible qu'en passant par les paramètres. Aucune case non essentielle n'était cochée. Rien n'est enregistré tant que vous ne validez pas vous-même vos choix dans la page.",
+      "pageRequestsAfterClick": [],
+      "extensionRequests": [],
+      "tunnelsAfterClick": [],
+      "clicksInPage": [],
+      "submitsInPage": []
+    }
+  ]
+}
