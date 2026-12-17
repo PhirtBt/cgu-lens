@@ -306,6 +306,17 @@ export interface PanelSummary {
   ruleIds: string[];
   quotesExact: boolean | null;
   links: number;
+  /** Documents de la vue d'ensemble : celui de la page, puis les documents liés lus. */
+  docs: {
+    origin: string;
+    type: string;
+    url: string;
+    status: string;
+    problem: string | null;
+    ruleIds: string[];
+    quotesExact: boolean | null;
+  }[];
+  risk: string;
   consentChanges: number;
   unreachable: string[];
   recorded: number;

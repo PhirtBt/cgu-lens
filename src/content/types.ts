@@ -7,7 +7,7 @@ import type { Asymmetry } from '../consent/consent';
 import type { ButtonKind, PurposeContext, PurposeKind } from '../consent/labels';
 import type { DetectionResult } from '../shared/types';
 
-export const PAGE_API_VERSION = 1;
+export const PAGE_API_VERSION = 2;
 
 export interface FrameReading {
   url: string;
@@ -86,6 +86,16 @@ export type SelfFetch =
   | { ok: true; base64: string; size: number; contentType: string }
   | { ok: false; reason: 'http' | 'too-large' | 'network'; status?: number };
 
+/** Document lié (politique, CGU) relu depuis le site affiché, même origine uniquement. */
+export type DocFetch =
+  | { ok: true; kind: 'html'; html: string; url: string }
+  | { ok: true; kind: 'pdf'; base64: string; url: string }
+  | {
+      ok: false;
+      reason: 'other-site' | 'http' | 'network' | 'too-large' | 'not-document';
+      status?: number;
+    };
+
 export interface PageApi {
   version: number;
   read(): FrameReading;
@@ -100,6 +110,11 @@ export interface PageApi {
   grantedPermissions(): Promise<string[]>;
   /** Relit le document affiché depuis son adresse (visionneuse PDF), même origine. */
   fetchSelf(maxBytes: number): Promise<SelfFetch>;
+  /**
+   * Lit un document lié sur la même origine que la page (GET, sans cookies). Refuse tout autre
+   * site : la lecture d'un document lié ne contacte que le site déjà ouvert.
+   */
+  fetchDocument(url: string, maxBytes: number): Promise<DocFetch>;
 }
 
 /** Accès typé à l'interface installée dans le monde isolé (absente si non injectée). */

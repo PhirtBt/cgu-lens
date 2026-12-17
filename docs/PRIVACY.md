@@ -4,15 +4,27 @@ CGU Lens ne collecte rien pour son auteur : aucune télémétrie, aucune mesure 
 compte, aucun serveur. Le code exécuté est entièrement contenu dans l'extension (politique de
 sécurité `script-src 'self'`, pas de code distant, pas d'`eval`).
 
-## Par défaut : aucun appel réseau pendant l'analyse
+## Par défaut : analyse locale, seul le site ouvert est contacté
 
 L'analyse d'une page ou d'un PDF est faite sur l'ordinateur, par le catalogue de règles local
-(`docs/RULES.md`). Les tests de bout en bout le vérifient : Chrome est lancé derrière un
-mandataire qui refuse et note toute connexion, et le serveur des pages de test note chaque requête
-reçue ; après le clic sur l'icône et l'analyse, aucune connexion n'est tentée et le site ne reçoit
-aucune requête (`tests/e2e/on-demand.spec.ts`).
+(`docs/RULES.md`). Aucune donnée ne part vers un tiers.
 
-Les seuls accès au réseau possibles viennent d'une action de la personne :
+Depuis la version qui regroupe tout le site dans une seule vue (17/12/2026), un clic sur l'icône
+fait lire aussi les documents juridiques liés depuis la page : politique de confidentialité,
+politique cookies, CGU. C'est le seul accès réseau par défaut, et il est borné :
+
+- uniquement sur la **même origine** que la page ouverte (même protocole, même domaine, même
+  port) : un lien vers un autre site n'est jamais lu, il est proposé à l'ouverture ;
+- au plus **3 requêtes** (un document par type), en lecture (`GET`), **sans cookies** ni référent ;
+- une redirection vers un autre site est abandonnée ;
+- le réglage « Lire aussi les documents liés du site » (page des réglages) le désactive.
+
+Les tests de bout en bout le vérifient : Chrome est lancé derrière un mandataire qui refuse et note
+toute connexion, et le serveur des pages de test note chaque requête reçue ; après le clic sur
+l'icône, aucune connexion n'est tentée hors du site, et le site ne reçoit que les requêtes des
+documents liés attendus (`tests/e2e/on-demand.spec.ts`).
+
+Les autres accès au réseau possibles viennent d'une action de la personne :
 
 | Action                                                          | Ce qui part, et vers où                                                                                                                                                                                       |
 | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

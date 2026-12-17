@@ -29,6 +29,7 @@ import {
   pageApiOf,
   type ApplyView,
   type ConsentView,
+  type DocFetch,
   type ForeignFrame,
   type FrameReading,
   type PageApi,
@@ -247,7 +248,62 @@ export function createPageApi(): PageApi {
         contentType: response.headers.get('content-type') ?? '',
       };
     },
+
+    fetchDocument(url: string, maxBytes: number): Promise<DocFetch> {
+      return fetchLinkedDocument(url, maxBytes);
+    },
   };
+}
+
+const HTML_TYPES = /^(?:text\/html|application\/xhtml\+xml)\b/i;
+const PDF_TYPE = /^application\/pdf\b/i;
+
+/** Lecture d'un document lié, même origine que la page, sans cookies ni référent. */
+export async function fetchLinkedDocument(
+  url: string,
+  maxBytes: number,
+  pageOrigin: string = location.origin,
+): Promise<DocFetch> {
+  let target: URL;
+  try {
+    target = new URL(url, pageOrigin);
+  } catch {
+    return { ok: false, reason: 'other-site' };
+  }
+  if (target.origin !== pageOrigin || !/^https?:$/.test(target.protocol)) {
+    return { ok: false, reason: 'other-site' };
+  }
+  target.hash = '';
+  let response: Response;
+  try {
+    response = await fetch(target.href, {
+      method: 'GET',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      redirect: 'follow',
+      cache: 'force-cache',
+    });
+  } catch {
+    return { ok: false, reason: 'network' };
+  }
+  // Redirection vers un autre site : le document n'est pas lu.
+  if (response.url && new URL(response.url).origin !== pageOrigin) {
+    return { ok: false, reason: 'other-site' };
+  }
+  if (!response.ok) return { ok: false, reason: 'http', status: response.status };
+  const length = Number(response.headers.get('content-length') ?? '0');
+  if (length > maxBytes) return { ok: false, reason: 'too-large' };
+  const type = response.headers.get('content-type') ?? '';
+  const finalUrl = response.url || target.href;
+  if (PDF_TYPE.test(type)) {
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    if (bytes.length > maxBytes) return { ok: false, reason: 'too-large' };
+    return { ok: true, kind: 'pdf', base64: base64(bytes), url: finalUrl };
+  }
+  if (!HTML_TYPES.test(type)) return { ok: false, reason: 'not-document' };
+  const html = await response.text();
+  if (html.length > maxBytes) return { ok: false, reason: 'too-large' };
+  return { ok: true, kind: 'html', html, url: finalUrl };
 }
 
 /** Installe l'interface une seule fois par frame (les injections suivantes la réutilisent). */

@@ -29,11 +29,13 @@ L'archive prête à charger (`cgu-lens-<version>.zip`) est aussi produite par `n
 
 ## Utiliser
 
-- **Clic sur l'icône** : le panneau latéral s'ouvre et analyse la page affichée (cadres et Shadow
-  DOM compris). Rien n'est lu avant ce clic.
-- **Résultat** : « Ce que vous acceptez sans le lire » (mots, temps de lecture, points par
-  gravité), puis chaque point avec sa citation exacte, « Voir dans la page » (surlignage) et un lien
-  vers le passage.
+- **Clic sur l'icône** : le panneau latéral s'ouvre sur une seule vue d'ensemble du site : niveau
+  de risque global, bandeau de consentement, document affiché et documents juridiques liés depuis la
+  page (politique de confidentialité, politique cookies, CGU), lus d'emblée sur le même site, avec
+  les points les plus graves de chacun. Cadres et Shadow DOM compris. Rien n'est lu avant ce clic.
+- **Détail d'un document** (un clic) : « Ce que vous acceptez sans le lire » (mots, temps de
+  lecture, points par gravité), puis chaque point avec sa citation exacte, « Voir dans la page »
+  (surlignage) et un lien vers le passage.
 - **PDF** : un PDF ouvert dans Chrome est analysé après le clic (relu depuis le cache de Chrome ou,
   à défaut, une fois à la même adresse) ;
   un PDF de l'ordinateur peut être choisi dans le panneau. PDF chiffré, protégé contre la copie ou
@@ -54,8 +56,10 @@ L'archive prête à charger (`cgu-lens-<version>.zip`) est aussi produite par `n
 
 ## Confidentialité
 
-Aucune télémétrie, aucun compte, aucun appel réseau pendant l'analyse par défaut : tout est fait
-par un catalogue de règles local et versionné. Détails dans [docs/PRIVACY.md](docs/PRIVACY.md) et
+Aucune télémétrie, aucun compte, aucun envoi vers un tiers : l'analyse est faite par un catalogue
+de règles local et versionné. Seule exception par défaut, désactivable : les documents juridiques
+liés depuis la page (politique de confidentialité, cookies, CGU) sont relus sur le même site, au
+plus 3 requêtes sans cookies. Détails dans [docs/PRIVACY.md](docs/PRIVACY.md) et
 justification de chaque permission dans [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
 
 Option IA, désactivée par défaut : modèle intégré à Chrome (sur l'appareil) ou service de votre

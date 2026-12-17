@@ -855,6 +855,16 @@ function renderSettings(): void {
       (value, input) => void setAutoMode(value, input),
     ),
     checkbox(
+      'set-linked',
+      t('setLinked'),
+      t('setLinkedHelp'),
+      settings.readLinkedDocs,
+      (value) =>
+        void saveSettings(chrome.storage.local, { readLinkedDocs: value }).then(() => {
+          announce(t('setSaved'));
+        }),
+    ),
+    checkbox(
       'set-banner',
       t('setBanner'),
       t('setBannerHelp'),

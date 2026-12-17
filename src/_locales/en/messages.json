@@ -726,7 +726,7 @@
     "message": "Version {0}. Rule catalogue {1} ({2} rules)."
   },
   "aboutPrivacy": {
-    "message": "No telemetry. No network request to analyze an HTML page. For a PDF shown by Chrome, the file is read again from its address (same site). The remote AI option, off by default, sends nothing without a preview and your consent."
+    "message": "No telemetry, nothing sent to third parties. Analysis is local. The only default request: legal documents linked from the page are read again on the same site (at most 3, without cookies; can be turned off). For a PDF shown by Chrome, the file is read again from its address. The remote AI option, off by default, sends nothing without a preview and your consent."
   },
   "aboutLicenses": {
     "message": "Third-party data and libraries"
@@ -895,5 +895,92 @@
   },
   "catSourceBanner": {
     "message": "Banner"
+  },
+  "setLinked": {
+    "message": "Also read the site's linked documents"
+  },
+  "setLinkedHelp": {
+    "message": "When you click the icon, CGU Lens also reads the privacy policy, cookie policy and terms linked from the page, on the same site only: at most 3 requests to that site, without cookies, and none to any other site."
+  },
+  "risk_high": {
+    "message": "High risk"
+  },
+  "risk_medium": {
+    "message": "Medium risk"
+  },
+  "risk_low": {
+    "message": "Low risk"
+  },
+  "risk_unknown": {
+    "message": "Unknown risk"
+  },
+  "riskPoints": {
+    "message": "{0} serious · {1} to watch · {2} favourable"
+  },
+  "riskDocs": {
+    "message": "in {0} document(s) read"
+  },
+  "riskNothingRead": {
+    "message": "No document could be read."
+  },
+  "riskCookieWall": {
+    "message": "Refusing cookies limits access or makes it paid."
+  },
+  "riskPartners": {
+    "message": "The banner announces {0} third-party companies."
+  },
+  "riskAsym": {
+    "message": "The banner nudges you to accept."
+  },
+  "ovReadingDocs": {
+    "message": "Reading the site's documents: {0} of {1}…"
+  },
+  "ovLinkedNote": {
+    "message": "Linked documents read on {0} (same site, no cookies)."
+  },
+  "ovThisPage": {
+    "message": "This page"
+  },
+  "ovLinked": {
+    "message": "Linked from the page"
+  },
+  "ovSeeDetail": {
+    "message": "See details"
+  },
+  "ovBack": {
+    "message": "Overview"
+  },
+  "ovNoSerious": {
+    "message": "Nothing serious or to watch found."
+  },
+  "ovPending": {
+    "message": "Waiting"
+  },
+  "ovWorking": {
+    "message": "Reading…"
+  },
+  "ovOtherDocs": {
+    "message": "Other linked documents"
+  },
+  "ovNoDocument": {
+    "message": "No legal document found on this page or in its links."
+  },
+  "ovConsentSummary": {
+    "message": "{0} use(s) of your data announced"
+  },
+  "ovConsentChanged": {
+    "message": "{0} box(es) unticked by CGU Lens"
+  },
+  "prob_other_site": {
+    "message": "On another site: not read automatically. Open it to analyse it."
+  },
+  "prob_fetch_failed": {
+    "message": "Document unreachable (page not found or refused)."
+  },
+  "prob_not_document": {
+    "message": "This link does not lead to a text page or a PDF."
+  },
+  "prob_empty_page": {
+    "message": "Page almost empty or built by script: open it, then click the CGU Lens icon."
   }
 }

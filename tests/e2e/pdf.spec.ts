@@ -65,6 +65,8 @@ test('PDF ouvert dans un onglet : analysé après le clic, relu au plus une fois
   expect(after - before).toBeLessThanOrEqual(1);
   expect(proxy.attempts).toEqual([]);
 
+  await panel.waitForText('Voir le détail');
+  expect(await panel.clickButton('Voir le détail')).toBe(true);
   await panel.waitForText('Ouvrir à la page 2');
   await page.close();
 });

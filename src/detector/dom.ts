@@ -96,6 +96,11 @@ const MODAL_SELECTOR = 'dialog[open], [role="dialog"], [role="alertdialog"], [ar
 export interface ReadOptions {
   shadowOpener?: ShadowOpener;
   frameId?: number;
+  /**
+   * Adresse du document, pour un document sans fenêtre (DOMParser) dont `location` est nul :
+   * page liée lue par le panneau.
+   */
+  url?: string;
 }
 
 interface ExtractState {
@@ -440,7 +445,7 @@ export function readPage(doc: Document, options: ReadOptions = {}): PageReading 
     if (modalHeading !== undefined) h1.unshift(modalHeading);
   }
   const snapshot: PageSnapshot = {
-    url: doc.location.href,
+    url: options.url ?? doc.location.href,
     title: doc.title,
     h1,
     headings,

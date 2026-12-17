@@ -1,6 +1,7 @@
 /**
  * Réglages de l'extension, stockés dans chrome.storage.local. Toute valeur illisible retombe
- * sur la valeur par défaut, qui est toujours le choix le plus discret.
+ * sur la valeur par défaut. Les valeurs par défaut sont discrètes : la seule requête réseau
+ * possible par défaut est la lecture des documents liés sur le site déjà ouvert.
  */
 import type { EngineId } from '../llm/engine';
 import type { RemoteConfig, RemoteFormat } from '../llm/remote';
@@ -16,6 +17,11 @@ export interface Settings {
   flagAsymmetries: boolean;
   /** Enregistre les autorisations relevées dans le registre local. */
   recordRegistry: boolean;
+  /**
+   * Lit aussi les documents juridiques liés depuis la page (politique de confidentialité,
+   * politique cookies, CGU), sur le même site uniquement : une requête par document, au plus 3.
+   */
+  readLinkedDocs: boolean;
   ai: { engine: EngineId; remote: RemoteConfig | null };
   onboardingDone: boolean;
 }
@@ -28,6 +34,7 @@ export const DEFAULT_SETTINGS: Settings = {
   protectiveConsent: true,
   flagAsymmetries: true,
   recordRegistry: true,
+  readLinkedDocs: true,
   ai: { engine: 'rules', remote: null },
   onboardingDone: false,
 };
@@ -64,6 +71,7 @@ export function parseSettings(raw: unknown): Settings {
     protectiveConsent: bool(value.protectiveConsent, DEFAULT_SETTINGS.protectiveConsent),
     flagAsymmetries: bool(value.flagAsymmetries, DEFAULT_SETTINGS.flagAsymmetries),
     recordRegistry: bool(value.recordRegistry, DEFAULT_SETTINGS.recordRegistry),
+    readLinkedDocs: bool(value.readLinkedDocs, DEFAULT_SETTINGS.readLinkedDocs),
     // Un moteur distant sans configuration valide retombe sur les règles locales.
     ai: { engine: engine === 'remote' && !remote ? 'rules' : engine, remote },
     onboardingDone: bool(value.onboardingDone, DEFAULT_SETTINGS.onboardingDone),

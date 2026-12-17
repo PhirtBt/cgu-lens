@@ -1,16 +1,21 @@
 /**
- * Panneau latéral (ou fenêtre de l'icône si le panneau n'existe pas) : lance la lecture de
- * l'onglet après un clic sur l'icône, affiche le résumé, les choix de consentement et le bilan
- * « Ce que vous acceptez sans le lire ».
+ * Panneau latéral (ou fenêtre de l'icône si le panneau n'existe pas) : après un clic sur
+ * l'icône, lit l'onglet et affiche d'emblée une vue d'ensemble du site : bandeau de
+ * consentement, document affiché et documents juridiques liés (politique de confidentialité,
+ * politique cookies, CGU), avec un niveau de risque global et les points les plus graves de
+ * chacun. Le détail de chaque document s'ouvre au clic.
  *
  * Mode à la demande : l'accès à l'onglet vient de l'autorisation temporaire activeTab, accordée
- * par Chrome au clic sur l'icône. Aucune requête réseau n'est faite pour analyser une page HTML.
+ * par Chrome au clic sur l'icône. L'analyse elle-même est locale. Seule la lecture des documents
+ * liés contacte le réseau : le site déjà ouvert, même origine, sans cookies, au plus 3 requêtes,
+ * et seulement si le réglage correspondant est actif (il l'est par défaut).
  */
 import { RULES_BY_ID } from '../analyzer/rules';
-import { bannerDocument, explainCategories } from '../consent/categories';
-import type { BuildOptions, RawBlock } from '../analyzer/text';
-import type { ApplyView, ConsentView, FrameReading, SelfFetch } from '../content/types';
-import { classifyDocument } from '../detector/detect';
+import { countWords, type BuildOptions, type RawBlock } from '../analyzer/text';
+import { bannerDocument, explainCategories, type CategorySource } from '../consent/categories';
+import type { ApplyView, ConsentView, DocFetch, FrameReading, SelfFetch } from '../content/types';
+import { readPage } from '../detector/dom';
+import { MIN_LEGAL_WORDS, classifyDocument } from '../detector/detect';
 import {
   builtinAvailability,
   createBuiltinSummarizer,
@@ -50,6 +55,7 @@ import type { AnalysisReply, AnalysisRequest } from './analysis-worker';
 import { renderCategories } from './cookies-view';
 import { append, button, clear, externalLink, h } from './dom';
 import { pdfPageUrl, textFragmentUrl } from './links';
+import { globalRisk, planSiteDocuments, topFindings, type RiskSummary } from './overview';
 import { MAX_PDF_BYTES, decodeBase64, looksLikePdf, readPdf } from './pdf';
 
 // --- État ---------------------------------------------------------------------------------
@@ -67,31 +73,54 @@ interface AiState {
   progress?: number;
 }
 
+interface PdfState {
+  bytes: Uint8Array;
+  wrongPassword: boolean;
+  pagesWithoutText: number[];
+  pageCount: number;
+  pagesRead: number;
+  truncated: boolean;
+}
+
+/** Raison pour laquelle un document n'a pas de résumé. */
+type DocProblem = AnalysisErrorCode | 'other-site' | 'fetch-failed' | 'not-document' | 'empty-page';
+
+/** Un document du site : celui de la page, un document lié, ou un PDF choisi sur l'ordinateur. */
+interface DocEntry {
+  id: number;
+  origin: 'page' | 'link' | 'file';
+  type: LegalDocType;
+  url: string;
+  label: string;
+  kind: 'html' | 'pdf';
+  status: 'pending' | 'working' | 'done' | 'error';
+  progress: number | null;
+  problem?: DocProblem;
+  frameId?: number;
+  doc?: SourceDocument;
+  result?: AnalysisResult;
+  pdf?: PdfState;
+  ai: AiState;
+}
+
+type View = { kind: 'overview' } | { kind: 'doc'; id: number } | { kind: 'consent' };
+
 interface TabState {
   tabId: number;
   url: string;
-  phase: 'idle' | 'working' | 'result' | 'error' | 'links';
+  /** `working` : lecture de la page ; `ready` : vue d'ensemble ; `error` : page illisible. */
+  phase: 'idle' | 'working' | 'ready' | 'error';
   status: string;
   progress: number | null;
-  kind: 'html' | 'pdf';
   error?: AnalysisErrorCode;
-  docType: LegalDocType;
-  doc?: SourceDocument;
-  result?: AnalysisResult;
-  links: LegalLink[];
+  docs: DocEntry[];
+  /** Documents juridiques liés non lus d'emblée (autre site, type en double…). */
+  otherLinks: LegalLink[];
   fallbackBlocks: RawBlock[];
   consent: FrameConsent[];
   unreachable: string[];
-  pdf?: {
-    bytes: Uint8Array;
-    wrongPassword: boolean;
-    pagesWithoutText: number[];
-    pageCount: number;
-    pagesRead: number;
-    truncated: boolean;
-  };
   recorded: number;
-  ai: AiState;
+  view: View;
 }
 
 /** Identifiant réservé à un PDF choisi sur l'ordinateur (hors de tout onglet). */
@@ -99,6 +128,7 @@ const LOCAL_FILE = -1;
 const states = new Map<number, TabState>();
 let currentTabId: number | null = null;
 let settings: Settings = DEFAULT_SETTINGS;
+let nextDocId = 1;
 
 const params = new URLSearchParams(location.search);
 const fixedTabParam = Number(params.get('tabId'));
@@ -120,13 +150,32 @@ function newState(tabId: number, url = ''): TabState {
     phase: 'idle',
     status: '',
     progress: null,
-    kind: 'html',
-    docType: 'unknown',
-    links: [],
+    docs: [],
+    otherLinks: [],
     fallbackBlocks: [],
     consent: [],
     unreachable: [],
     recorded: 0,
+    view: { kind: 'overview' },
+  };
+}
+
+function newDoc(
+  origin: DocEntry['origin'],
+  type: LegalDocType,
+  url: string,
+  label: string,
+  kind: DocEntry['kind'] = 'html',
+): DocEntry {
+  return {
+    id: nextDocId++,
+    origin,
+    type,
+    url,
+    label,
+    kind,
+    status: 'pending',
+    progress: null,
     ai: { phase: 'idle' },
   };
 }
@@ -135,18 +184,30 @@ function current(): TabState | null {
   return currentTabId === null ? null : (states.get(currentTabId) ?? null);
 }
 
+function refresh(state: TabState): void {
+  if (state.tabId === currentTabId) render();
+}
+
 function setWorking(state: TabState, message: string, progress: number | null = null): void {
   state.phase = 'working';
   state.status = message;
   state.progress = progress;
-  if (state.tabId === currentTabId) render();
+  refresh(state);
 }
 
-function fail(state: TabState, error: AnalysisErrorCode): void {
+/** Page illisible dans son ensemble (page interne de Chrome, accès refusé…). */
+function failPage(state: TabState, error: AnalysisErrorCode): void {
   state.phase = 'error';
   state.error = error;
   void publishSummary(state);
-  if (state.tabId === currentTabId) render();
+  refresh(state);
+}
+
+function failDoc(state: TabState, entry: DocEntry, problem: DocProblem): void {
+  entry.status = 'error';
+  entry.problem = problem;
+  entry.progress = null;
+  refresh(state);
 }
 
 // --- Accès à l'onglet ---------------------------------------------------------------------
@@ -171,7 +232,10 @@ function asFrameReading(value: unknown): FrameReading | null {
 }
 
 function asConsentView(value: unknown): ConsentView | null {
-  return isRecord(value) && Array.isArray(value.toggles) && Array.isArray(value.buttons)
+  return isRecord(value) &&
+    Array.isArray(value.toggles) &&
+    Array.isArray(value.buttons) &&
+    Array.isArray(value.paragraphs)
     ? (value as unknown as ConsentView)
     : null;
 }
@@ -180,6 +244,18 @@ function asApplyView(value: unknown): ApplyView | null {
   return isRecord(value) && Array.isArray(value.changes) && isRecord(value.consent)
     ? (value as unknown as ApplyView)
     : null;
+}
+
+function asDocFetch(value: unknown): DocFetch | null {
+  if (!isRecord(value) || typeof value.ok !== 'boolean') return null;
+  if (!value.ok) return typeof value.reason === 'string' ? (value as DocFetch) : null;
+  if (value.kind === 'html' && typeof value.html === 'string' && typeof value.url === 'string') {
+    return value as DocFetch;
+  }
+  if (value.kind === 'pdf' && typeof value.base64 === 'string' && typeof value.url === 'string') {
+    return value as DocFetch;
+  }
+  return null;
 }
 
 async function readFrames(tabId: number): Promise<{ frameId: number; reading: FrameReading }[]> {
@@ -226,6 +302,22 @@ function looksLikePdfUrl(url: string): boolean {
   }
 }
 
+function safeOrigin(url: string): string {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return '';
+  }
+}
+
+function safeHost(url: string): string {
+  try {
+    return new URL(url).host;
+  } catch {
+    return '';
+  }
+}
+
 // --- Analyse (worker) ---------------------------------------------------------------------
 
 let worker: Worker | null = null;
@@ -268,23 +360,29 @@ function runAnalysis(
   });
 }
 
-async function analyzeBlocks(
+async function analyzeEntry(
   state: TabState,
+  entry: DocEntry,
   blocks: RawBlock[],
   options: BuildOptions,
 ): Promise<void> {
-  setWorking(state, t('panelAnalyzing', 0), 0);
+  entry.status = 'working';
+  entry.progress = 0;
+  refresh(state);
   const { doc, result } = await runAnalysis(blocks, options, (p) => {
-    setWorking(state, t('panelAnalyzing', Math.round(p * 100)), p);
+    entry.progress = p;
+    refresh(state);
   });
-  state.doc = doc;
-  state.result = result;
+  entry.doc = doc;
+  entry.result = result;
+  entry.progress = null;
   if (result.ok) {
-    state.phase = 'result';
+    entry.status = 'done';
   } else {
-    state.phase = 'error';
-    if (result.error) state.error = result.error;
+    entry.status = 'error';
+    entry.problem = result.error ?? 'unreadable-text';
   }
+  refresh(state);
 }
 
 // --- Flux principal -----------------------------------------------------------------------
@@ -306,7 +404,7 @@ async function analyzeTab(tabId: number): Promise<void> {
     if (looksLikePdfUrl(state.url)) {
       await analyzePdfFromTab(state, false);
     } else {
-      fail(state, await injectionError(state.url, error));
+      failPage(state, await injectionError(state.url, error));
     }
     return;
   }
@@ -315,7 +413,7 @@ async function analyzeTab(tabId: number): Promise<void> {
   try {
     readings = await readFrames(tabId);
   } catch (error) {
-    fail(state, await injectionError(state.url, error));
+    failPage(state, await injectionError(state.url, error));
     return;
   }
   const top = readings.find((entry) => entry.frameId === 0);
@@ -334,34 +432,156 @@ async function analyzeTab(tabId: number): Promise<void> {
   const legal = readings
     .filter((entry) => entry.reading.detection.verdict === 'legal-document')
     .sort((a, b) => b.reading.detection.score - a.reading.detection.score)[0];
+  const links = new Map<string, LegalLink>();
+  for (const entry of readings) {
+    for (const link of entry.reading.detection.links) {
+      const previous = links.get(link.href);
+      if (!previous || previous.score < link.score) links.set(link.href, link);
+    }
+  }
+
+  let pageEntry: DocEntry | null = null;
   if (legal) {
-    state.docType = legal.reading.detection.docType;
+    pageEntry = newDoc(
+      'page',
+      legal.reading.detection.docType,
+      legal.reading.url,
+      legal.reading.title,
+    );
+    pageEntry.frameId = legal.frameId;
+    state.docs.push(pageEntry);
+  } else {
+    state.fallbackBlocks = top?.reading.blocks ?? [];
+  }
+  const allLinks = [...links.values()];
+  const plan = settings.readLinkedDocs
+    ? planSiteDocuments(allLinks, state.url, pageEntry?.type ?? null)
+    : { read: [], other: allLinks };
+  for (const link of plan.read) state.docs.push(newDoc('link', link.type, link.href, link.text));
+  state.otherLinks = plan.other.slice(0, 12);
+  state.phase = 'ready';
+  refresh(state);
+
+  if (legal && pageEntry) {
     const blocks = legal.reading.blocks.map((block) => ({ ...block, frameId: legal.frameId }));
-    await analyzeBlocks(state, blocks, {
+    await analyzeEntry(state, pageEntry, blocks, {
       url: legal.reading.url,
       title: legal.reading.title,
       kind: 'html',
     });
-  } else {
-    const links = new Map<string, LegalLink>();
-    for (const entry of readings) {
-      for (const link of entry.reading.detection.links) {
-        if (!links.has(link.href)) links.set(link.href, link);
-      }
-    }
-    state.links = [...links.values()].slice(0, 12);
-    state.fallbackBlocks = top?.reading.blocks ?? [];
-    if (state.links.length > 0) {
-      state.phase = 'links';
-    } else {
-      state.phase = 'error';
-      state.error = 'no-legal-document';
-    }
   }
   await consentDone;
+  for (const entry of state.docs.filter((doc) => doc.origin === 'link')) {
+    await readLinkedDoc(state, entry);
+  }
+  if (state.docs.length === 0 && state.consent.length === 0 && state.otherLinks.length === 0) {
+    state.phase = 'error';
+    state.error = 'no-legal-document';
+  }
   await recordObservations(state);
   await publishSummary(state);
-  if (state.tabId === currentTabId) render();
+  refresh(state);
+}
+
+/** Lit un document lié depuis la page (script de contenu, même origine), puis l'analyse. */
+async function readLinkedDoc(state: TabState, entry: DocEntry): Promise<void> {
+  entry.status = 'working';
+  refresh(state);
+  let fetched: DocFetch | null;
+  try {
+    const [reply] = await chrome.scripting.executeScript({
+      target: { tabId: state.tabId, frameIds: [0] },
+      func: (url: string, max: number) => {
+        const api = (
+          globalThis as unknown as {
+            __cguLens?: { fetchDocument(u: string, m: number): Promise<unknown> };
+          }
+        ).__cguLens;
+        return api ? api.fetchDocument(url, max) : null;
+      },
+      args: [entry.url, MAX_PDF_BYTES],
+    });
+    fetched = asDocFetch(reply?.result);
+  } catch {
+    fetched = null;
+  }
+  if (!fetched) {
+    failDoc(state, entry, 'fetch-failed');
+    return;
+  }
+  if (!fetched.ok) {
+    const problem: DocProblem =
+      fetched.reason === 'other-site'
+        ? 'other-site'
+        : fetched.reason === 'not-document'
+          ? 'not-document'
+          : fetched.reason === 'too-large'
+            ? 'too-long'
+            : 'fetch-failed';
+    failDoc(state, entry, problem);
+    return;
+  }
+  entry.url = fetched.url;
+  if (fetched.kind === 'pdf') {
+    entry.kind = 'pdf';
+    await analyzePdfEntry(state, entry, decodeBase64(fetched.base64));
+    return;
+  }
+  const parsed = new DOMParser().parseFromString(fetched.html, 'text/html');
+  const reading = readPage(parsed, { url: fetched.url, shadowOpener: () => null });
+  if (countWords(reading.snapshot.text) < MIN_LEGAL_WORDS) {
+    failDoc(state, entry, 'empty-page');
+    return;
+  }
+  const title = parsed.title.trim();
+  if (title) entry.label = title;
+  if (entry.type === 'unknown') entry.type = classifyDocument(title, '', fetched.url);
+  await analyzeEntry(state, entry, reading.blocks, {
+    url: fetched.url,
+    title: title || entry.label,
+    kind: 'html',
+  });
+}
+
+/** Phase rapportée aux tests et aux lecteurs d'écran, pour le document de la page. */
+function summaryPhase(state: TabState): { phase: string; error: string | null } {
+  if (state.phase === 'error') return { phase: 'error', error: state.error ?? null };
+  if (state.phase !== 'ready') return { phase: state.phase, error: null };
+  const page = state.docs.find((doc) => doc.origin !== 'link');
+  if (page) {
+    return page.status === 'done'
+      ? { phase: 'result', error: null }
+      : { phase: page.status === 'error' ? 'error' : 'working', error: page.problem ?? null };
+  }
+  if (state.docs.some((doc) => doc.status === 'done')) return { phase: 'site', error: null };
+  if (state.docs.length > 0 || state.otherLinks.length > 0) return { phase: 'links', error: null };
+  return { phase: 'error', error: 'no-legal-document' };
+}
+
+function quotesExact(entry: DocEntry): boolean | null {
+  if (!entry.result) return null;
+  return entry.result.findings.every(
+    (finding) => entry.doc?.text.slice(finding.start, finding.end) === finding.quote,
+  );
+}
+
+function ruleIdsOf(entry: DocEntry | undefined): string[] {
+  return [...new Set(entry?.result?.findings.map((finding) => finding.ruleId) ?? [])];
+}
+
+function riskOf(state: TabState): RiskSummary {
+  return globalRisk({
+    results: state.docs.flatMap((doc) => (doc.result ? [doc.result] : [])),
+    banners: state.consent.map((entry) => {
+      const reports = categoryReports(state, entry.consent);
+      const partners = reports.find((report) => report.id === 'third-parties')?.partners;
+      return {
+        cookieWall: entry.consent.cookieWall,
+        asymmetries: settings.flagAsymmetries ? entry.consent.asymmetries.length : 0,
+        ...(partners === undefined ? {} : { partners }),
+      };
+    }),
+  });
 }
 
 /**
@@ -370,18 +590,26 @@ async function analyzeTab(tabId: number): Promise<void> {
  * le panneau latéral a réellement affiché.
  */
 async function publishSummary(state: TabState): Promise<void> {
+  const page = state.docs.find((doc) => doc.origin !== 'link');
+  const { phase, error } = summaryPhase(state);
   const summary = {
-    phase: state.phase,
-    error: state.error ?? null,
-    kind: state.kind,
-    docType: state.docType,
-    ruleIds: [...new Set(state.result?.findings.map((finding) => finding.ruleId) ?? [])],
-    quotesExact: state.result
-      ? state.result.findings.every(
-          (finding) => state.doc?.text.slice(finding.start, finding.end) === finding.quote,
-        )
-      : null,
-    links: state.links.length,
+    phase,
+    error,
+    kind: page?.kind ?? 'html',
+    docType: page?.type ?? 'unknown',
+    ruleIds: ruleIdsOf(page),
+    quotesExact: page ? quotesExact(page) : null,
+    links: state.otherLinks.length,
+    docs: state.docs.map((doc) => ({
+      origin: doc.origin,
+      type: doc.type,
+      url: doc.url,
+      status: doc.status,
+      problem: doc.problem ?? null,
+      ruleIds: ruleIdsOf(doc),
+      quotesExact: quotesExact(doc),
+    })),
+    risk: riskOf(state).level,
     consentChanges: state.consent.reduce(
       (sum, entry) => sum + (entry.applied?.changes.filter((c) => !c.undone).length ?? 0),
       0,
@@ -392,18 +620,21 @@ async function publishSummary(state: TabState): Promise<void> {
   await chrome.storage.session.set({ [`summary:${state.tabId}`]: summary }).catch(() => undefined);
 }
 
-function safeOrigin(url: string): string {
-  try {
-    return new URL(url).origin;
-  } catch {
-    return '';
-  }
-}
-
 async function analyzeAnyway(state: TabState): Promise<void> {
-  state.docType = classifyDocument('', state.fallbackBlocks[0]?.text ?? '', state.url);
-  await analyzeBlocks(
+  const entry = newDoc(
+    'page',
+    classifyDocument('', state.fallbackBlocks[0]?.text ?? '', state.url),
+    state.url,
+    '',
+  );
+  entry.frameId = 0;
+  state.docs.unshift(entry);
+  state.phase = 'ready';
+  delete state.error;
+  state.view = { kind: 'doc', id: entry.id };
+  await analyzeEntry(
     state,
+    entry,
     state.fallbackBlocks.map((block) => ({ ...block, frameId: 0 })),
     { url: state.url, title: '', kind: 'html' },
   );
@@ -426,11 +657,12 @@ async function fetchPdfDirect(url: string): Promise<Uint8Array | null> {
 }
 
 async function analyzePdfFromTab(state: TabState, injected: boolean): Promise<void> {
-  state.kind = 'pdf';
+  const entry = newDoc('page', 'unknown', state.url, fileName(state.url), 'pdf');
+  state.docs.push(entry);
   setWorking(state, t('panelReadingPdfFile'));
   let bytes: Uint8Array | null = null;
   if (injected) {
-    const [entry] = await chrome.scripting
+    const [reply] = await chrome.scripting
       .executeScript({
         target: { tabId: state.tabId, frameIds: [0] },
         func: (max: number) => {
@@ -442,36 +674,48 @@ async function analyzePdfFromTab(state: TabState, injected: boolean): Promise<vo
         args: [MAX_PDF_BYTES],
       })
       .catch(() => []);
-    const fetched = entry?.result as SelfFetch | null | undefined;
+    const fetched = reply?.result as SelfFetch | null | undefined;
     if (fetched?.ok) bytes = decodeBase64(fetched.base64);
   }
   bytes ??= await fetchPdfDirect(state.url);
+  state.phase = 'ready';
   if (!bytes) {
-    fail(state, state.url.startsWith('file:') ? 'file-access-required' : 'pdf-unreachable');
-    return;
+    failDoc(
+      state,
+      entry,
+      state.url.startsWith('file:') ? 'file-access-required' : 'pdf-unreachable',
+    );
+  } else {
+    await analyzePdfEntry(state, entry, bytes);
   }
-  await analyzePdfBytes(state, bytes);
+  await recordObservations(state);
+  await publishSummary(state);
+  refresh(state);
 }
 
-async function analyzePdfBytes(
+async function analyzePdfEntry(
   state: TabState,
+  entry: DocEntry,
   bytes: Uint8Array,
   password?: string,
 ): Promise<void> {
-  state.kind = 'pdf';
+  entry.kind = 'pdf';
   if (!looksLikePdf(bytes)) {
-    fail(state, 'pdf-invalid');
+    failDoc(state, entry, 'pdf-invalid');
     return;
   }
-  setWorking(state, t('panelReadingPdfFile'));
+  entry.status = 'working';
+  entry.progress = 0;
+  refresh(state);
   const extraction = await readPdf(bytes, {
     ...(password === undefined ? {} : { password }),
     onProgress: (page, total) => {
-      setWorking(state, t('panelReadingPdf', page, total), page / total);
+      entry.progress = page / total;
+      refresh(state);
     },
   });
   if (!extraction.ok) {
-    state.pdf = {
+    entry.pdf = {
       bytes,
       wrongPassword: extraction.wrongPassword === true,
       pagesWithoutText: [],
@@ -479,10 +723,11 @@ async function analyzePdfBytes(
       pagesRead: 0,
       truncated: false,
     };
-    fail(state, extraction.error);
+    failDoc(state, entry, extraction.error);
     return;
   }
-  state.pdf = {
+  delete entry.problem;
+  entry.pdf = {
     bytes,
     wrongPassword: false,
     pagesWithoutText: extraction.pagesWithoutText,
@@ -490,23 +735,23 @@ async function analyzePdfBytes(
     pagesRead: extraction.pagesRead,
     truncated: extraction.truncated,
   };
-  state.docType = classifyDocument(
+  const type = classifyDocument(
     extraction.title ?? '',
     extraction.blocks[0]?.text ?? '',
-    state.url,
+    entry.url,
   );
-  await analyzeBlocks(state, extraction.blocks, {
-    url: state.url,
-    title: extraction.title ?? fileName(state.url),
+  if (type !== 'unknown' || entry.type === 'unknown') entry.type = type;
+  if (extraction.title) entry.label = extraction.title;
+  await analyzeEntry(state, entry, extraction.blocks, {
+    url: entry.url,
+    title: extraction.title ?? fileName(entry.url),
     kind: 'pdf',
     pageCount: extraction.pageCount,
   });
-  if (state.result?.ok && extraction.truncated && !state.result.warnings.includes('too-long')) {
-    state.result.warnings.push('too-long');
+  const result = entry.result;
+  if (result?.ok && extraction.truncated && !result.warnings.includes('too-long')) {
+    result.warnings.push('too-long');
   }
-  await recordObservations(state);
-  await publishSummary(state);
-  if (state.tabId === currentTabId) render();
 }
 
 function fileName(url: string): string {
@@ -521,12 +766,17 @@ async function analyzeLocalFile(file: File): Promise<void> {
   const state = newState(LOCAL_FILE, file.name);
   states.set(LOCAL_FILE, state);
   currentTabId = LOCAL_FILE;
+  const entry = newDoc('file', 'unknown', file.name, file.name, 'pdf');
+  state.docs.push(entry);
+  state.phase = 'ready';
+  state.view = { kind: 'doc', id: entry.id };
   if (file.size > MAX_PDF_BYTES) {
-    fail(state, 'too-long');
-    return;
+    failDoc(state, entry, 'too-long');
+  } else {
+    await analyzePdfEntry(state, entry, new Uint8Array(await file.arrayBuffer()));
+    if (entry.doc) entry.doc.title ||= file.name;
   }
-  await analyzePdfBytes(state, new Uint8Array(await file.arrayBuffer()));
-  if (state.doc) state.doc.title ||= file.name;
+  await publishSummary(state);
   render();
 }
 
@@ -562,6 +812,7 @@ async function handleConsent(state: TabState): Promise<void> {
   if (settings.protectiveConsent) {
     for (const entry of state.consent) await applyInFrame(state, entry);
   }
+  refresh(state);
 }
 
 async function callConsent(
@@ -627,23 +878,42 @@ async function undoInFrame(
   render();
 }
 
+/** Documents « politique cookies » lus : ils complètent ce que le bandeau ne dit pas. */
+function cookieSources(state: TabState): CategorySource[] {
+  return state.docs.flatMap((doc) =>
+    doc.type === 'cookies' && doc.doc && doc.result?.ok
+      ? [{ id: `doc:${String(doc.id)}`, doc: doc.doc }]
+      : [],
+  );
+}
+
+function categoryReports(state: TabState, view: ConsentView) {
+  return explainCategories(
+    [{ id: 'banner', doc: bannerDocument(view.paragraphs, state.url) }, ...cookieSources(state)],
+    view.toggles
+      .filter((toggle) => toggle.kind !== 'terms-acceptance' && toggle.kind !== 'marketing-optin')
+      .map((toggle) => ({ title: toggle.title, checked: toggle.checked })),
+  );
+}
+
 // --- Registre -----------------------------------------------------------------------------
 
 async function recordObservations(state: TabState): Promise<void> {
   if (!settings.recordRegistry || state.tabId === LOCAL_FILE) return;
   const at = new Date().toISOString();
   const observations: Observation[] = [];
-  if (state.result?.ok && state.doc) {
-    const ruleIds = [...new Set(state.result.findings.map((finding) => finding.ruleId))];
+  for (const entry of state.docs) {
+    if (!entry.result?.ok || !entry.doc) continue;
     const sharing = sharingObservation(
-      state.doc.url,
-      ruleIds,
-      state.doc.title || state.doc.url,
+      entry.doc.url,
+      ruleIdsOf(entry),
+      entry.doc.title || entry.doc.url,
       at,
     );
     if (sharing) observations.push(sharing);
   }
-  if (state.kind === 'html') {
+  const page = state.docs.find((doc) => doc.origin === 'page');
+  if (page?.kind !== 'pdf') {
     try {
       const [entry] = await chrome.scripting.executeScript({
         target: { tabId: state.tabId, frameIds: [0] },
@@ -690,20 +960,20 @@ async function recordObservations(state: TabState): Promise<void> {
 
 // --- IA facultative -----------------------------------------------------------------------
 
-async function runAi(state: TabState): Promise<void> {
-  const doc = state.doc;
+async function runAi(entry: DocEntry): Promise<void> {
+  const doc = entry.doc;
   if (!doc) return;
-  state.ai = { phase: 'working', progress: 0 };
+  entry.ai = { phase: 'working', progress: 0 };
   render();
   const onProgress = (done: number, total: number) => {
-    state.ai.progress = total === 0 ? 1 : done / total;
+    entry.ai.progress = total === 0 ? 1 : done / total;
     render();
   };
   let result: AnalysisResult;
   if (settings.ai.engine === 'chrome-builtin') {
     const api = findLanguageModel(globalThis);
     if (!api) {
-      state.ai = { phase: 'error', error: 'ai-unavailable' };
+      entry.ai = { phase: 'error', error: 'ai-unavailable' };
       render();
       return;
     }
@@ -712,7 +982,7 @@ async function runAi(state: TabState): Promise<void> {
     const config = settings.ai.remote;
     const pattern = hostPermissionPattern(config.endpoint);
     if (!pattern || !(await chrome.permissions.contains({ origins: [pattern] }))) {
-      state.ai = { phase: 'error', error: 'ai-permission-missing' };
+      entry.ai = { phase: 'error', error: 'ai-permission-missing' };
       render();
       return;
     }
@@ -722,35 +992,35 @@ async function runAi(state: TabState): Promise<void> {
   } else {
     return;
   }
-  state.ai = result.ok
+  entry.ai = result.ok
     ? { phase: 'done', result }
     : { phase: 'error', result, ...(result.error ? { error: result.error } : {}) };
   render();
 }
 
-async function startAi(state: TabState): Promise<void> {
+async function startAi(entry: DocEntry): Promise<void> {
   if (settings.ai.engine === 'remote') {
-    state.ai = { phase: 'preview' };
+    entry.ai = { phase: 'preview' };
     render();
     return;
   }
   const api = findLanguageModel(globalThis);
-  const language = state.result?.language === 'en' ? 'en' : 'fr';
+  const language = entry.result?.language === 'en' ? 'en' : 'fr';
   const availability = await builtinAvailability(api, language);
   if (availability === 'unavailable') {
-    state.ai = { phase: 'error', error: 'ai-unavailable' };
+    entry.ai = { phase: 'error', error: 'ai-unavailable' };
     render();
     return;
   }
   if (availability === 'downloadable' || availability === 'downloading') {
-    state.ai = { phase: 'download' };
+    entry.ai = { phase: 'download' };
     render();
     return;
   }
-  await runAi(state);
+  await runAi(entry);
 }
 
-// --- Rendu --------------------------------------------------------------------------------
+// --- Rendu : textes -----------------------------------------------------------------------
 
 const DOC_TYPE_KEYS: Record<LegalDocType, MessageKey> = {
   terms: 'docKind_terms',
@@ -780,6 +1050,19 @@ const ERROR_KEYS: Record<AnalysisErrorCode, MessageKey> = {
   'ai-invalid-response': 'err_ai_invalid_response',
 };
 
+const PROBLEM_KEYS: Record<Exclude<DocProblem, AnalysisErrorCode>, MessageKey> = {
+  'other-site': 'prob_other_site',
+  'fetch-failed': 'prob_fetch_failed',
+  'not-document': 'prob_not_document',
+  'empty-page': 'prob_empty_page',
+};
+
+function problemText(problem: DocProblem): string {
+  return problem in PROBLEM_KEYS
+    ? t(PROBLEM_KEYS[problem as keyof typeof PROBLEM_KEYS])
+    : t(ERROR_KEYS[problem as AnalysisErrorCode]);
+}
+
 const SEVERITY_KEYS: Record<Severity, MessageKey> = {
   red: 'sevRed',
   orange: 'sevOrange',
@@ -793,6 +1076,13 @@ const ASYMMETRY_KEYS: Record<string, MessageKey> = {
   'reject-smaller': 'asym_reject_smaller',
 };
 
+const RISK_KEYS: Record<RiskSummary['level'], MessageKey> = {
+  high: 'risk_high',
+  medium: 'risk_medium',
+  low: 'risk_low',
+  unknown: 'risk_unknown',
+};
+
 function ruleText(finding: Finding): { label: string; explanation: string } {
   const rule = RULES_BY_ID.get(finding.ruleId);
   if (finding.origin === 'rules' && rule && uiLanguage() === 'en') {
@@ -803,6 +1093,22 @@ function ruleText(finding: Finding): { label: string; explanation: string } {
     explanation: finding.explanation,
   };
 }
+
+function docTitle(entry: DocEntry): string {
+  // Un titre vide ne compte pas.
+  const title = [entry.doc?.title, entry.label].find(
+    (value) => value !== undefined && value !== '',
+  );
+  return title ?? entry.url;
+}
+
+function openView(state: TabState, view: View): void {
+  state.view = view;
+  render();
+  app.focus();
+}
+
+// --- Rendu : vue d'ensemble ---------------------------------------------------------------
 
 function renderIdle(): HTMLElement {
   const input = h('input', {
@@ -841,42 +1147,224 @@ function renderError(state: TabState): HTMLElement {
     { class: 'card error', attrs: { role: 'alert' } },
     h('p', {}, t(ERROR_KEYS[code])),
   );
-  if (code === 'pdf-password' && state.pdf) {
-    const field = h('input', {
-      id: 'pdf-password',
-      attrs: { type: 'password', autocomplete: 'off' },
-    });
-    const form = h(
-      'form',
-      { class: 'row' },
-      h('label', { attrs: { for: 'pdf-password' } }, t('pdfPassword')),
-      field,
-      h('button', { attrs: { type: 'submit' } }, t('pdfPasswordSubmit')),
-    );
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const bytes = state.pdf?.bytes;
-      if (bytes) void analyzePdfBytes(state, bytes, field.value).then(render);
-    });
-    if (state.pdf.wrongPassword) append(section, h('p', { class: 'muted' }, t('pdfWrongPassword')));
-    append(section, form);
-  }
-  if (code === 'file-access-required' || code === 'pdf-unreachable') {
-    append(section, renderIdle());
-  }
+  if (code === 'file-access-required') append(section, renderIdle());
   if (code === 'no-legal-document' && state.fallbackBlocks.length > 0) {
     append(
       section,
       button(t('analyzeAnyway'), () => void analyzeAnyway(state)),
     );
   }
-  if (state.result && state.doc && code === 'unsupported-language') {
-    append(section, h('p', { class: 'muted' }, t('languageUnsupported')));
+  return section;
+}
+
+function renderHero(state: TabState): HTMLElement {
+  const risk = riskOf(state);
+  const pending = state.docs.filter((doc) => doc.status === 'pending' || doc.status === 'working');
+  const finished = risk.documents > 0 || state.consent.length > 0;
+  const section = h(
+    'section',
+    { class: `card hero risk-${risk.level}`, attrs: { 'aria-labelledby': 'hero-title' } },
+    h('h2', { id: 'hero-title' }, safeHost(state.url) || state.url),
+  );
+  if (finished) {
+    append(
+      section,
+      h('p', { class: `risk-level ${risk.level}` }, t(RISK_KEYS[risk.level])),
+      h(
+        'p',
+        {},
+        t('riskPoints', risk.points.red, risk.points.orange, risk.points.green),
+        ' ',
+        risk.documents > 0 ? t('riskDocs', risk.documents) : '',
+      ),
+    );
+    if (risk.cookieWall) append(section, h('p', { class: 'warning' }, t('riskCookieWall')));
+    if (risk.partners > 0) append(section, h('p', {}, t('riskPartners', risk.partners)));
+    if (risk.asymmetries > 0) append(section, h('p', {}, t('riskAsym')));
+  }
+  if (pending.length > 0) {
+    const total = state.docs.length;
+    const done = total - pending.length;
+    const bar = h('progress', { attrs: { max: String(total), 'aria-label': t('ovWorking') } });
+    bar.value = done;
+    append(section, h('p', { class: 'muted' }, t('ovReadingDocs', done + 1, total)), bar);
+  } else if (!finished) {
+    append(section, h('p', {}, t('ovNoDocument')));
+  }
+  if (state.docs.some((doc) => doc.origin === 'link' && doc.status !== 'pending')) {
+    append(section, h('p', { class: 'muted' }, t('ovLinkedNote', safeHost(state.url))));
   }
   return section;
 }
 
-function renderStats(state: TabState, result: AnalysisResult): HTMLElement {
+function renderConsentCard(state: TabState): HTMLElement | null {
+  if (state.consent.length === 0 && state.unreachable.length === 0) return null;
+  const section = h(
+    'section',
+    { class: 'card consent-card', attrs: { 'aria-labelledby': 'consent-card-title' } },
+    h('h2', { id: 'consent-card-title' }, t('consentTitle')),
+  );
+  for (const entry of state.consent) {
+    const view = entry.consent;
+    if (view.cmp) append(section, h('p', { class: 'muted' }, t('consentCmp', view.cmp)));
+    const reports = categoryReports(state, view).filter((report) => report.id !== 'essential');
+    if (reports.length > 0) append(section, h('p', {}, t('ovConsentSummary', reports.length)));
+    const changed = entry.applied?.changes.filter((change) => !change.undone).length ?? 0;
+    if (changed > 0) append(section, h('p', {}, t('ovConsentChanged', changed)));
+    if (view.cookieWall) append(section, h('p', { class: 'warning' }, t('consentCookieWall')));
+  }
+  if (state.consent.length > 0) {
+    append(
+      section,
+      button(t('ovSeeDetail'), () => {
+        openView(state, { kind: 'consent' });
+      }),
+    );
+  }
+  for (const origin of state.unreachable)
+    append(section, h('p', { class: 'muted' }, t('frameUnreachable', origin)));
+  return section;
+}
+
+function openInTab(url: string): void {
+  void chrome.tabs.create({ url });
+}
+
+function renderDocCard(state: TabState, entry: DocEntry): HTMLElement {
+  const card = h(
+    'article',
+    { class: `card doc-card status-${entry.status}` },
+    h(
+      'h2',
+      {},
+      t(DOC_TYPE_KEYS[entry.type]),
+      ' ',
+      h(
+        'span',
+        { class: 'badge' },
+        entry.origin === 'link' ? t('ovLinked') : entry.origin === 'page' ? t('ovThisPage') : '',
+      ),
+    ),
+    h('p', { class: 'muted doc-label' }, docTitle(entry)),
+  );
+  if (entry.status === 'pending' || entry.status === 'working') {
+    const bar = h('progress', { attrs: { max: '1', 'aria-label': t('ovWorking') } });
+    if (entry.progress !== null) bar.value = entry.progress;
+    append(
+      card,
+      h('p', { class: 'muted' }, entry.status === 'pending' ? t('ovPending') : t('ovWorking')),
+      bar,
+    );
+    return card;
+  }
+  if (entry.status === 'error' || !entry.result) {
+    append(card, h('p', { class: 'warning' }, problemText(entry.problem ?? 'unreadable-text')));
+    if (entry.origin === 'link') {
+      append(
+        card,
+        button(t('openLink'), () => {
+          openInTab(entry.url);
+        }),
+      );
+    } else if (entry.pdf || entry.problem === 'unsupported-language') {
+      append(
+        card,
+        button(t('ovSeeDetail'), () => {
+          openView(state, { kind: 'doc', id: entry.id });
+        }),
+      );
+    }
+    return card;
+  }
+  const stats = entry.result.stats;
+  append(
+    card,
+    h('p', {}, t('statPoints', stats.points.red, stats.points.orange, stats.points.green)),
+  );
+  const top = topFindings(entry.result.findings, 2);
+  if (top.length === 0) {
+    append(card, h('p', { class: 'muted' }, t('ovNoSerious')));
+  } else {
+    const list = h('ul', { class: 'top-points' });
+    for (const finding of top) {
+      append(
+        list,
+        h('li', { class: `finding ${finding.severity}` }, h('strong', {}, ruleText(finding).label)),
+      );
+    }
+    append(card, list);
+  }
+  append(
+    card,
+    button(t('ovSeeDetail'), () => {
+      openView(state, { kind: 'doc', id: entry.id });
+    }),
+  );
+  return card;
+}
+
+function renderOtherLinks(state: TabState): HTMLElement | null {
+  if (state.otherLinks.length === 0) return null;
+  const list = h('ul', { class: 'links' });
+  for (const link of state.otherLinks) {
+    append(
+      list,
+      h(
+        'li',
+        {},
+        h(
+          'span',
+          {},
+          link.text || link.href,
+          ' ',
+          h('span', { class: 'muted' }, `(${t(DOC_TYPE_KEYS[link.type])})`),
+        ),
+        ' ',
+        button(t('openLink'), () => {
+          openInTab(link.href);
+        }),
+      ),
+    );
+  }
+  return h(
+    'section',
+    { class: 'card' },
+    h('h2', {}, t('ovOtherDocs')),
+    list,
+    h('p', { class: 'muted' }, t('openLinkHint')),
+  );
+}
+
+function renderOverview(state: TabState): HTMLElement {
+  const container = h('div', { class: 'overview' }, renderHero(state));
+  append(container, renderConsentCard(state));
+  for (const entry of state.docs) append(container, renderDocCard(state, entry));
+  append(container, renderOtherLinks(state));
+  if (!state.docs.some((doc) => doc.origin !== 'link') && state.fallbackBlocks.length > 0) {
+    append(
+      container,
+      button(t('analyzeAnyway'), () => void analyzeAnyway(state)),
+    );
+  }
+  if (state.recorded > 0) {
+    append(container, h('p', { class: 'muted' }, t('registryRecorded', state.recorded)));
+  }
+  return container;
+}
+
+// --- Rendu : détail d'un document ---------------------------------------------------------
+
+function backButton(state: TabState): HTMLElement {
+  return button(
+    `← ${t('ovBack')}`,
+    () => {
+      openView(state, { kind: 'overview' });
+    },
+    'back',
+  );
+}
+
+function renderStats(entry: DocEntry, result: AnalysisResult): HTMLElement {
   const stats = result.stats;
   const coverage = Math.round(stats.coverage * 100);
   const partial = result.warnings.includes('too-long') || coverage < 100;
@@ -897,12 +1385,12 @@ function renderStats(state: TabState, result: AnalysisResult): HTMLElement {
       partial ? t('statPartial', coverage) : t('statCoverage', coverage),
     ),
   );
-  if (state.pdf) {
-    append(list, h('li', {}, t('pdfPages', state.pdf.pagesRead, state.pdf.pageCount)));
-    if (state.pdf.pagesWithoutText.length > 0) {
+  if (entry.pdf) {
+    append(list, h('li', {}, t('pdfPages', entry.pdf.pagesRead, entry.pdf.pageCount)));
+    if (entry.pdf.pagesWithoutText.length > 0) {
       append(
         list,
-        h('li', { class: 'warning' }, t('pdfPagesWithoutText', state.pdf.pagesWithoutText.length)),
+        h('li', { class: 'warning' }, t('pdfPagesWithoutText', entry.pdf.pagesWithoutText.length)),
       );
     }
   }
@@ -936,21 +1424,23 @@ async function highlightInPage(
   }
 }
 
-function renderFinding(state: TabState, group: Finding[]): HTMLElement {
+function renderFinding(state: TabState, entry: DocEntry, group: Finding[]): HTMLElement {
   const [finding] = group;
   if (!finding) return h('div');
   const text = ruleText(finding);
   const feedback = h('p', { class: 'muted', attrs: { 'aria-live': 'polite' } });
   const actions = h('div', { class: 'row' });
-  if (state.kind === 'html' && state.tabId !== LOCAL_FILE) {
+  if (entry.kind === 'html' && entry.origin === 'page') {
     append(
       actions,
       button(t('showInPage'), () => void highlightInPage(state, finding, feedback)),
     );
-    const link = textFragmentUrl(state.url, finding.quote);
+  }
+  if (entry.kind === 'html') {
+    const link = textFragmentUrl(entry.doc?.url ?? entry.url, finding.quote);
     if (link) append(actions, externalLink(link, t('passageLink')));
   } else if (finding.page !== undefined) {
-    const link = state.tabId === LOCAL_FILE ? null : pdfPageUrl(state.url, finding.page);
+    const link = entry.origin === 'file' ? null : pdfPageUrl(entry.url, finding.page);
     append(
       actions,
       link
@@ -982,6 +1472,7 @@ function renderFinding(state: TabState, group: Finding[]): HTMLElement {
 
 function renderFindings(
   state: TabState,
+  entry: DocEntry,
   findings: Finding[],
   titleSuffix: string | null,
 ): HTMLElement {
@@ -1004,50 +1495,228 @@ function renderFindings(
         titleSuffix ? h('span', { class: 'badge ai' }, titleSuffix) : null,
       ),
     );
-    for (const group of groups.values()) append(section, renderFinding(state, group));
+    for (const group of groups.values()) append(section, renderFinding(state, entry, group));
     append(container, section);
   }
   if (findings.length === 0) append(container, h('p', { class: 'card muted' }, t('noFindings')));
   return container;
 }
 
-function renderLinks(state: TabState): HTMLElement {
-  const list = h('ul', { class: 'links' });
-  for (const link of state.links) {
-    append(
-      list,
-      h(
-        'li',
-        {},
-        h(
-          'span',
-          {},
-          link.text || link.href,
-          ' ',
-          h('span', { class: 'muted' }, `(${t(DOC_TYPE_KEYS[link.type])})`),
-        ),
-        ' ',
-        button(t('openLink'), () => {
-          void chrome.tabs.create({ url: link.href });
-        }),
-      ),
-    );
-  }
+function renderDocProblem(state: TabState, entry: DocEntry): HTMLElement {
+  const code = entry.problem ?? 'unreadable-text';
   const section = h(
     'section',
-    { class: 'card' },
-    h('h2', {}, t('linksTitle')),
-    h('p', {}, t('linksIntro')),
-    list,
-    h('p', { class: 'muted' }, t('openLinkHint')),
+    { class: 'card error', attrs: { role: 'alert' } },
+    h('p', {}, problemText(code)),
   );
-  if (state.fallbackBlocks.length > 0)
-    append(
-      section,
-      button(t('analyzeAnyway'), () => void analyzeAnyway(state)),
+  if (code === 'pdf-password' && entry.pdf) {
+    const field = h('input', {
+      id: 'pdf-password',
+      attrs: { type: 'password', autocomplete: 'off' },
+    });
+    const form = h(
+      'form',
+      { class: 'row' },
+      h('label', { attrs: { for: 'pdf-password' } }, t('pdfPassword')),
+      field,
+      h('button', { attrs: { type: 'submit' } }, t('pdfPasswordSubmit')),
     );
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const bytes = entry.pdf?.bytes;
+      if (bytes) {
+        void analyzePdfEntry(state, entry, bytes, field.value).then(async () => {
+          await publishSummary(state);
+          render();
+        });
+      }
+    });
+    if (entry.pdf.wrongPassword) append(section, h('p', { class: 'muted' }, t('pdfWrongPassword')));
+    append(section, form);
+  }
+  if (code === 'file-access-required' || code === 'pdf-unreachable') {
+    append(section, renderIdle());
+  }
+  if (entry.result && entry.doc && code === 'unsupported-language') {
+    append(section, h('p', { class: 'muted' }, t('languageUnsupported')));
+  }
   return section;
 }
+
+function renderAi(entry: DocEntry): HTMLElement | null {
+  if (settings.ai.engine === 'rules' || !entry.doc || !entry.result?.ok) return null;
+  const engineLabel =
+    settings.ai.engine === 'chrome-builtin'
+      ? t('aiEngine_chrome_builtin')
+      : t('aiEngine_remote', settings.ai.remote ? new URL(settings.ai.remote.endpoint).host : '');
+  const section = h(
+    'section',
+    { class: 'card', attrs: { 'aria-labelledby': 'ai-title' } },
+    h('h2', { id: 'ai-title' }, t('aiTitle')),
+    h('p', { class: 'muted' }, engineLabel),
+  );
+  const ai = entry.ai;
+  const doc = entry.doc;
+  switch (ai.phase) {
+    case 'idle':
+      append(
+        section,
+        button(t('aiRun'), () => void startAi(entry)),
+      );
+      break;
+    case 'download':
+      append(
+        section,
+        h('p', {}, t('aiDownload')),
+        button(t('aiDownloadStart'), () => {
+          void runAi(entry);
+        }),
+      );
+      break;
+    case 'preview': {
+      const config = settings.ai.remote;
+      if (!config) break;
+      const chunks = chunkDocument(doc, REMOTE_CHUNK_CHARS).slice(0, REMOTE_MAX_CHUNKS);
+      const first = chunks[0];
+      if (!first) break;
+      const preview = previewRemoteRequest(config, buildPrompt(first));
+      const preset = REMOTE_PRESETS.find((p) => p.endpoint === config.endpoint);
+      append(
+        section,
+        h('h3', {}, t('aiPreviewTitle')),
+        h('p', {}, t('aiPreviewHost', preview.host)),
+        preset ? h('p', {}, externalLink(preset.policyUrl, t('aiPreviewPolicy'))) : null,
+        h('p', {}, t('aiPreviewRequests', chunks.length)),
+        h(
+          'pre',
+          { class: 'preview', attrs: { tabindex: '0' } },
+          `POST ${preview.url}\n${JSON.stringify(preview.headers, null, 2)}\n\n${preview.body}`,
+        ),
+      );
+      for (const [index, chunk] of chunks.slice(1).entries()) {
+        append(
+          section,
+          h(
+            'details',
+            {},
+            h('summary', {}, t('aiPreviewChunk', index + 2)),
+            h('pre', { class: 'preview' }, buildPrompt(chunk)),
+          ),
+        );
+      }
+      append(
+        section,
+        h(
+          'div',
+          { class: 'row' },
+          button(t('aiSend'), () => void runAi(entry), 'primary'),
+          button(t('cancel'), () => {
+            entry.ai = { phase: 'idle' };
+            render();
+          }),
+        ),
+      );
+      break;
+    }
+    case 'working': {
+      const bar = h('progress', { attrs: { max: '1', 'aria-label': t('aiTitle') } });
+      bar.value = ai.progress ?? 0;
+      append(section, bar);
+      break;
+    }
+    case 'error':
+      append(
+        section,
+        h(
+          'p',
+          { class: 'error', attrs: { role: 'alert' } },
+          t(ERROR_KEYS[ai.error ?? 'ai-failed']),
+        ),
+      );
+      if (ai.error === 'ai-permission-missing' && settings.ai.remote) {
+        const pattern = hostPermissionPattern(settings.ai.remote.endpoint);
+        if (pattern) {
+          append(
+            section,
+            button(t('aiGrant', new URL(settings.ai.remote.endpoint).host), () => {
+              void chrome.permissions.request({ origins: [pattern] }).then((granted) => {
+                entry.ai = { phase: granted ? 'preview' : 'error', error: 'ai-permission-missing' };
+                render();
+              });
+            }),
+          );
+        }
+      }
+      break;
+    case 'done': {
+      const result = ai.result;
+      if (!result) break;
+      const report = result.ai;
+      if (report) {
+        append(
+          section,
+          h('p', { class: 'muted' }, t('aiChunks', report.chunksRead, report.chunks)),
+        );
+        if (report.rejectedQuotes > 0)
+          append(section, h('p', { class: 'warning' }, t('aiRejected', report.rejectedQuotes)));
+        if (report.invalidResponses > 0)
+          append(section, h('p', { class: 'warning' }, t('aiInvalid', report.invalidResponses)));
+      }
+      append(
+        section,
+        renderFindings(currentStateOrThrow(), entry, result.findings, t('aiGenerated')),
+      );
+      break;
+    }
+  }
+  return section;
+}
+
+function currentStateOrThrow(): TabState {
+  const state = current();
+  if (!state) throw new Error('Aucun onglet affiché');
+  return state;
+}
+
+function renderDocDetail(state: TabState, entry: DocEntry): HTMLElement {
+  const container = h('div', { class: 'detail' });
+  if (state.tabId !== LOCAL_FILE) append(container, backButton(state));
+  const result = entry.result;
+  const doc = entry.doc;
+  if (entry.status === 'pending' || entry.status === 'working') {
+    const bar = h('progress', { attrs: { max: '1', 'aria-label': t('ovWorking') } });
+    if (entry.progress !== null) bar.value = entry.progress;
+    append(container, h('section', { class: 'card' }, h('p', {}, t('ovWorking')), bar));
+    return container;
+  }
+  if (entry.status === 'error' || !result?.ok || !doc) {
+    append(container, renderDocProblem(state, entry));
+    return container;
+  }
+  append(
+    container,
+    h(
+      'section',
+      { class: 'card' },
+      h('h2', {}, doc.title || doc.url),
+      h(
+        'p',
+        { class: 'muted' },
+        t(DOC_TYPE_KEYS[entry.type]),
+        ' · ',
+        result.language.toUpperCase(),
+        ' · ',
+        t('catalogVersion', result.catalogVersion),
+      ),
+    ),
+    renderStats(entry, result),
+    renderFindings(state, entry, result.findings, null),
+    renderAi(entry),
+  );
+  return container;
+}
+
+// --- Rendu : détail du bandeau ------------------------------------------------------------
 
 function renderConsent(state: TabState): HTMLElement | null {
   if (state.consent.length === 0 && state.unreachable.length === 0) return null;
@@ -1056,20 +1725,16 @@ function renderConsent(state: TabState): HTMLElement | null {
     { class: 'card', attrs: { 'aria-labelledby': 'consent-title' } },
     h('h2', { id: 'consent-title' }, t('consentTitle')),
   );
+  const sourceLabel = (source: string): string => {
+    if (source === 'banner') return t('catSourceBanner');
+    const doc = state.docs.find((entry) => `doc:${String(entry.id)}` === source);
+    return doc ? docTitle(doc) : source;
+  };
   for (const entry of state.consent) {
     const view = entry.consent;
     if (view.cmp) append(section, h('p', {}, t('consentCmp', view.cmp)));
     if (view.cookieWall) append(section, h('p', { class: 'warning' }, t('consentCookieWall')));
-    const reports = explainCategories(
-      [{ id: 'banner', doc: bannerDocument(view.paragraphs, state.url) }],
-      view.toggles
-        .filter((toggle) => toggle.kind !== 'terms-acceptance' && toggle.kind !== 'marketing-optin')
-        .map((toggle) => ({ title: toggle.title, checked: toggle.checked })),
-    );
-    append(
-      section,
-      renderCategories(reports, () => t('catSourceBanner')),
-    );
+    append(section, renderCategories(categoryReports(state, view), sourceLabel));
     if (view.toggles.some((toggle) => toggle.kind === 'terms-acceptance')) {
       append(section, h('p', { class: 'muted' }, t('consentTerms')));
     }
@@ -1144,158 +1809,11 @@ function renderConsent(state: TabState): HTMLElement | null {
   return section;
 }
 
-function renderAi(state: TabState): HTMLElement | null {
-  if (settings.ai.engine === 'rules' || !state.doc || !state.result?.ok) return null;
-  const engineLabel =
-    settings.ai.engine === 'chrome-builtin'
-      ? t('aiEngine_chrome_builtin')
-      : t('aiEngine_remote', settings.ai.remote ? new URL(settings.ai.remote.endpoint).host : '');
-  const section = h(
-    'section',
-    { class: 'card', attrs: { 'aria-labelledby': 'ai-title' } },
-    h('h2', { id: 'ai-title' }, t('aiTitle')),
-    h('p', { class: 'muted' }, engineLabel),
-  );
-  const ai = state.ai;
-  const doc = state.doc;
-  switch (ai.phase) {
-    case 'idle':
-      append(
-        section,
-        button(t('aiRun'), () => void startAi(state)),
-      );
-      break;
-    case 'download':
-      append(
-        section,
-        h('p', {}, t('aiDownload')),
-        button(t('aiDownloadStart'), () => {
-          void runAi(state);
-        }),
-      );
-      break;
-    case 'preview': {
-      const config = settings.ai.remote;
-      if (!config) break;
-      const chunks = chunkDocument(doc, REMOTE_CHUNK_CHARS).slice(0, REMOTE_MAX_CHUNKS);
-      const first = chunks[0];
-      if (!first) break;
-      const preview = previewRemoteRequest(config, buildPrompt(first));
-      const preset = REMOTE_PRESETS.find((p) => p.endpoint === config.endpoint);
-      append(
-        section,
-        h('h3', {}, t('aiPreviewTitle')),
-        h('p', {}, t('aiPreviewHost', preview.host)),
-        preset ? h('p', {}, externalLink(preset.policyUrl, t('aiPreviewPolicy'))) : null,
-        h('p', {}, t('aiPreviewRequests', chunks.length)),
-        h(
-          'pre',
-          { class: 'preview', attrs: { tabindex: '0' } },
-          `POST ${preview.url}\n${JSON.stringify(preview.headers, null, 2)}\n\n${preview.body}`,
-        ),
-      );
-      for (const [index, chunk] of chunks.slice(1).entries()) {
-        append(
-          section,
-          h(
-            'details',
-            {},
-            h('summary', {}, t('aiPreviewChunk', index + 2)),
-            h('pre', { class: 'preview' }, buildPrompt(chunk)),
-          ),
-        );
-      }
-      append(
-        section,
-        h(
-          'div',
-          { class: 'row' },
-          button(t('aiSend'), () => void runAi(state), 'primary'),
-          button(t('cancel'), () => {
-            state.ai = { phase: 'idle' };
-            render();
-          }),
-        ),
-      );
-      break;
-    }
-    case 'working': {
-      const bar = h('progress', { attrs: { max: '1', 'aria-label': t('aiTitle') } });
-      bar.value = ai.progress ?? 0;
-      append(section, bar);
-      break;
-    }
-    case 'error':
-      append(
-        section,
-        h(
-          'p',
-          { class: 'error', attrs: { role: 'alert' } },
-          t(ERROR_KEYS[ai.error ?? 'ai-failed']),
-        ),
-      );
-      if (ai.error === 'ai-permission-missing' && settings.ai.remote) {
-        const pattern = hostPermissionPattern(settings.ai.remote.endpoint);
-        if (pattern) {
-          append(
-            section,
-            button(t('aiGrant', new URL(settings.ai.remote.endpoint).host), () => {
-              void chrome.permissions.request({ origins: [pattern] }).then((granted) => {
-                state.ai = { phase: granted ? 'preview' : 'error', error: 'ai-permission-missing' };
-                render();
-              });
-            }),
-          );
-        }
-      }
-      break;
-    case 'done': {
-      const result = ai.result;
-      if (!result) break;
-      const report = result.ai;
-      if (report) {
-        append(
-          section,
-          h('p', { class: 'muted' }, t('aiChunks', report.chunksRead, report.chunks)),
-        );
-        if (report.rejectedQuotes > 0)
-          append(section, h('p', { class: 'warning' }, t('aiRejected', report.rejectedQuotes)));
-        if (report.invalidResponses > 0)
-          append(section, h('p', { class: 'warning' }, t('aiInvalid', report.invalidResponses)));
-      }
-      append(section, renderFindings(state, result.findings, t('aiGenerated')));
-      break;
-    }
-  }
-  return section;
+function renderConsentDetail(state: TabState): HTMLElement {
+  return h('div', { class: 'detail' }, backButton(state), renderConsent(state));
 }
 
-function renderResult(state: TabState): HTMLElement {
-  const result = state.result;
-  const doc = state.doc;
-  const container = h('div');
-  if (!result || !doc) return container;
-  append(
-    container,
-    h(
-      'section',
-      { class: 'card' },
-      h('h2', {}, doc.title || doc.url),
-      h(
-        'p',
-        { class: 'muted' },
-        t(DOC_TYPE_KEYS[state.docType]),
-        ' · ',
-        result.language.toUpperCase(),
-        ' · ',
-        t('catalogVersion', result.catalogVersion),
-      ),
-    ),
-    renderStats(state, result),
-    renderFindings(state, result.findings, null),
-  );
-  return container;
-}
+// --- Rendu principal ----------------------------------------------------------------------
 
 function render(): void {
   const state = current();
@@ -1303,21 +1821,24 @@ function render(): void {
   if (!state || state.phase === 'idle') {
     append(app, renderIdle());
     status.textContent = '';
+    app.dataset.phase = 'idle';
     return;
   }
   status.textContent = state.phase === 'working' ? state.status : '';
-  if (state.phase === 'working') append(app, renderWorking(state));
-  if (state.phase === 'error') append(app, renderError(state));
-  if (state.phase === 'links') append(app, renderLinks(state));
-  if (state.phase === 'result') append(app, renderResult(state));
-  if (state.phase !== 'working') {
-    append(app, renderConsent(state), renderAi(state));
-    if (state.recorded > 0) {
-      append(app, h('p', { class: 'muted' }, t('registryRecorded', state.recorded)));
-    }
+  if (state.phase === 'working') {
+    append(app, renderWorking(state));
+  } else if (state.phase === 'error') {
+    append(app, renderError(state));
+  } else {
+    const view = state.view;
+    const entry = view.kind === 'doc' ? state.docs.find((doc) => doc.id === view.id) : undefined;
+    if (entry) append(app, renderDocDetail(state, entry));
+    else if (view.kind === 'consent') append(app, renderConsentDetail(state));
+    else append(app, renderOverview(state));
   }
   // Lecture par les tests de bout en bout et par les lecteurs d'écran : état courant résumé.
   app.dataset.phase = state.phase;
+  app.dataset.view = state.view.kind;
   app.dataset.error = state.error ?? '';
 }
 

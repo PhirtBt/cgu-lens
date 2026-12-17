@@ -106,6 +106,8 @@ test('OneTrust : décoche le non-essentiel sans valider, puis « Tout annuler »
   expectOnlyToggles(await interactionsOf(page));
 
   const view = await sidePanel();
+  await view.waitForText('Voir le détail');
+  expect(await view.clickButton('Voir le détail')).toBe(true);
   await view.waitForText('Confirmer mes choix');
   await view.screenshot(join(SCREENSHOTS, 'panneau-consentement.png'));
 
@@ -201,6 +203,8 @@ test('TF1+ (Didomi) : chaque catégorie de cookies est expliquée avec le texte 
   const tabId = await clickExtensionIcon(browser, page);
   await waitForSummary(browser, tabId);
   const view = await sidePanel();
+  await view.waitForText('Voir le détail');
+  expect(await view.clickButton('Voir le détail')).toBe(true);
   await view.waitForText('Ce que font ces cookies');
   for (const name of [
     'Publicité ciblée',

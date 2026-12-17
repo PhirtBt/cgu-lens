@@ -726,7 +726,7 @@
     "message": "Version {0}. Catalogue de règles {1} ({2} règles)."
   },
   "aboutPrivacy": {
-    "message": "Aucune télémétrie. Aucune requête réseau pour analyser une page HTML. Pour un PDF affiché par Chrome, le fichier est relu depuis son adresse (même site). L'option IA distante, désactivée par défaut, n'envoie rien sans aperçu ni accord."
+    "message": "Aucune télémétrie, aucun envoi vers un tiers. L'analyse est locale. Seule requête par défaut : les documents juridiques liés depuis la page sont relus sur le même site (au plus 3, sans cookies ; désactivable). Pour un PDF affiché par Chrome, le fichier est relu depuis son adresse. L'option IA distante, désactivée par défaut, n'envoie rien sans aperçu ni accord."
   },
   "aboutLicenses": {
     "message": "Données et bibliothèques tierces"
@@ -895,5 +895,92 @@
   },
   "catSourceBanner": {
     "message": "Bandeau"
+  },
+  "setLinked": {
+    "message": "Lire aussi les documents liés du site"
+  },
+  "setLinkedHelp": {
+    "message": "Quand vous cliquez sur l'icône, CGU Lens lit aussi la politique de confidentialité, la politique cookies et les CGU liées depuis la page, sur le même site uniquement : au plus 3 requêtes vers ce site, sans cookies, et aucune vers un autre site."
+  },
+  "risk_high": {
+    "message": "Risque élevé"
+  },
+  "risk_medium": {
+    "message": "Risque moyen"
+  },
+  "risk_low": {
+    "message": "Risque faible"
+  },
+  "risk_unknown": {
+    "message": "Risque inconnu"
+  },
+  "riskPoints": {
+    "message": "{0} grave(s) · {1} à surveiller · {2} favorable(s)"
+  },
+  "riskDocs": {
+    "message": "dans {0} document(s) lu(s)"
+  },
+  "riskNothingRead": {
+    "message": "Aucun document n'a pu être lu."
+  },
+  "riskCookieWall": {
+    "message": "Refuser les cookies limite l'accès ou le rend payant."
+  },
+  "riskPartners": {
+    "message": "Le bandeau annonce {0} sociétés tierces."
+  },
+  "riskAsym": {
+    "message": "Le bandeau pousse à accepter."
+  },
+  "ovReadingDocs": {
+    "message": "Lecture des documents du site : {0} sur {1}…"
+  },
+  "ovLinkedNote": {
+    "message": "Documents liés lus sur {0} (même site, sans cookies)."
+  },
+  "ovThisPage": {
+    "message": "Cette page"
+  },
+  "ovLinked": {
+    "message": "Lié depuis la page"
+  },
+  "ovSeeDetail": {
+    "message": "Voir le détail"
+  },
+  "ovBack": {
+    "message": "Vue d'ensemble"
+  },
+  "ovNoSerious": {
+    "message": "Aucun point grave ni à surveiller relevé."
+  },
+  "ovPending": {
+    "message": "En attente"
+  },
+  "ovWorking": {
+    "message": "Lecture en cours…"
+  },
+  "ovOtherDocs": {
+    "message": "Autres documents liés"
+  },
+  "ovNoDocument": {
+    "message": "Aucun document juridique trouvé sur cette page ni dans ses liens."
+  },
+  "ovConsentSummary": {
+    "message": "{0} usage(s) de vos données annoncé(s)"
+  },
+  "ovConsentChanged": {
+    "message": "{0} case(s) décochée(s) par CGU Lens"
+  },
+  "prob_other_site": {
+    "message": "Sur un autre site : non lu automatiquement. Ouvrez-le pour l'analyser."
+  },
+  "prob_fetch_failed": {
+    "message": "Document inaccessible (page introuvable ou refusée)."
+  },
+  "prob_not_document": {
+    "message": "Ce lien ne mène pas à une page de texte ou à un PDF."
+  },
+  "prob_empty_page": {
+    "message": "Page presque vide ou affichée par script : ouvrez-la puis cliquez sur l'icône CGU Lens."
   }
 }

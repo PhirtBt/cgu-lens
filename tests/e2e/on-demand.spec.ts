@@ -1,6 +1,7 @@
 /**
  * Mode à la demande : clic réel sur l'icône, panneau latéral ouvert, analyse locale de la page,
- * aucun accès réseau (mandataire bloquant) et aucune requête supplémentaire vers le site.
+ * aucun accès réseau hors du site (mandataire bloquant). Seuls les documents juridiques liés,
+ * sur le même site, sont relus : une requête chacun, sans cookies.
  */
 import { expect, test, type Page } from '@playwright/test';
 import { join } from 'node:path';
@@ -64,7 +65,7 @@ function siteRequests(): string[] {
 
 test('un clic sur l’icône ouvre le panneau et résume la politique, sans réseau', async () => {
   const page = await open('/html/fr-ngc-privacy.html');
-  const requestsBefore = siteRequests();
+  const requestsBefore = siteRequests().length;
 
   const tabId = await clickExtensionIcon(browser, page);
   const summary = await waitForSummary(browser, tabId);
@@ -78,9 +79,53 @@ test('un clic sur l’icône ouvre le panneau et résume la politique, sans rés
   const panelUrl = `chrome-extension://${browser.extensionId}/panel.html`;
   expect((await pageTargets(browser)).some((url) => url.startsWith(panelUrl))).toBe(true);
 
-  // Aucune requête de l'extension vers le site ni vers le réseau pendant l'analyse.
-  expect(siteRequests()).toEqual(requestsBefore);
+  // Seule requête de l'extension : les CGU liées depuis la politique, sur le même site (absentes
+  // du serveur de test : le document est signalé inaccessible). Aucun accès au réseau.
+  expect(siteRequests().slice(requestsBefore)).toEqual(['/cgu']);
+  expect(summary.docs).toEqual([
+    expect.objectContaining({ origin: 'page', type: 'privacy', status: 'done' }),
+    expect.objectContaining({
+      origin: 'link',
+      type: 'terms',
+      status: 'error',
+      problem: 'fetch-failed',
+    }),
+  ]);
   expect(proxy.attempts).toEqual([]);
+  await page.close();
+});
+
+test('TF1+ : une seule vue regroupe le bandeau et les documents liés, lus d’emblée', async () => {
+  const page = await open('/html/site-tf1/index.html');
+  const requestsBefore = siteRequests().length;
+  const tabId = await clickExtensionIcon(browser, page);
+  const summary = await waitForSummary(browser, tabId);
+  expect(summary).toMatchObject({ phase: 'site', ruleIds: [], quotesExact: null });
+  expect(summary.docs).toEqual([
+    expect.objectContaining({ origin: 'link', type: 'privacy', status: 'done', quotesExact: true }),
+    expect.objectContaining({ origin: 'link', type: 'cookies', status: 'done', quotesExact: true }),
+    expect.objectContaining({ origin: 'link', type: 'terms', status: 'done', quotesExact: true }),
+  ]);
+  expect(summary.risk).toBe('high');
+  // Trois requêtes, une par document, vers le site déjà ouvert ; rien d'autre.
+  expect(siteRequests().slice(requestsBefore).sort()).toEqual([
+    '/html/fr-ngc-cgu-frame.html',
+    '/html/fr-ngc-privacy.html',
+    '/html/site-tf1/politique-cookies.html',
+  ]);
+  expect(proxy.attempts).toEqual([]);
+
+  const view = await sidePanel();
+  await view.waitForText('Risque élevé');
+  for (const fragment of [
+    'Bandeau de consentement',
+    'Politique de confidentialité',
+    'Politique cookies',
+    "Conditions d'utilisation",
+  ]) {
+    await view.waitForText(fragment);
+  }
+  await view.screenshot(join(SCREENSHOTS, 'panneau-vue-ensemble.png'));
   await page.close();
 });
 
@@ -92,6 +137,8 @@ test('CGU en anglais : points à risque, citations exactes, passage surligné da
   expect(summary.ruleIds).toEqual(expect.arrayContaining(['unilateral-change', 'ai-training']));
 
   const view = await sidePanel();
+  await view.waitForText('Voir le détail');
+  expect(await view.clickButton('Voir le détail')).toBe(true);
   await view.waitForText('Ce que vous acceptez sans le lire');
   await view.screenshot(join(SCREENSHOTS, 'panneau-cgu.png'));
   const quote = await view.evaluate<string>(
