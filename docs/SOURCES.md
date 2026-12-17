@@ -59,3 +59,12 @@ Vérifiées le 16/12/2026 sans se connecter, dans un navigateur sans compte : vo
 Les adresses des textes utilisés comme fixtures (avec leur licence) sont dans
 [`tests/fixtures/README.md`](../tests/fixtures/README.md), celles du corpus d'évaluation dans
 [EVALUATION.md](EVALUATION.md).
+
+## Extensions existantes et jeu de données ToS;DR
+
+Fiches du Chrome Web Store, dépôts GitHub et documentation de ToS;DR consultés les 16 et
+17/12/2026 : voir la section « Sources » de [EXISTING_TOOLS.md](EXISTING_TOOLS.md).
+
+## Sites réels
+
+Adresses visitées le 17/12/2026 et relevés : [MANUAL_TESTS.md](MANUAL_TESTS.md).
