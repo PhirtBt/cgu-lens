@@ -123,6 +123,46 @@ function executablePath(): string | undefined {
   return undefined;
 }
 
+/**
+ * Fonctions de Chrome que Playwright 1.66 désactive déjà (sa liste `disabledFeatures`) : services
+ * de Chrome qui contactent Google au démarrage, et réglages propres à l'automatisation.
+ */
+const PLAYWRIGHT_DISABLED_FEATURES = [
+  'AvoidUnnecessaryBeforeUnloadCheckSync',
+  'DestroyProfileOnBrowserClose',
+  'HttpsUpgrades',
+  'HttpsFirstBalancedModeAutoEnable',
+  'LensOverlay',
+  'MediaRouter',
+  'PaintHolding',
+  'SuppressFullscreenFromUnfocusedView',
+  'ThirdPartyStoragePartitioning',
+  'AvoidCorsURLLoaderRestartOnRedirect',
+  'TcpPortRandomizationWin',
+  'OptimizationHints',
+  'NetworkTimeServiceQuerying',
+  'AimEnabled',
+  'PreconnectToSearch',
+  'msForceBrowserSignIn',
+  'msEdgeUpdateLaunchServicesPreferredVersion',
+];
+
+/**
+ * Fonctions de Chrome coupées pendant les tests. En plus de celles de Playwright :
+ * AutofillServerCommunication. Sur une page qui contient un formulaire de connexion, Chrome
+ * interroge sinon son service de saisie automatique (content-autofill.googleapis.com), même sans
+ * l'extension : c'est le trafic du navigateur, pas celui de l'extension, et il masquerait celui
+ * qu'on veut voir. Le mandataire bloquant ne doit voir que ce que font la page et l'extension.
+ *
+ * Chrome n'obéit qu'au dernier --disable-features de sa ligne de commande : la liste de Playwright
+ * est donc reprise en entier. Le test « environnement » vérifie qu'elle couvre toujours celle que
+ * Playwright passe à Chrome.
+ */
+export const DISABLED_CHROME_FEATURES = [
+  ...PLAYWRIGHT_DISABLED_FEATURES,
+  'AutofillServerCommunication',
+];
+
 export interface LaunchOptions {
   /** Langue de l'interface de Chrome, donc de l'extension (chrome.i18n). Par défaut : français. */
   language?: 'fr' | 'en';
@@ -151,11 +191,29 @@ export async function launchWithExtension(
       '--enable-unsafe-extension-debugging',
       `--proxy-server=http://127.0.0.1:${proxyPort}`,
       `--lang=${locale}`,
+      `--disable-features=${DISABLED_CHROME_FEATURES.join(',')}`,
     ],
   });
   const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
   const extensionId = new URL(worker.url()).host;
+  await waitForWelcomeTab(context, extensionId);
   return { context, worker, extensionId, close: () => context.close() };
+}
+
+/**
+ * À l'installation, l'extension ouvre son assistant de premier lancement dans un nouvel onglet, qui
+ * devient l'onglet actif. Tant qu'il n'est pas ouvert, il peut prendre la place de l'onglet qu'un
+ * test vient d'activer, et le clic sur l'icône vise alors l'assistant (constaté : le panneau a
+ * analysé l'assistant au lieu de la page) : on l'attend avant de rendre la main aux tests.
+ */
+async function waitForWelcomeTab(context: BrowserContext, extensionId: string): Promise<void> {
+  const url = `chrome-extension://${extensionId}/dashboard.html#bienvenue`;
+  const deadline = Date.now() + 10_000;
+  while (Date.now() < deadline) {
+    if (context.pages().some((page) => page.url() === url)) return;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  throw new Error(`L'assistant de premier lancement ne s'est pas ouvert : ${url}`);
 }
 
 /**
@@ -174,7 +232,25 @@ export async function tabIdOf(browser: ExtensionBrowser, page: Page): Promise<nu
     if (id !== null) return id;
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
-  throw new Error(`Onglet introuvable (aucune autorisation activeTab ?) : ${url}`);
+  throw new Error(
+    `Onglet introuvable (aucune autorisation activeTab ?) : ${url}\n${await diagnose(browser)}`,
+  );
+}
+
+/** État du navigateur joint aux erreurs des tests : onglets, pages ouvertes, mémoire de session. */
+async function diagnose(browser: ExtensionBrowser): Promise<string> {
+  const tabs = await browser.worker.evaluate(async () =>
+    (await chrome.tabs.query({})).map(
+      (tab) =>
+        `${String(tab.id)} fenêtre ${String(tab.windowId)}${tab.active ? ' active' : ''} ${tab.url ?? '(adresse non accordée)'}`,
+    ),
+  );
+  const session = await browser.worker.evaluate(() => chrome.storage.session.get(null));
+  return [
+    `Onglets vus par l'extension : ${tabs.join(' ; ')}`,
+    `Pages de Chrome : ${(await pageTargets(browser)).join(' ; ')}`,
+    `Mémoire de session : ${JSON.stringify(session)}`,
+  ].join('\n');
 }
 
 /**
@@ -250,7 +326,7 @@ export async function waitForSummary(
     if (summary && typeof summary === 'object') return summary as PanelSummary;
     await new Promise((resolve) => setTimeout(resolve, 200));
   }
-  throw new Error(`Aucun résumé d'analyse pour l'onglet ${tabId}`);
+  throw new Error(`Aucun résumé d'analyse pour l'onglet ${tabId}\n${await diagnose(browser)}`);
 }
 
 export async function clearSummaries(browser: ExtensionBrowser): Promise<void> {
