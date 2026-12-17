@@ -193,3 +193,36 @@ test('CMP dans un cadre d’un autre site : signalée comme inaccessible en mode
   expect((await interactionsOf(page)).clicks).toEqual([]);
   await page.close();
 });
+
+test('TF1+ (Didomi) : chaque catégorie de cookies est expliquée avec le texte de la page', async () => {
+  const page = await browser.context.newPage();
+  await recordInteractions(page);
+  await page.goto(`${server.origin}/html/site-tf1/index.html`);
+  const tabId = await clickExtensionIcon(browser, page);
+  await waitForSummary(browser, tabId);
+  const view = await sidePanel();
+  await view.waitForText('Ce que font ces cookies');
+  for (const name of [
+    'Publicité ciblée',
+    'Partenaires (sociétés tierces)',
+    'Données de votre compte',
+    'Réseaux sociaux',
+    'Contenus personnalisés',
+    "Mesure d'audience",
+    'Cookies indispensables',
+  ]) {
+    await view.waitForText(name);
+  }
+  await view.waitForText('50 sociétés annoncées');
+  const details = await view.evaluate<string>(
+    "[...document.querySelectorAll('#app details.category')].map((d) => d.textContent).join('\\n')",
+  );
+  expect(details).toContain(
+    'Seuls les cookies/traceurs techniques seront déposés et lus sur votre terminal.',
+  );
+  expect(details).toContain('non précisé par la page');
+  expect(details).toContain('dit par la page');
+  // Lecture seule : aucun bouton du bandeau n'est activé.
+  expect((await interactionsOf(page)).clicks).toEqual([]);
+  await page.close();
+});

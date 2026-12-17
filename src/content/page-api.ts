@@ -16,7 +16,7 @@ import {
 } from '../consent/consent';
 import { cmpForFrameUrl } from '../consent/cmp';
 import { purposeTitle } from '../consent/labels';
-import { readPage } from '../detector/dom';
+import { extractBlocks, readPage } from '../detector/dom';
 import { classifyUrl, detectLegalDocument } from '../detector/detect';
 import { QUERIED_PERMISSIONS } from '../registry/grid';
 import { defaultShadowOpener } from '../shared/dom';
@@ -51,9 +51,29 @@ function toggleId(element: Element): number {
   return id;
 }
 
+/** Taille maximale du texte d'un bandeau renvoyé au panneau. */
+const MAX_BANNER_CHARS = 12_000;
+
+/** Paragraphes visibles des bandeaux, sans les libellés des boutons, sans doublon. */
+function bannerParagraphs(scan: ConsentScan): string[] {
+  const paragraphs: string[] = [];
+  let total = 0;
+  for (const container of scan.containers) {
+    for (const block of extractBlocks(container.element, { shadowOpener: opener })) {
+      const text = block.text.replace(/\s+/g, ' ').trim();
+      if (text.length < 2 || paragraphs.includes(text)) continue;
+      if (total + text.length > MAX_BANNER_CHARS) return paragraphs;
+      paragraphs.push(text);
+      total += text.length;
+    }
+  }
+  return paragraphs;
+}
+
 function consentView(scan: ConsentScan): ConsentView {
   return {
     cmp: scan.cmp?.name ?? null,
+    paragraphs: bannerParagraphs(scan),
     tcf: scan.tcf,
     toggles: scan.toggles.map((toggle) => ({
       id: toggleId(toggle.element),

@@ -50,6 +50,8 @@ export interface ButtonView {
 
 export interface ConsentView {
   cmp: string | null;
+  /** Texte visible du bandeau, en paragraphes (boutons exclus), pour expliquer ses catégories. */
+  paragraphs: string[];
   tcf: boolean;
   toggles: ToggleView[];
   buttons: ButtonView[];

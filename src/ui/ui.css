@@ -293,3 +293,52 @@ footer {
 .providers li {
   margin: 4px 0;
 }
+.categories h3 {
+  margin-top: 16px;
+}
+.category {
+  border-top: 1px solid var(--border);
+  padding: 6px 0;
+}
+.category summary {
+  cursor: pointer;
+}
+.cat-name {
+  font-weight: 600;
+}
+.cat-count {
+  margin-left: 6px;
+  font-size: 0.85rem;
+}
+.cat-line {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.aspects dt {
+  font-weight: 600;
+  margin-top: 6px;
+}
+.aspects dd {
+  margin: 0;
+}
+.tag {
+  font-size: 0.75rem;
+  border-radius: 999px;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+.tag.said {
+  border: 1px solid var(--green);
+  color: var(--green);
+}
+.tag.unsaid {
+  border: 1px dashed var(--muted);
+  color: var(--muted);
+}
+.cat-quote {
+  margin: 6px 0;
+}
+.cat-quote figcaption {
+  font-size: 0.8rem;
+}

@@ -43,6 +43,23 @@ sont fictives (domaine réservé `.invalid`) mais gardent des chemins réalistes
 | `fr-cookie-banner.html`     | Page de contenu + bandeau cookies (négatif)          | https://raw.githubusercontent.com/incubateur-ademe/nosgestesclimat-site/master/source/locales/pages/fr/diffuser.md                         | MIT          |
 | `fr-login.html`             | Page de connexion (négatif)                          | texte écrit pour le test (libellés de formulaire)                                                                                          | MIT (projet) |
 
+### Site TF1+ (`html/site-tf1/`)
+
+Cas de test demandé par le propriétaire du dépôt le 17/12/2026 : texte du bandeau de consentement
+de TF1+ (tel qu'il l'a copié depuis le site), repris sans modification dans une page écrite pour le
+test. La structure reprend les identifiants publics de Didomi (`#didomi-host`,
+`#didomi-notice-agree-button`…) ; aucun code de Didomi ni de TF1 n'est copié. Le texte du bandeau
+reste la propriété du Groupe TF1 et n'est cité que comme cas de test.
+
+| Fichier                  | Rôle                                                                                       |
+| ------------------------ | ------------------------------------------------------------------------------------------ |
+| `index.html`             | Accueil : bandeau Didomi (texte TF1+), page bloquée tant qu'aucun choix n'est fait         |
+| `didomi-mock.js`         | Refus, acceptation et second niveau simulés ; refus enregistré en cookie et stockage local |
+| `politique-cookies.html` | Politique cookies écrite pour le test (catégories et conséquences d'un refus)              |
+
+Les liens « Politique de Protection des Données » et « Conditions générales d'utilisation » de
+`index.html` pointent vers `fr-ngc-privacy.html` et `fr-ngc-cgu-frame.html`.
+
 ### Maquettes de consentement (`html/consent/`)
 
 Maquettes structurelles écrites pour les tests du module de consentement. Elles reprennent les

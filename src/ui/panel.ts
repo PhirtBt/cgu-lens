@@ -7,6 +7,7 @@
  * par Chrome au clic sur l'icône. Aucune requête réseau n'est faite pour analyser une page HTML.
  */
 import { RULES_BY_ID } from '../analyzer/rules';
+import { bannerDocument, explainCategories } from '../consent/categories';
 import type { BuildOptions, RawBlock } from '../analyzer/text';
 import type { ApplyView, ConsentView, FrameReading, SelfFetch } from '../content/types';
 import { classifyDocument } from '../detector/detect';
@@ -46,6 +47,7 @@ import type {
   SourceDocument,
 } from '../shared/types';
 import type { AnalysisReply, AnalysisRequest } from './analysis-worker';
+import { renderCategories } from './cookies-view';
 import { append, button, clear, externalLink, h } from './dom';
 import { pdfPageUrl, textFragmentUrl } from './links';
 import { MAX_PDF_BYTES, decodeBase64, looksLikePdf, readPdf } from './pdf';
@@ -1058,6 +1060,16 @@ function renderConsent(state: TabState): HTMLElement | null {
     const view = entry.consent;
     if (view.cmp) append(section, h('p', {}, t('consentCmp', view.cmp)));
     if (view.cookieWall) append(section, h('p', { class: 'warning' }, t('consentCookieWall')));
+    const reports = explainCategories(
+      [{ id: 'banner', doc: bannerDocument(view.paragraphs, state.url) }],
+      view.toggles
+        .filter((toggle) => toggle.kind !== 'terms-acceptance' && toggle.kind !== 'marketing-optin')
+        .map((toggle) => ({ title: toggle.title, checked: toggle.checked })),
+    );
+    append(
+      section,
+      renderCategories(reports, () => t('catSourceBanner')),
+    );
     if (view.toggles.some((toggle) => toggle.kind === 'terms-acceptance')) {
       append(section, h('p', { class: 'muted' }, t('consentTerms')));
     }

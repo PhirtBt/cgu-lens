@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>TF1+ : maquette de la page d'accueil</title>
+    <style>
+      body { margin: 0; font: 16px/1.5 sans-serif; }
+      body.didomi-popup-open { overflow: hidden; }
+      main { min-height: 1600px; padding: 24px; }
+      #didomi-host .didomi-popup-backdrop {
+        position: fixed; inset: 0; z-index: 1000; background: rgba(0, 0, 0, 0.6);
+        display: flex; align-items: center; justify-content: center;
+      }
+      #didomi-notice { background: #fff; max-width: 720px; padding: 24px; }
+      #didomi-notice button { font-size: 15px; margin: 4px; }
+      .didomi-popup-container[hidden] { display: none; }
+    </style>
+  </head>
+  <body class="didomi-popup-open">
+    <header>
+      <a href="/html/site-tf1/index.html">TF1+</a>
+    </header>
+    <main>
+      <h1>Programmes en direct et en replay</h1>
+      <p>Retrouvez vos séries, films et émissions en direct ou en replay.</p>
+      <a id="watch-link" href="#direct">Regarder le direct</a>
+      <p id="direct">Le direct commence ici.</p>
+    </main>
+    <footer>
+      <ul>
+        <li><a href="/html/fr-ngc-privacy.html">Politique de Protection des Données</a></li>
+        <li><a href="/html/site-tf1/politique-cookies.html">Politique cookies</a></li>
+        <li><a href="/html/fr-ngc-cgu-frame.html">Conditions générales d'utilisation</a></li>
+      </ul>
+    </footer>
+    <div id="didomi-host">
+      <div class="didomi-popup-backdrop">
+        <div id="didomi-notice" role="dialog" aria-modal="true" aria-label="Vos choix">
+          <div id="didomi-notice-text">
+            <p>Avec votre accord (valable hors direct sur la box TV), le Groupe TF1 et ses responsables conjoints utilisent des cookies et autres traceurs déposés et/ou lus sur votre terminal et accèdent à des données personnelles, associées à votre navigation et/ou renseignées lors de la création de votre compte utilisateur à des fins de mesure d’audience, partage avec les réseaux sociaux, personnalisation des contenus, et publicité personnalisée.</p>
+            <p>Vous avez aussi le choix d'accepter ou de refuser l’utilisation, de la part de 50 tiers, de cookies et autres traceurs pour stocker et/ou accéder à des informations stockées sur un terminal, diffuser des publicités et du contenu personnalisés, en mesurer la performance, mener des études d’audience, et développer leurs services.</p>
+            <p>En cas de refus, l'accès à certains contenus ne sera plus possible gratuitement dans certains environnements. Les contenus et les publicités présentés ne seront pas liés à vos centres d'intérêt sur TF1+. Seuls les cookies/traceurs techniques seront déposés et lus sur votre terminal.</p>
+            <p>Vos choix actuels de consentir ou refuser le dépôt et la lecture des cookies/traceurs s'appliqueront à l'ensemble des terminaux rattachés à votre compte utilisateur, en cas de connexion à celui-ci.</p>
+            <p>Vous pouvez modifier vos choix à tout moment en cliquant sur “Paramétrer vos choix” sur web et application mobile et sur “Vos autorisations” sur TV.</p>
+            <p><a href="/html/site-tf1/politique-cookies.html">Politique cookies</a></p>
+          </div>
+          <button type="button" id="didomi-notice-learn-more-button">PARAMÉTRER VOS CHOIX</button>
+          <button type="button" id="didomi-notice-disagree-button">TOUT REFUSER</button>
+          <button type="button" id="didomi-notice-agree-button">TOUT ACCEPTER</button>
+          <div class="didomi-popup-container" role="dialog" aria-label="Paramétrer vos choix" hidden>
+            <div class="didomi-purpose">
+              <span id="tf1-purpose-audience">Mesure d’audience</span>
+              <button type="button" role="switch" aria-checked="false" aria-labelledby="tf1-purpose-audience"></button>
+            </div>
+            <div class="didomi-purpose">
+              <span id="tf1-purpose-ads">Publicité personnalisée</span>
+              <button type="button" role="switch" aria-checked="false" aria-labelledby="tf1-purpose-ads"></button>
+            </div>
+            <button type="button" class="didomi-components-button--save">Enregistrer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="/html/consent/cmp-mock.js"></script>
+    <script src="/html/site-tf1/didomi-mock.js"></script>
+  </body>
+</html>

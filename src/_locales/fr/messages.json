@@ -736,5 +736,164 @@
   },
   "aboutPdfjs": {
     "message": "pdf.js (Mozilla), lecture locale des PDF"
+  },
+  "cat_ads": {
+    "message": "Publicité ciblée"
+  },
+  "cat_ads_collected": {
+    "message": "Les pages que vous visitez, vos clics, un identifiant de votre appareil et souvent votre adresse IP."
+  },
+  "cat_ads_use": {
+    "message": "Construire un profil de vos centres d'intérêt et vous suivre d'un site à l'autre pour vous montrer des publicités ciblées."
+  },
+  "cat_ads_refuse": {
+    "message": "Vous voyez toujours des publicités, mais moins ciblées. Certains sites limitent alors une partie du contenu gratuit."
+  },
+  "cat_third_parties": {
+    "message": "Partenaires (sociétés tierces)"
+  },
+  "cat_third_parties_collected": {
+    "message": "Les mêmes données que le site, transmises à des sociétés extérieures : régies publicitaires, courtiers en données."
+  },
+  "cat_third_parties_use": {
+    "message": "Chaque partenaire peut s'en servir pour ses propres besoins : profilage, publicité sur d'autres sites, revente ou croisement avec d'autres données."
+  },
+  "cat_third_parties_refuse": {
+    "message": "Ces sociétés ne reçoivent pas vos données par ce site. Le site reste accessible."
+  },
+  "cat_account": {
+    "message": "Données de votre compte"
+  },
+  "cat_account_collected": {
+    "message": "Les informations données à l'inscription (e-mail, âge, etc.), associées à votre navigation."
+  },
+  "cat_account_use": {
+    "message": "Relier votre activité sur tous vos appareils (téléphone, ordinateur, télé) à votre identité."
+  },
+  "cat_account_refuse": {
+    "message": "Votre navigation n'est pas reliée à votre compte pour la publicité. Votre compte reste utilisable."
+  },
+  "cat_geolocation": {
+    "message": "Localisation"
+  },
+  "cat_geolocation_collected": {
+    "message": "Votre position, parfois précise à quelques mètres."
+  },
+  "cat_geolocation_use": {
+    "message": "Savoir où vous vivez et où vous allez, pour la publicité locale ou le profilage."
+  },
+  "cat_geolocation_refuse": {
+    "message": "Les contenus locaux peuvent être moins précis."
+  },
+  "cat_social": {
+    "message": "Réseaux sociaux"
+  },
+  "cat_social_collected": {
+    "message": "Les pages que vous lisez, envoyées aux réseaux sociaux, même sans cliquer sur leurs boutons."
+  },
+  "cat_social_use": {
+    "message": "Permettre aux réseaux sociaux de compléter le profil qu'ils ont de vous et de vous cibler chez eux."
+  },
+  "cat_social_refuse": {
+    "message": "Les boutons de partage ou les vidéos intégrées peuvent ne plus s'afficher."
+  },
+  "cat_personalization": {
+    "message": "Contenus personnalisés"
+  },
+  "cat_personalization_collected": {
+    "message": "Ce que vous regardez, lisez et cherchez sur le site."
+  },
+  "cat_personalization_use": {
+    "message": "Déduire vos goûts pour choisir ce qu'on vous montre. Cela sert souvent aussi à la publicité."
+  },
+  "cat_personalization_refuse": {
+    "message": "Les recommandations sont moins adaptées à vos goûts."
+  },
+  "cat_audience": {
+    "message": "Mesure d'audience"
+  },
+  "cat_audience_collected": {
+    "message": "Les pages vues, la durée des visites, le type d'appareil et de navigateur."
+  },
+  "cat_audience_use": {
+    "message": "Compter les visiteurs et voir ce qui marche. Peu intrusif si les données restent chez le site."
+  },
+  "cat_audience_refuse": {
+    "message": "En général, rien ne change pour vous : le site mesure moins bien sa fréquentation."
+  },
+  "cat_device": {
+    "message": "Lecture de votre appareil"
+  },
+  "cat_device_collected": {
+    "message": "Des identifiants déposés ou lus sur votre appareil (cookies, traceurs)."
+  },
+  "cat_device_use": {
+    "message": "Vous reconnaître d'une visite à l'autre : c'est la base de tous les autres usages."
+  },
+  "cat_device_refuse": {
+    "message": "Seuls les traceurs nécessaires au site sont déposés."
+  },
+  "cat_functional": {
+    "message": "Préférences"
+  },
+  "cat_functional_collected": {
+    "message": "Vos réglages : langue, volume, affichage."
+  },
+  "cat_functional_use": {
+    "message": "Mémoriser vos choix pour plus de confort."
+  },
+  "cat_functional_refuse": {
+    "message": "Certains réglages peuvent ne plus être mémorisés."
+  },
+  "cat_essential": {
+    "message": "Cookies indispensables"
+  },
+  "cat_essential_collected": {
+    "message": "Le strict nécessaire : session, sécurité, panier, vos choix de cookies."
+  },
+  "cat_essential_use": {
+    "message": "Faire fonctionner le site. Ils ne servent pas à la publicité."
+  },
+  "cat_essential_refuse": {
+    "message": "On ne peut pas les refuser : CGU Lens les laisse toujours actifs."
+  },
+  "catTitle": {
+    "message": "Ce que font ces cookies"
+  },
+  "catCollected": {
+    "message": "Collecté"
+  },
+  "catUse": {
+    "message": "Ce que ça permet sur vous"
+  },
+  "catRefuse": {
+    "message": "Si vous refusez"
+  },
+  "catSaid": {
+    "message": "dit par la page"
+  },
+  "catNotSaid": {
+    "message": "non précisé par la page"
+  },
+  "catFromPage": {
+    "message": "Ce que dit la page"
+  },
+  "catNothingInPage": {
+    "message": "La page ne donne aucun détail sur cette catégorie."
+  },
+  "catGeneral": {
+    "message": "passage général sur le refus"
+  },
+  "catPartners": {
+    "message": "{0} sociétés annoncées"
+  },
+  "catToggleOn": {
+    "message": "case cochée"
+  },
+  "catToggleOff": {
+    "message": "case décochée"
+  },
+  "catSourceBanner": {
+    "message": "Bandeau"
   }
 }

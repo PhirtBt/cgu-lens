@@ -736,5 +736,164 @@
   },
   "aboutPdfjs": {
     "message": "pdf.js (Mozilla), local PDF reading"
+  },
+  "cat_ads": {
+    "message": "Targeted advertising"
+  },
+  "cat_ads_collected": {
+    "message": "The pages you visit, your clicks, an identifier of your device and often your IP address."
+  },
+  "cat_ads_use": {
+    "message": "Build a profile of your interests and follow you from site to site to show you targeted ads."
+  },
+  "cat_ads_refuse": {
+    "message": "You still see ads, but less targeted ones. Some sites then limit part of their free content."
+  },
+  "cat_third_parties": {
+    "message": "Partners (third parties)"
+  },
+  "cat_third_parties_collected": {
+    "message": "The same data as the site, passed on to outside companies: ad networks, data brokers."
+  },
+  "cat_third_parties_use": {
+    "message": "Each partner may use it for its own needs: profiling, ads on other sites, resale or matching with other data."
+  },
+  "cat_third_parties_refuse": {
+    "message": "These companies do not get your data through this site. The site stays available."
+  },
+  "cat_account": {
+    "message": "Your account data"
+  },
+  "cat_account_collected": {
+    "message": "The details given when you signed up (email, age, etc.), linked to your browsing."
+  },
+  "cat_account_use": {
+    "message": "Link your activity on all your devices (phone, computer, TV) to your identity."
+  },
+  "cat_account_refuse": {
+    "message": "Your browsing is not linked to your account for advertising. Your account still works."
+  },
+  "cat_geolocation": {
+    "message": "Location"
+  },
+  "cat_geolocation_collected": {
+    "message": "Your location, sometimes accurate to a few metres."
+  },
+  "cat_geolocation_use": {
+    "message": "Know where you live and go, for local advertising or profiling."
+  },
+  "cat_geolocation_refuse": {
+    "message": "Local content may be less accurate."
+  },
+  "cat_social": {
+    "message": "Social networks"
+  },
+  "cat_social_collected": {
+    "message": "The pages you read, sent to social networks, even if you never click their buttons."
+  },
+  "cat_social_use": {
+    "message": "Let social networks add to the profile they keep on you and target you on their platforms."
+  },
+  "cat_social_refuse": {
+    "message": "Share buttons or embedded videos may no longer show."
+  },
+  "cat_personalization": {
+    "message": "Personalised content"
+  },
+  "cat_personalization_collected": {
+    "message": "What you watch, read and search for on the site."
+  },
+  "cat_personalization_use": {
+    "message": "Infer your tastes to choose what you are shown. This often feeds advertising too."
+  },
+  "cat_personalization_refuse": {
+    "message": "Recommendations match your tastes less closely."
+  },
+  "cat_audience": {
+    "message": "Audience measurement"
+  },
+  "cat_audience_collected": {
+    "message": "Pages viewed, visit length, type of device and browser."
+  },
+  "cat_audience_use": {
+    "message": "Count visitors and see what works. Not very intrusive if the data stays with the site."
+  },
+  "cat_audience_refuse": {
+    "message": "Usually nothing changes for you: the site measures its traffic less precisely."
+  },
+  "cat_device": {
+    "message": "Access to your device"
+  },
+  "cat_device_collected": {
+    "message": "Identifiers stored on or read from your device (cookies, trackers)."
+  },
+  "cat_device_use": {
+    "message": "Recognise you from one visit to the next: the basis of every other use."
+  },
+  "cat_device_refuse": {
+    "message": "Only the trackers the site needs are stored."
+  },
+  "cat_functional": {
+    "message": "Preferences"
+  },
+  "cat_functional_collected": {
+    "message": "Your settings: language, volume, display."
+  },
+  "cat_functional_use": {
+    "message": "Remember your choices for convenience."
+  },
+  "cat_functional_refuse": {
+    "message": "Some settings may no longer be remembered."
+  },
+  "cat_essential": {
+    "message": "Essential cookies"
+  },
+  "cat_essential_collected": {
+    "message": "The bare minimum: session, security, basket, your cookie choices."
+  },
+  "cat_essential_use": {
+    "message": "Make the site work. They are not used for advertising."
+  },
+  "cat_essential_refuse": {
+    "message": "They cannot be refused: CGU Lens always leaves them on."
+  },
+  "catTitle": {
+    "message": "What these cookies do"
+  },
+  "catCollected": {
+    "message": "Collected"
+  },
+  "catUse": {
+    "message": "What it allows about you"
+  },
+  "catRefuse": {
+    "message": "If you refuse"
+  },
+  "catSaid": {
+    "message": "stated by the page"
+  },
+  "catNotSaid": {
+    "message": "not stated by the page"
+  },
+  "catFromPage": {
+    "message": "What the page says"
+  },
+  "catNothingInPage": {
+    "message": "The page gives no detail about this category."
+  },
+  "catGeneral": {
+    "message": "general statement about refusing"
+  },
+  "catPartners": {
+    "message": "{0} companies announced"
+  },
+  "catToggleOn": {
+    "message": "box ticked"
+  },
+  "catToggleOff": {
+    "message": "box unticked"
+  },
+  "catSourceBanner": {
+    "message": "Banner"
   }
 }
