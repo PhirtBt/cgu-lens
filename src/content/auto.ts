@@ -65,7 +65,6 @@ async function runTop(): Promise<void> {
         text: unchecked > 0 ? t('bannerConsent', unchecked) : t('bannerText'),
         open: t('bannerOpen'),
         hide: t('bannerHide'),
-        disclaimer: t('disclaimer'),
       },
       () => {
         void send({ type: 'open-panel' }).then((reply) => {

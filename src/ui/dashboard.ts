@@ -585,7 +585,6 @@ function renderWizard(): void {
     wizardSection,
     h('h2', { id: 'bienvenue-title' }, t('tabWizard')),
     h('p', {}, t('wizIntro')),
-    h('p', { class: 'notice' }, t('disclaimer')),
     h('h3', {}, `1. ${t('wizExtensionsTitle')}`),
     h('p', {}, t('wizExtensionsText')),
     button(t('wizExtensionsButton'), () => void inventoryExtensions(extFeedback)),

@@ -72,8 +72,9 @@ a {
   margin-bottom: 12px;
 }
 .disclaimer {
-  margin: 0;
-  font-weight: 600;
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
 }
 .card {
   background: var(--card);

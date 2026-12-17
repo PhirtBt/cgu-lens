@@ -13,7 +13,6 @@ const STYLE = `
 .box.note { left: 16px; right: auto; border-color: #15803d; }
 .title { font-weight: 700; margin: 0 0 4px; }
 .text { margin: 0 0 8px; }
-.small { font-size: 12px; color: #334e68; margin: 0 0 8px; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
 button { font: inherit; border-radius: 6px; padding: 4px 10px; cursor: pointer;
   border: 1px solid #1d4ed8; background: #fff; color: #1d4ed8; }
@@ -22,7 +21,6 @@ button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
 @media (prefers-color-scheme: dark) {
   .box { background: #111827; color: #f3f4f6; border-color: #60a5fa; }
   .box.note { border-color: #4ade80; }
-  .small { color: #cbd5e1; }
   button { background: #111827; color: #93c5fd; border-color: #60a5fa; }
   button.primary { background: #2563eb; color: #fff; }
 }`;
@@ -62,7 +60,6 @@ export interface BannerTexts {
   text: string;
   open: string;
   hide: string;
-  disclaimer: string;
 }
 
 /** Bannière discrète : n'ouvre jamais rien d'elle-même, se ferme avec Échap. */
@@ -78,12 +75,7 @@ export function showBanner(doc: Document, texts: BannerTexts, onOpen: () => void
   hide.type = 'button';
   const row = el(doc, 'div', 'row');
   row.append(open, hide);
-  box.append(
-    el(doc, 'p', 'title', texts.title),
-    el(doc, 'p', 'text', texts.text),
-    el(doc, 'p', 'small', texts.disclaimer),
-    row,
-  );
+  box.append(el(doc, 'p', 'title', texts.title), el(doc, 'p', 'text', texts.text), row);
   open.addEventListener('click', onOpen);
   hide.addEventListener('click', () => {
     box.remove();
