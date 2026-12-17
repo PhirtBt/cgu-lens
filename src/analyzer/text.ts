@@ -102,6 +102,16 @@ export interface Span {
   blockIndex: number;
 }
 
+/**
+ * Phrase lue d'un seul tenant, éventuellement recollée sur plusieurs blocs ; `parts` garde ses
+ * morceaux, un par bloc, pour que chaque citation reste dans un seul bloc (texte de la page).
+ */
+export interface JoinedSentence {
+  start: number;
+  end: number;
+  parts: readonly Span[];
+}
+
 /** Abréviations après lesquelles un point ne termine pas la phrase. */
 const ABBREVIATIONS = new Set([
   'e.g',
@@ -181,6 +191,56 @@ export function splitSentences(doc: SourceDocument): Span[] {
     pushSpan(spans, block.start + sentenceStart, block.end, blockIndex, doc.text);
   });
   return spans;
+}
+
+/** Longueur maximale d'une phrase recollée sur plusieurs blocs. */
+const MAX_JOINED_SENTENCE = 2_000;
+/** Fin de bloc qui clôt une phrase (« modification(s) » ne clôt rien : la parenthèse non plus). */
+const CLOSED_END = /[.!?;:…»"”]$/u;
+
+/**
+ * Texte à retours à la ligne forcés (PDF converti, Markdown archivé) : une phrase coupée en fin
+ * de bloc, sans ponctuation finale, et reprise par une minuscule au bloc suivant est lue d'un seul
+ * tenant. Un titre court (« Titre sans point ») n'est jamais recollé, ni un bloc marqué comme titre.
+ */
+export function joinWrappedLines(doc: SourceDocument, spans: readonly Span[]): JoinedSentence[] {
+  const joined: { start: number; end: number; parts: Span[] }[] = [];
+  for (const span of spans) {
+    const last = joined.at(-1);
+    if (last && continuesOnNextBlock(doc, last, span)) {
+      last.end = span.end;
+      last.parts.push(span);
+      continue;
+    }
+    joined.push({ start: span.start, end: span.end, parts: [span] });
+  }
+  return joined;
+}
+
+function continuesOnNextBlock(
+  doc: SourceDocument,
+  previous: { start: number; end: number; parts: readonly Span[] },
+  next: Span,
+): boolean {
+  const tailPart = previous.parts.at(-1);
+  if (!tailPart) return false;
+  const previousBlock = doc.blocks[tailPart.blockIndex];
+  const nextBlock = doc.blocks[next.blockIndex];
+  if (!previousBlock || !nextBlock || next.blockIndex !== tailPart.blockIndex + 1) return false;
+  if (previousBlock.isHeading === true || nextBlock.isHeading === true) return false;
+  // La phrase précédente termine son bloc, la suivante ouvre le sien.
+  if (tailPart.end !== previousBlock.end || next.start !== nextBlock.start) return false;
+  if (next.end - previous.start > MAX_JOINED_SENTENCE) return false;
+  const tail = doc.text.slice(tailPart.start, tailPart.end);
+  if (CLOSED_END.test(tail)) return false;
+  if (!/^\p{Ll}/u.test(doc.text.slice(next.start, next.start + 1))) return false;
+  // Un bloc court et seul, sans virgule finale, est un titre : « Titre sans point ».
+  const titleLike =
+    previous.parts.length === 1 &&
+    tailPart.start === previousBlock.start &&
+    !tail.endsWith(',') &&
+    countWords(tail) < 6;
+  return !titleLike;
 }
 
 function pushSpan(spans: Span[], start: number, end: number, blockIndex: number, text: string) {

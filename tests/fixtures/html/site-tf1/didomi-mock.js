@@ -4,7 +4,8 @@
  *   la page utilisable ;
  * - « TOUT ACCEPTER » enregistre une acceptation, que les tests vérifient comme jamais cliquée ;
  * - « PARAMÉTRER VOS CHOIX » ouvre le second niveau, sans rien enregistrer ;
- * - un choix déjà enregistré masque le bandeau au chargement suivant.
+ * - un choix déjà enregistré masque le bandeau au chargement suivant ;
+ * - comme la vraie CMP, l'hôte « #didomi-host » reste dans la page, vide, après le choix.
  * Aucune requête réseau.
  */
 (function () {
@@ -14,7 +15,7 @@
   if (!host) return;
 
   function close() {
-    host.remove();
+    while (host.firstChild) host.firstChild.remove();
     document.body.classList.remove('didomi-popup-open');
   }
 

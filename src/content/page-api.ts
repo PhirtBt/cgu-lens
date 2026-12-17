@@ -15,7 +15,8 @@ import {
   type ConsentScan,
 } from '../consent/consent';
 import { cmpForFrameUrl } from '../consent/cmp';
-import { applyMinimum, restoreStorage, type StorageChange } from '../consent/minimum';
+import { BannerHider, type HideReport } from '../consent/hide';
+import { applyMinimum, bannerShown, restoreStorage, type StorageChange } from '../consent/minimum';
 import { purposeTitle } from '../consent/labels';
 import { extractBlocks, readPage } from '../detector/dom';
 import { classifyUrl, detectLegalDocument } from '../detector/detect';
@@ -24,7 +25,9 @@ import { defaultShadowOpener } from '../shared/dom';
 import { t } from '../shared/i18n';
 import { clearQuote, showQuote } from './highlight';
 import { markChanged, markValidate, unmark } from './markers';
+import { fetchLinkedDocument } from './fetch-doc';
 import { hideValidateNote, showValidateNote } from './page-ui';
+import { closePopup, openPopup, type PopupTrigger } from './popup-controller';
 import {
   PAGE_API_VERSION,
   pageApiOf,
@@ -47,6 +50,30 @@ let validateElement: Element | null = null;
 let lastScan: ConsentScan | null = null;
 /** Ce que le site a enregistré après le dernier « Minimum » (pour l'annulation). */
 let minimumWritten: StorageChange[] = [];
+/** Bandeau masqué à l'affichage (« Masquer le bandeau »), sans rien accepter. */
+const hider = new BannerHider();
+let rehide: MutationObserver | null = null;
+
+/** Tant que le bandeau est masqué, un bandeau réinséré par le site est masqué à son tour. */
+function watchRehide(): void {
+  if (rehide || typeof MutationObserver === 'undefined') return;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  rehide = new MutationObserver(() => {
+    if (timer !== undefined) return;
+    timer = setTimeout(() => {
+      timer = undefined;
+      if (hider.active() && bannerShown(document, { shadowOpener: opener })) {
+        hider.hide(document, { shadowOpener: opener });
+      }
+    }, 400);
+  });
+  rehide.observe(document.documentElement, { childList: true, subtree: true });
+}
+
+function stopRehide(): void {
+  rehide?.disconnect();
+  rehide = null;
+}
 
 function toggleId(element: Element): number {
   let id = toggleIds.get(element);
@@ -259,7 +286,17 @@ export function createPageApi(): PageApi {
     },
 
     async minimum(): Promise<MinimumView> {
+      // Un bandeau masqué par CGU Lens est d'abord réaffiché : le refus doit y être visible.
+      const wasHidden = hider.active();
+      if (wasHidden) {
+        stopRehide();
+        hider.show();
+      }
       const report = await applyMinimum(document, { shadowOpener: opener });
+      if (wasHidden && report.status !== 'done') {
+        hider.hide(document, { shadowOpener: opener });
+        watchRehide();
+      }
       for (const change of report.changes) {
         changes.push(change);
         if (report.status !== 'done') markChanged(change.element);
@@ -318,59 +355,33 @@ export function createPageApi(): PageApi {
       }, 300);
       return Promise.resolve({ restored, failed, reloading: true });
     },
+
+    hideBanner(): HideReport {
+      const report = hider.hide(document, { shadowOpener: opener });
+      if (hider.active()) watchRehide();
+      return report;
+    },
+
+    showBanner(): void {
+      stopRehide();
+      hider.show();
+    },
+
+    bannerHidden(): boolean {
+      return hider.active();
+    },
+
+    showPopup(trigger: PopupTrigger): Promise<boolean> {
+      return openPopup(this, trigger);
+    },
+
+    hidePopup(): void {
+      closePopup();
+    },
   };
 }
 
-const HTML_TYPES = /^(?:text\/html|application\/xhtml\+xml)\b/i;
-const PDF_TYPE = /^application\/pdf\b/i;
-
-/** Lecture d'un document lié, même origine que la page, sans cookies ni référent. */
-export async function fetchLinkedDocument(
-  url: string,
-  maxBytes: number,
-  pageOrigin: string = location.origin,
-): Promise<DocFetch> {
-  let target: URL;
-  try {
-    target = new URL(url, pageOrigin);
-  } catch {
-    return { ok: false, reason: 'other-site' };
-  }
-  if (target.origin !== pageOrigin || !/^https?:$/.test(target.protocol)) {
-    return { ok: false, reason: 'other-site' };
-  }
-  target.hash = '';
-  let response: Response;
-  try {
-    response = await fetch(target.href, {
-      method: 'GET',
-      credentials: 'omit',
-      referrerPolicy: 'no-referrer',
-      redirect: 'follow',
-      cache: 'force-cache',
-    });
-  } catch {
-    return { ok: false, reason: 'network' };
-  }
-  // Redirection vers un autre site : le document n'est pas lu.
-  if (response.url && new URL(response.url).origin !== pageOrigin) {
-    return { ok: false, reason: 'other-site' };
-  }
-  if (!response.ok) return { ok: false, reason: 'http', status: response.status };
-  const length = Number(response.headers.get('content-length') ?? '0');
-  if (length > maxBytes) return { ok: false, reason: 'too-large' };
-  const type = response.headers.get('content-type') ?? '';
-  const finalUrl = response.url || target.href;
-  if (PDF_TYPE.test(type)) {
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    if (bytes.length > maxBytes) return { ok: false, reason: 'too-large' };
-    return { ok: true, kind: 'pdf', base64: base64(bytes), url: finalUrl };
-  }
-  if (!HTML_TYPES.test(type)) return { ok: false, reason: 'not-document' };
-  const html = await response.text();
-  if (html.length > maxBytes) return { ok: false, reason: 'too-large' };
-  return { ok: true, kind: 'html', html, url: finalUrl };
-}
+export { fetchLinkedDocument };
 
 /** Installe l'interface une seule fois par frame (les injections suivantes la réutilisent). */
 export function installPageApi(scope: object = globalThis): PageApi {

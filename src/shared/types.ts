@@ -57,6 +57,12 @@ export interface Finding {
   quote: string;
   start: number;
   end: number;
+  /**
+   * Phrase entière d'où vient la citation, quand celle-ci n'en est qu'une fenêtre (phrase longue) :
+   * `text.slice(contextStart, contextEnd)`. Sert au calibrage du verdict, jamais affichée.
+   */
+  contextStart?: number;
+  contextEnd?: number;
   page?: number;
   frameId?: number;
   heading?: string;

@@ -8,7 +8,7 @@
 import { expect, test } from '@playwright/test';
 import {
   DISABLED_CHROME_FEATURES,
-  clickExtensionIcon,
+  openDetails,
   launchWithExtension,
   startBlockingProxy,
   startFixtureServer,
@@ -62,7 +62,7 @@ test('Chrome garde les fonctions coupées par Playwright et coupe son service de
 test('page avec formulaire de connexion : aucune tentative de connexion, analyse comprise', async () => {
   const page = await browser.context.newPage();
   await page.goto(`${server.origin}/html/fr-login.html`);
-  await waitForSummary(browser, await clickExtensionIcon(browser, page));
+  await waitForSummary(browser, await openDetails(browser, page));
   // Chrome interroge son service de saisie automatique peu après avoir lu le formulaire (quatre
   // tentatives en quatre secondes, mesurées sans ce réglage) : on laisse passer ce délai.
   await page.waitForTimeout(4_000);

@@ -138,5 +138,35 @@
     "text": "Provider shall retain all right, title, and interest to Provider’s trademarks, branding, logos, and related assets used in connection with the Service, and neither this Agreement nor your use of the Service gives you any rights to those assets. b. Provider may change the Service at any time, without notice to you.",
     "set": "cases",
     "retrieved": "2026-12-17"
+  },
+  {
+    "id": "case-notice-third-person-fr",
+    "lang": "fr",
+    "expected": ["notice-before-change"],
+    "source": "OpenTermsArchive/france-versions:Deezer/Terms_of_Service",
+    "url": "https://github.com/OpenTermsArchive/france-versions/blob/main/Deezer/Terms%20of%20Service.md",
+    "text": "DEEZER se réserve le droit de modifier à sa discrétion les présentes CGU. DEEZER informera chaque membre par courrier électronique à l’adresse renseignée sur son Profil et/ou par notification envoyée directement au sein du Service Deezer de toute modification des présentes CGU au minimum un (1) mois avant leur prise d’effet.",
+    "set": "cases",
+    "retrieved": "2026-12-17"
+  },
+  {
+    "id": "case-hyperlinks-not-tracking-fr",
+    "lang": "fr",
+    "expected": ["liability-limitation"],
+    "source": "OpenTermsArchive/france-versions:Deezer/Terms_of_Service",
+    "url": "https://github.com/OpenTermsArchive/france-versions/blob/main/Deezer/Terms%20of%20Service.md",
+    "text": "vii) DEEZER ne saurait être tenue pour responsable du dysfonctionnement des liens hypertextes sur le Site et/ou de l’Application renvoyant vers des sites Internet tiers (et dont l’intégration a été effectuée par DEEZER elle-même ou par un membre), ni pour leur contenu et notamment des publicités, produits, services et/ou tout autres matériels disponibles sur et à partir desdits sites tiers.",
+    "set": "cases",
+    "retrieved": "2026-12-17"
+  },
+  {
+    "id": "case-license-long-sentence-en",
+    "lang": "en",
+    "expected": ["content-license-broad"],
+    "source": "OpenTermsArchive/vlopses-us-versions:X/Terms_of_Service",
+    "url": "https://github.com/OpenTermsArchive/vlopses-us-versions/blob/main/X/Terms%20of%20Service.md",
+    "text": "In choosing to submit, input, create, generate, post, or display Content on or through the Services, you grant us a worldwide, non-exclusive, royalty-free license (with the right to sublicense) to use, copy, reproduce, process, adapt, modify, publish, transmit, display, upload, download, and distribute such Content, including anything referenced therein, in any and all media or distribution methods now known or later developed, for any purpose.",
+    "set": "cases",
+    "retrieved": "2026-12-17"
   }
 ]

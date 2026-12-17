@@ -40,13 +40,13 @@ describe('réglages', () => {
   });
 
   it('thème et animations : système par défaut, valeur inconnue ignorée', () => {
-    expect(DEFAULT_SETTINGS).toMatchObject({ theme: 'system', motion: 'system' });
+    expect(DEFAULT_SETTINGS).toMatchObject({ theme: 'dark', motion: 'system', hideBanners: false });
     expect(parseSettings({ theme: 'dark', motion: 'reduced' })).toMatchObject({
       theme: 'dark',
       motion: 'reduced',
     });
     expect(parseSettings({ theme: 'fuchsia', motion: 'turbo' })).toMatchObject({
-      theme: 'system',
+      theme: 'dark',
       motion: 'system',
     });
   });

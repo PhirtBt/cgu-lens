@@ -80,7 +80,10 @@ import {
   skeleton,
   velocityTilt,
 } from './motion';
-import { globalRisk, planSiteDocuments, topFindings, type RiskSummary } from './overview';
+import { planSiteDocuments, topFindings } from './overview';
+import { pictogram } from '../verdict/pictogram';
+import { LEVEL_KEYS, reasonLabel, reasonWhy, verdictTitle } from '../verdict/present';
+import { bannerFacts, computeVerdict, docFacts, type Verdict } from '../verdict/verdict';
 import { MAX_PDF_BYTES, decodeBase64, looksLikePdf, readPdf } from './pdf';
 
 // --- État ---------------------------------------------------------------------------------
@@ -616,21 +619,6 @@ function ruleIdsOf(entry: DocEntry | undefined): string[] {
   return [...new Set(entry?.result?.findings.map((finding) => finding.ruleId) ?? [])];
 }
 
-function riskOf(state: TabState): RiskSummary {
-  return globalRisk({
-    results: state.docs.flatMap((doc) => (doc.result ? [doc.result] : [])),
-    banners: state.consent.map((entry) => {
-      const reports = categoryReports(state, entry.consent);
-      const partners = reports.find((report) => report.id === 'third-parties')?.partners;
-      return {
-        cookieWall: entry.consent.cookieWall,
-        asymmetries: settings.flagAsymmetries ? entry.consent.asymmetries.length : 0,
-        ...(partners === undefined ? {} : { partners }),
-      };
-    }),
-  });
-}
-
 /**
  * Résumé de la dernière analyse d'un onglet, gardé en mémoire de session (effacé à la fermeture
  * du navigateur, jamais envoyé) : il permet de vérifier, dans les tests de bout en bout, ce que
@@ -656,7 +644,12 @@ async function publishSummary(state: TabState): Promise<void> {
       ruleIds: ruleIdsOf(doc),
       quotesExact: quotesExact(doc),
     })),
-    risk: riskOf(state).level,
+    risk: verdictOf(state).level,
+    verdict: verdictOf(state).reasons.map((reason) => ({
+      id: reason.id,
+      level: reason.level,
+      evidence: reason.evidence !== null,
+    })),
     consentChanges: state.consent.reduce(
       (sum, entry) => sum + (entry.applied?.changes.filter((c) => !c.undone).length ?? 0),
       0,
@@ -1238,13 +1231,6 @@ const ASYMMETRY_KEYS: Record<string, MessageKey> = {
   'reject-smaller': 'asym_reject_smaller',
 };
 
-const RISK_KEYS: Record<RiskSummary['level'], MessageKey> = {
-  high: 'risk_high',
-  medium: 'risk_medium',
-  low: 'risk_low',
-  unknown: 'risk_unknown',
-};
-
 function ruleText(finding: Finding): { label: string; explanation: string } {
   const rule = RULES_BY_ID.get(finding.ruleId);
   if (finding.origin === 'rules' && rule && uiLanguage() === 'en') {
@@ -1319,36 +1305,77 @@ function renderError(state: TabState): HTMLElement {
   return section;
 }
 
+function verdictOf(state: TabState): Verdict {
+  const banners = state.consent.map((entry) =>
+    bannerFacts({
+      paragraphs: entry.consent.paragraphs,
+      buttons: entry.consent.buttons,
+      toggles: entry.consent.toggles.map((toggle) => ({ title: toggle.title })),
+      asymmetries: settings.flagAsymmetries ? entry.consent.asymmetries : [],
+      cookieWall: entry.consent.cookieWall,
+    }),
+  );
+  const docs = state.docs.flatMap((entry) =>
+    entry.doc && entry.result ? [docFacts(entry.doc, entry.result)] : [],
+  );
+  return computeVerdict({ banners, docs });
+}
+
+function evidenceSource(state: TabState, source: string): string {
+  if (source === 'banner') return t('verdictFromBanner');
+  const entry = state.docs.find((doc) => doc.url === source || doc.doc?.url === source);
+  return t('verdictFromDoc', entry ? docTitle(entry) : safeHost(source) || source);
+}
+
+/** Verdict de la page : titre, pictogramme, puis chaque raison avec sa preuve citée. */
+function renderVerdict(state: TabState, verdict: Verdict): HTMLElement[] {
+  const label = t(LEVEL_KEYS[verdict.level]);
+  const title = h(
+    'p',
+    { class: 'verdict-title' },
+    pictogram(document, verdict.level, t('levelLabel', label)),
+    h('span', {}, verdictTitle(verdict)),
+  );
+  const level = h('p', { class: 'verdict-level' }, t('levelLabel', label));
+  if (verdict.reasons.length === 0) {
+    return [title, level, h('p', { class: 'muted' }, t('whyNormal'))];
+  }
+  const list = h('ul', { class: 'reasons', attrs: { 'aria-label': t('verdictWhyTitle') } });
+  for (const reason of verdict.reasons) {
+    const item = h(
+      'li',
+      { class: `reason level-${reason.level}` },
+      h('strong', {}, reasonLabel(reason)),
+      ' ',
+      h('span', { class: 'reason-level' }, t(LEVEL_KEYS[reason.level])),
+      h('p', {}, reasonWhy(reason)),
+    );
+    if (reason.evidence) {
+      append(
+        item,
+        h('blockquote', { class: 'quote' }, `« ${reason.evidence.quote} »`),
+        h('p', { class: 'muted small' }, evidenceSource(state, reason.evidence.source)),
+      );
+    }
+    append(list, item);
+  }
+  return [title, level, list];
+}
+
 function renderHero(state: TabState): HTMLElement {
-  const risk = riskOf(state);
   const pending = state.docs.filter((doc) => doc.status === 'pending' || doc.status === 'working');
-  const finished = risk.documents > 0 || state.consent.length > 0;
+  const documents = state.docs.filter((doc) => doc.result?.ok === true).length;
+  const finished = documents > 0 || state.consent.length > 0;
+  const verdict = verdictOf(state);
   const section = h(
     'section',
-    { class: `card hero risk-${risk.level}`, attrs: { 'aria-labelledby': 'hero-title' } },
+    {
+      class: `card hero level-${finished ? verdict.level : 'pending'}`,
+      attrs: { 'aria-labelledby': 'hero-title' },
+    },
     h('h2', { id: 'hero-title' }, safeHost(state.url) || state.url),
   );
-  if (finished) {
-    append(
-      section,
-      h(
-        'p',
-        { class: `risk-level ${risk.level}` },
-        h('span', { class: 'risk-dot' }),
-        t(RISK_KEYS[risk.level]),
-      ),
-      h(
-        'p',
-        {},
-        t('riskPoints', risk.points.red, risk.points.orange, risk.points.green),
-        ' ',
-        risk.documents > 0 ? t('riskDocs', risk.documents) : '',
-      ),
-    );
-    if (risk.cookieWall) append(section, h('p', { class: 'warning' }, t('riskCookieWall')));
-    if (risk.partners > 0) append(section, h('p', {}, t('riskPartners', risk.partners)));
-    if (risk.asymmetries > 0) append(section, h('p', {}, t('riskAsym')));
-  }
+  if (finished) append(section, ...renderVerdict(state, verdict));
   append(section, renderMinimumBox(state));
   if (pending.length > 0) {
     const total = state.docs.length;
@@ -1365,6 +1392,7 @@ function renderHero(state: TabState): HTMLElement {
   if (state.docs.some((doc) => doc.origin === 'link' && doc.status !== 'pending')) {
     append(section, h('p', { class: 'muted' }, t('ovLinkedNote', safeHost(state.url))));
   }
+  if (finished) append(section, h('p', { class: 'muted small' }, t('verdictScale')));
   return section;
 }
 

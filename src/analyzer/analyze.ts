@@ -29,8 +29,10 @@ import {
   checkReadability,
   countWords,
   detectLanguage,
+  joinWrappedLines,
   readingMinutes,
   splitSentences,
+  type JoinedSentence,
   type Span,
 } from './text';
 
@@ -107,6 +109,7 @@ function matchPatternSet(set: PatternSet, sentence: string): Anchor | null {
   for (const pattern of set.all ?? []) {
     if (!pattern.test(sentence)) return null;
   }
+  if (set.none?.some((pattern) => pattern.test(sentence)) === true) return null;
   let best: Anchor | null = null;
   for (const pattern of set.any) {
     const match = pattern.exec(sentence);
@@ -198,14 +201,30 @@ export function computeStats(doc: SourceDocument, findings: readonly Finding[]):
   };
 }
 
+/** Morceau (bloc) de la phrase qui contient la position absolue `position`. */
+function partAt(sentence: JoinedSentence, position: number): Span {
+  let found = sentence.parts[0] ?? { start: sentence.start, end: sentence.end, blockIndex: 0 };
+  for (const part of sentence.parts) {
+    if (part.start <= position) found = part;
+  }
+  return found;
+}
+
 function makeFinding(
   doc: SourceDocument,
   rule: Rule,
-  span: Span,
+  sentence: JoinedSentence,
   anchor: Anchor,
   fromNegation: boolean,
 ): Finding {
-  const quote = quoteSpan(doc.text, span, anchor);
+  // La citation reste dans le bloc de l'ancre : elle se retrouve telle quelle dans la page.
+  const absolute = sentence.start + anchor.index;
+  const span = partAt(sentence, absolute);
+  const local: Anchor = {
+    index: absolute - span.start,
+    length: Math.max(1, Math.min(anchor.length, span.end - absolute)),
+  };
+  const quote = quoteSpan(doc.text, span, local);
   const block = doc.blocks[span.blockIndex];
   const finding: Finding = {
     ruleId: rule.id,
@@ -217,6 +236,10 @@ function makeFinding(
     end: quote.end,
     origin: 'rules',
   };
+  if (quote.start !== sentence.start || quote.end !== sentence.end) {
+    finding.contextStart = sentence.start;
+    finding.contextEnd = sentence.end;
+  }
   if (fromNegation) finding.fromNegation = true;
   if (block?.page !== undefined) finding.page = block.page;
   if (block?.frameId !== undefined) finding.frameId = block.frameId;
@@ -224,23 +247,47 @@ function makeFinding(
   return finding;
 }
 
-/** Analyse une phrase ; renvoie les points trouvés (avant plafonnement par règle). */
-/** Phrase suivante du même bloc (les contre-signaux comme « nous vous préviendrons » y figurent souvent). */
-function nextSentenceText(doc: SourceDocument, spans: readonly Span[], index: number): string {
-  const span = spans[index];
-  const next = spans[index + 1];
-  if (!span || next?.blockIndex !== span.blockIndex) return '';
+/**
+ * Phrase suivante, dans le même bloc ou au début du bloc qui suit (les contre-signaux comme
+ * « nous vous préviendrons » figurent souvent juste après la clause).
+ */
+function nextSentenceText(
+  doc: SourceDocument,
+  sentences: readonly JoinedSentence[],
+  index: number,
+): string {
+  const lastPart = sentences[index]?.parts.at(-1);
+  const nextPart = sentences[index + 1]?.parts[0];
+  const next = sentences[index + 1];
+  if (!lastPart || !nextPart || !next) return '';
+  if (
+    nextPart.blockIndex !== lastPart.blockIndex &&
+    nextPart.blockIndex !== lastPart.blockIndex + 1
+  ) {
+    return '';
+  }
   return doc.text.slice(next.start, next.end);
 }
 
+/** Sauts de ligne (phrase recollée sur plusieurs blocs) lus comme des espaces, à longueur égale. */
+function asLine(text: string): string {
+  return text.replace(/\n/g, ' ');
+}
+
+function joined(span: Span | JoinedSentence): JoinedSentence {
+  return 'parts' in span ? span : { start: span.start, end: span.end, parts: [span] };
+}
+
+/** Analyse une phrase ; renvoie les points trouvés (avant plafonnement par règle). */
 export function analyzeSentence(
   doc: SourceDocument,
-  span: Span,
+  span: Span | JoinedSentence,
   nextSentence: string,
   language: 'fr' | 'en',
 ): Finding[] {
-  const sentence = doc.text.slice(span.start, span.end);
-  const context = `${sentence} ${nextSentence}`;
+  const whole = joined(span);
+  const sentence = asLine(doc.text.slice(whole.start, whole.end));
+  const context = `${sentence} ${asLine(nextSentence)}`;
   const found = new Map<string, Finding>();
   const userProhibition = USER_PROHIBITION[language].test(sentence);
 
@@ -253,13 +300,13 @@ export function analyzeSentence(
       if (rule.negatedGreenRuleId !== undefined) {
         const green = RULES_BY_ID.get(rule.negatedGreenRuleId);
         if (green && !found.has(green.id)) {
-          found.set(green.id, makeFinding(doc, green, span, anchor, true));
+          found.set(green.id, makeFinding(doc, green, whole, anchor, true));
         }
       }
       continue;
     }
     // Un point vert direct remplace un point vert déduit d'une négation sur la même phrase.
-    found.set(rule.id, makeFinding(doc, rule, span, anchor, false));
+    found.set(rule.id, makeFinding(doc, rule, whole, anchor, false));
   }
 
   for (const id of [...found.keys()]) {
@@ -286,6 +333,35 @@ function failure(
   };
 }
 
+/** Titre ramené à une forme comparable : casse, espaces et ponctuation finale ignorés. */
+function headingKey(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .replace(/[\s.:;]+$/u, '')
+    .trim();
+}
+
+/**
+ * Vrai si la phrase n'est pas une clause : un titre, ou une entrée de sommaire qui répète mot
+ * pour mot un titre du même document (tableau récapitulatif des CGU GitHub, liste de liens vers
+ * les sections). Elle reste le contexte des phrases qui la suivent.
+ */
+function isHeadingLike(
+  doc: SourceDocument,
+  sentence: JoinedSentence,
+  headings: ReadonlySet<string>,
+): boolean {
+  const first = sentence.parts[0];
+  const block = first ? doc.blocks[first.blockIndex] : undefined;
+  if (!first || !block) return false;
+  if (block.isHeading === true) return true;
+  if (sentence.parts.length !== 1 || first.start !== block.start || first.end !== block.end) {
+    return false;
+  }
+  return headings.has(headingKey(doc.text.slice(block.start, block.end)));
+}
+
 export function analyzeDocument(doc: SourceDocument, options: AnalyzeOptions = {}): AnalysisResult {
   const warnings: AnalysisErrorCode[] = doc.truncated ? ['too-long'] : [];
   const readability = checkReadability(doc.text);
@@ -294,14 +370,23 @@ export function analyzeDocument(doc: SourceDocument, options: AnalyzeOptions = {
   const language: DocLanguage = options.language ?? detectLanguage(doc.text).language;
   if (language === 'other') return failure(doc, language, 'unsupported-language', warnings);
 
-  const spans = splitSentences(doc);
+  const sentences = joinWrappedLines(doc, splitSentences(doc));
   const perRule = new Map<string, number>();
   const findings: Finding[] = [];
-  const total = spans.length;
+  const total = sentences.length;
 
-  spans.forEach((span, index) => {
-    const nextText = nextSentenceText(doc, spans, index);
-    for (const finding of analyzeSentence(doc, span, nextText, language)) {
+  const headings = new Set(
+    doc.blocks
+      .filter((block) => block.isHeading === true)
+      .map((block) => headingKey(doc.text.slice(block.start, block.end))),
+  );
+
+  sentences.forEach((sentence, index) => {
+    // Un titre n'est pas une clause (« J. AI Features, Training, and Your Data ») : rien n'y est
+    // relevé, mais il reste le contexte (`heading`) des phrases qui le suivent.
+    if (isHeadingLike(doc, sentence, headings)) return;
+    const nextText = nextSentenceText(doc, sentences, index);
+    for (const finding of analyzeSentence(doc, sentence, nextText, language)) {
       const count = perRule.get(finding.ruleId) ?? 0;
       if (count < MAX_PASSAGES_PER_RULE) findings.push(finding);
       perRule.set(finding.ruleId, count + 1);
@@ -328,10 +413,12 @@ export function analyzeDocument(doc: SourceDocument, options: AnalyzeOptions = {
  */
 export function analyzeExcerpt(text: string, language: 'fr' | 'en'): Finding[] {
   const doc = buildDocument([{ text }], { url: 'about:blank', title: '', kind: 'text' });
-  const spans = splitSentences(doc);
+  const sentences = joinWrappedLines(doc, splitSentences(doc));
   const findings: Finding[] = [];
-  spans.forEach((span, index) => {
-    findings.push(...analyzeSentence(doc, span, nextSentenceText(doc, spans, index), language));
+  sentences.forEach((sentence, index) => {
+    findings.push(
+      ...analyzeSentence(doc, sentence, nextSentenceText(doc, sentences, index), language),
+    );
   });
   return findings;
 }

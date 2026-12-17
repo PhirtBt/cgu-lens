@@ -155,11 +155,14 @@ const FORBIDDEN_TOGGLE_TAGS = new Set([
   'EMBED',
   'TEXTAREA',
 ]);
-const CONSENT_BUTTON_KINDS: ReadonlySet<ButtonKind> = new Set([
+/**
+ * Boutons qui enregistrent un choix : un bandeau n'est retenu que s'il en montre au moins un.
+ * Un simple bouton « Paramètres des cookies » laissé flottant après le choix n'est pas un bandeau.
+ */
+const DECISIVE_BUTTON_KINDS: ReadonlySet<ButtonKind> = new Set([
   'accept-all',
   'reject-all',
   'save-choices',
-  'settings',
 ]);
 
 function tagOf(element: Element): string {
@@ -325,8 +328,9 @@ function consentButtonsIn(container: Element, options: DeepWalkOptions): ButtonI
 
 /**
  * Repère les bandeaux de consentement (CMP connues et génériques), Shadow DOM compris.
- * Un bandeau n'est retenu que s'il montre au moins un bouton de consentement visible : une
- * fois le choix enregistré, l'interface masquée de la CMP n'est plus touchée.
+ * Un bandeau n'est retenu que s'il montre au moins un bouton visible qui enregistre un choix
+ * (accepter, refuser, enregistrer) : une fois le choix fait, l'hôte vide que la CMP laisse dans
+ * la page (Didomi, OneTrust) ou son bouton flottant « Paramètres » ne comptent plus.
  */
 export function findConsentContainers(
   doc: Document,
@@ -366,7 +370,7 @@ export function findConsentContainers(
     const inner = found.filter((other) => containsDeep(container.element, other.element));
     const context = inner.some((other) => other.context === 'cmp') ? 'cmp' : container.context;
     const buttons = consentButtonsIn(container.element, options);
-    if (!buttons.some((button) => CONSENT_BUTTON_KINDS.has(button.kind))) continue;
+    if (!buttons.some((button) => DECISIVE_BUTTON_KINDS.has(button.kind))) continue;
     containers.push({ element: container.element, context });
   }
   return { containers, cmp };

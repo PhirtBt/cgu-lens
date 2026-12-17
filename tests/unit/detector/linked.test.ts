@@ -43,10 +43,39 @@ describe('lecture d’un document lié', () => {
     expect(reply).toEqual({ ok: true, kind: 'html', html: '<p>x</p>', url: `${ORIGIN}/cgu` });
     expect(fetchMock).toHaveBeenCalledWith(`${ORIGIN}/cgu`, {
       method: 'GET',
+      mode: 'same-origin',
       credentials: 'omit',
       referrerPolicy: 'no-referrer',
-      redirect: 'follow',
       cache: 'force-cache',
+      redirect: 'follow',
+    });
+  });
+
+  it('redirection vers un autre site refusée avant envoi (mode same-origin) : « autre site »', async () => {
+    // Chrome fait échouer la lecture ; une seconde demande, sans suivre, voit la redirection.
+    const redirect = new Response(null, { status: 302 });
+    Object.defineProperty(redirect, 'type', { value: 'opaqueredirect' });
+    const fetchMock = vi.fn((_url: string, init: RequestInit) =>
+      init.redirect === 'manual'
+        ? Promise.resolve(redirect)
+        : Promise.reject(new TypeError('Failed to fetch')),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    expect(await fetchLinkedDocument(`${ORIGIN}/vers-un-autre-site`, 1000, ORIGIN)).toEqual({
+      ok: false,
+      reason: 'other-site',
+    });
+    expect(fetchMock.mock.calls.map(([, init]) => [init.mode, init.redirect])).toEqual([
+      ['same-origin', 'follow'],
+      ['same-origin', 'manual'],
+    ]);
+  });
+
+  it('échec sans redirection : panne réseau', async () => {
+    vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Failed to fetch')));
+    expect(await fetchLinkedDocument(`${ORIGIN}/hors-ligne`, 1000, ORIGIN)).toEqual({
+      ok: false,
+      reason: 'network',
     });
   });
 
@@ -54,30 +83,66 @@ describe('lecture d’un document lié', () => {
     vi.stubGlobal('fetch', () =>
       Promise.resolve(response('<p>x</p>', 'text/html', 'https://login.example.invalid/')),
     );
-    expect(await fetchLinkedDocument(`${ORIGIN}/cgu`, 1000, ORIGIN)).toEqual({
+    expect(await fetchLinkedDocument(`${ORIGIN}/cgu-redirect`, 1000, ORIGIN)).toEqual({
       ok: false,
       reason: 'other-site',
     });
-    vi.stubGlobal('fetch', () => Promise.resolve(response('', 'text/html', `${ORIGIN}/cgu`, 404)));
-    expect(await fetchLinkedDocument(`${ORIGIN}/cgu`, 1000, ORIGIN)).toEqual({
+    vi.stubGlobal('fetch', () =>
+      Promise.resolve(response('', 'text/html', `${ORIGIN}/cgu-404`, 404)),
+    );
+    expect(await fetchLinkedDocument(`${ORIGIN}/cgu-404`, 1000, ORIGIN)).toEqual({
       ok: false,
       reason: 'http',
       status: 404,
     });
     vi.stubGlobal('fetch', () =>
-      Promise.resolve(response('{}', 'application/json', `${ORIGIN}/cgu`)),
+      Promise.resolve(response('{}', 'application/json', `${ORIGIN}/cgu-json`)),
     );
-    expect(await fetchLinkedDocument(`${ORIGIN}/cgu`, 1000, ORIGIN)).toEqual({
+    expect(await fetchLinkedDocument(`${ORIGIN}/cgu-json`, 1000, ORIGIN)).toEqual({
       ok: false,
       reason: 'not-document',
     });
     vi.stubGlobal('fetch', () =>
-      Promise.resolve(response('x'.repeat(50), 'text/html', `${ORIGIN}/cgu`)),
+      Promise.resolve(response('x'.repeat(50), 'text/html', `${ORIGIN}/cgu-long`)),
     );
-    expect(await fetchLinkedDocument(`${ORIGIN}/cgu`, 10, ORIGIN)).toEqual({
+    expect(await fetchLinkedDocument(`${ORIGIN}/cgu-long`, 10, ORIGIN)).toEqual({
       ok: false,
       reason: 'too-large',
     });
+  });
+
+  it('une adresse n’est demandée qu’une fois par page (pop-up puis Détails)', async () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(response('<p>y</p>', 'text/html', `${ORIGIN}/confidentialite`)),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const [first, second] = await Promise.all([
+      fetchLinkedDocument(`${ORIGIN}/confidentialite`, 1000, ORIGIN),
+      fetchLinkedDocument(`${ORIGIN}/confidentialite#cookies`, 1000, ORIGIN),
+    ]);
+    const third = await fetchLinkedDocument(`${ORIGIN}/confidentialite`, 1000, ORIGIN);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(second).toEqual(first);
+    expect(third).toEqual(first);
+  });
+
+  it('après une panne réseau, une nouvelle demande réessaie', async () => {
+    // Hors ligne : la lecture et la vérification de redirection échouent ; puis le réseau revient.
+    const fetchMock = vi
+      .fn<() => Promise<Response>>()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce(response('<p>z</p>', 'text/html', `${ORIGIN}/mentions`));
+    vi.stubGlobal('fetch', fetchMock);
+    expect(await fetchLinkedDocument(`${ORIGIN}/mentions`, 1000, ORIGIN)).toEqual({
+      ok: false,
+      reason: 'network',
+    });
+    expect(await fetchLinkedDocument(`${ORIGIN}/mentions`, 1000, ORIGIN)).toMatchObject({
+      ok: true,
+      html: '<p>z</p>',
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
   it('un PDF lié est renvoyé en base64', async () => {

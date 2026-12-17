@@ -8,7 +8,17 @@
  * manifeste.
  */
 import { createServer, type IncomingMessage, type Server } from 'node:http';
-import { createReadStream, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  createReadStream,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
 import type { AddressInfo, Socket } from 'node:net';
 import { dirname, extname, join, normalize } from 'node:path';
 import {
@@ -35,6 +45,8 @@ export interface FixtureServer {
   origin: string;
   /** Chemins demandés, dans l'ordre (preuve qu'aucune requête inattendue n'est faite). */
   requests: string[];
+  /** Hôte visé (« 127.0.0.1:port » ou « localhost:port ») et chemin de chaque requête. */
+  visits: { host: string; path: string }[];
   close(): Promise<void>;
 }
 
@@ -55,13 +67,25 @@ function closeServer(server: Server, sockets: Set<Socket>): Promise<void> {
   });
 }
 
-/** Sert tests/fixtures en lecture seule sur 127.0.0.1 (port libre). */
+/**
+ * Sert tests/fixtures en lecture seule sur 127.0.0.1 (port libre). `/redirection/<fichier>`
+ * renvoie vers `http://localhost:<port>/html/<fichier>` : un autre site pour Chrome (autre
+ * origine), servi par le même serveur, qui note l'hôte de chaque requête.
+ */
 export async function startFixtureServer(): Promise<FixtureServer> {
   const requests: string[] = [];
+  const visits: FixtureServer['visits'] = [];
   const sockets = new Set<Socket>();
+  let port = 0;
   const server = createServer((req: IncomingMessage, res) => {
     const url = new URL(req.url ?? '/', 'http://127.0.0.1');
     requests.push(url.pathname);
+    visits.push({ host: req.headers.host ?? '', path: url.pathname });
+    if (url.pathname.startsWith('/redirection/')) {
+      const file = url.pathname.slice('/redirection/'.length);
+      res.writeHead(302, { location: `http://localhost:${String(port)}/html/${file}` }).end();
+      return;
+    }
     const path = normalize(join(FIXTURES, decodeURIComponent(url.pathname)));
     if (!path.startsWith(FIXTURES) || !existsSync(path) || statSync(path).isDirectory()) {
       res.writeHead(404).end();
@@ -74,10 +98,11 @@ export async function startFixtureServer(): Promise<FixtureServer> {
     sockets.add(socket);
     socket.on('close', () => sockets.delete(socket));
   });
-  const port = await listen(server);
+  port = await listen(server);
   return {
-    origin: `http://127.0.0.1:${port}`,
+    origin: `http://127.0.0.1:${String(port)}`,
     requests,
+    visits,
     close: () => closeServer(server, sockets),
   };
 }
@@ -166,11 +191,27 @@ export const DISABLED_CHROME_FEATURES = [
 export interface LaunchOptions {
   /** Langue de l'interface de Chrome, donc de l'extension (chrome.i18n). Par défaut : français. */
   language?: 'fr' | 'en';
+  /** Dossier de l'extension à charger. Par défaut : dist/. */
+  extensionDir?: string;
+}
+
+/**
+ * Copie de dist/ dont le manifeste accorde d'emblée les sites donnés (`host_permissions`) : la
+ * demande d'autorisation du mode automatique est une fenêtre de Chrome que les essais ne peuvent
+ * pas accepter. Seul le manifeste change ; l'extension publiée n'a aucune autorisation d'office.
+ */
+export function extensionGranting(origins: string[]): string {
+  const dir = mkdtempSync(join(tmpdir(), 'cgu-lens-granted-'));
+  cpSync(DIST, dir, { recursive: true });
+  const manifestPath = join(dir, 'manifest.json');
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as Record<string, unknown>;
+  writeFileSync(manifestPath, JSON.stringify({ ...manifest, host_permissions: origins }, null, 2));
+  return dir;
 }
 
 export async function launchWithExtension(
   proxyPort: number,
-  { language = 'fr' }: LaunchOptions = {},
+  { language = 'fr', extensionDir = DIST }: LaunchOptions = {},
 ): Promise<ExtensionBrowser> {
   const path = executablePath();
   const locale = language === 'fr' ? 'fr-FR' : 'en-US';
@@ -186,8 +227,8 @@ export async function launchWithExtension(
       LANG: language === 'fr' ? 'fr_FR.UTF-8' : 'en_US.UTF-8',
     },
     args: [
-      `--disable-extensions-except=${DIST}`,
-      `--load-extension=${DIST}`,
+      `--disable-extensions-except=${extensionDir}`,
+      `--load-extension=${extensionDir}`,
       '--enable-unsafe-extension-debugging',
       `--proxy-server=http://127.0.0.1:${proxyPort}`,
       `--lang=${locale}`,
@@ -316,7 +357,10 @@ export interface PanelSummary {
     ruleIds: string[];
     quotesExact: boolean | null;
   }[];
+  /** Niveau du verdict : normal, note, risky ou abusive (pending pendant l'analyse). */
   risk: string;
+  /** Raisons retenues, du plus grave au moins grave ; evidence : citation exacte à l'appui. */
+  verdict: { id: string; level: string; evidence: boolean }[];
   consentChanges: number;
   /** Résultat du bouton « Minimum », par cadre (vide tant qu'il n'a pas été cliqué). */
   minimum: {
@@ -536,7 +580,10 @@ export async function recordInteractions(page: Page): Promise<void> {
     // l'événement à son tour ; la dernière vue est la plus précise (cible réelle, même en mode fermé).
     const indexOf = new WeakMap<Event, number>();
     const describe = (event: Event) => {
-      const target = event.composedPath()[0];
+      const path = event.composedPath();
+      // Clics dans l'interface de CGU Lens (pop-up) : ce ne sont pas des actions sur le site.
+      if (path.some((node) => node instanceof Element && node.id === 'cgu-lens-root')) return;
+      const target = path[0];
       if (!(target instanceof Element)) return;
       const entry = {
         tag: target.tagName.toLowerCase(),
@@ -580,4 +627,196 @@ export function interactionsOf(page: Page): Promise<Interactions> {
   return page.evaluate(
     () => (window as unknown as { __interactions: Interactions }).__interactions,
   );
+}
+
+// --- Pop-up dans la page (Shadow DOM fermé) ---------------------------------------------------
+
+/**
+ * Le pop-up vit dans un Shadow DOM fermé, invisible pour Playwright : on l'atteint par le
+ * protocole CDP (`DOM.getDocument` avec `pierce`), puis on clique avec la vraie souris de
+ * Playwright, aux coordonnées de l'élément (clic de confiance, comme une personne).
+ */
+export interface PopupInfo {
+  level: string;
+  title: string;
+  /** Texte visible du pop-up (titre, mots-clés, boutons). */
+  text: string;
+  keywords: string[];
+  compact: boolean;
+  box: { x: number; y: number; width: number; height: number };
+}
+
+interface CdpNode {
+  nodeName: string;
+  backendNodeId: number;
+  attributes?: string[];
+  children?: CdpNode[];
+  shadowRoots?: CdpNode[];
+}
+
+function findNode(node: CdpNode, test: (n: CdpNode) => boolean): CdpNode | null {
+  if (test(node)) return node;
+  for (const child of [...(node.children ?? []), ...(node.shadowRoots ?? [])]) {
+    const found = findNode(child, test);
+    if (found) return found;
+  }
+  return null;
+}
+
+/** Exécute `fn` (texte d'une fonction) avec `this` = la racine fantôme du pop-up. */
+async function inPopup<T>(page: Page, fn: string, arg: unknown = null): Promise<T | null> {
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    const { root } = (await cdp.send('DOM.getDocument', { depth: -1, pierce: true })) as {
+      root: CdpNode;
+    };
+    const host = findNode(root, (n) => {
+      const attrs = n.attributes ?? [];
+      const index = attrs.indexOf('id');
+      return index >= 0 && attrs[index + 1] === 'cgu-lens-root';
+    });
+    for (const child of host?.children ?? []) {
+      for (const shadow of child.shadowRoots ?? []) {
+        const { object } = await cdp.send('DOM.resolveNode', {
+          backendNodeId: shadow.backendNodeId,
+        });
+        if (!object.objectId) continue;
+        const { result } = await cdp.send('Runtime.callFunctionOn', {
+          objectId: object.objectId,
+          functionDeclaration: `function (arg) { if (!this.querySelector('.pop')) return { __none: true }; return (${fn}).call(this, arg); }`,
+          arguments: [{ value: arg }],
+          returnByValue: true,
+          awaitPromise: true,
+        });
+        const value = result.value as unknown;
+        if (typeof value === 'object' && value !== null && '__none' in value) continue;
+        return value as T;
+      }
+    }
+    return null;
+  } finally {
+    await cdp.detach();
+  }
+}
+
+export function popupInfo(page: Page): Promise<PopupInfo | null> {
+  return inPopup<PopupInfo>(
+    page,
+    `function () {
+      const box = this.querySelector('.pop');
+      const rect = box.getBoundingClientRect();
+      return {
+        level: box.dataset.level ?? '',
+        title: box.querySelector('.title')?.textContent ?? '',
+        text: box.innerText,
+        keywords: [...box.querySelectorAll('.chip:not(.skeleton)')].map((c) => c.textContent),
+        compact: box.classList.contains('compact'),
+        box: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+      };
+    }`,
+  );
+}
+
+/** Attend le pop-up avec son verdict final (niveau différent de « pending »). */
+export async function waitForPopup(
+  page: Page,
+  timeout = 20_000,
+  browser?: ExtensionBrowser,
+): Promise<PopupInfo> {
+  const deadline = Date.now() + timeout;
+  let last: PopupInfo | null = null;
+  while (Date.now() < deadline) {
+    last = await popupInfo(page);
+    if (last && last.level !== 'pending') return last;
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+  const context = browser ? `\n${await diagnose(browser)}` : '';
+  throw new Error(`Pop-up absent ou sans verdict : ${JSON.stringify(last)}${context}`);
+}
+
+/** Clique (souris réelle) sur le bouton du pop-up dont le texte est exactement \`label\`. */
+export async function clickInPopup(page: Page, label: string): Promise<void> {
+  const deadline = Date.now() + 10_000;
+  for (;;) {
+    const point = await inPopup<{ x: number; y: number } | null>(
+      page,
+      `function (label) {
+        const button = [...this.querySelectorAll('button')].find(
+          (b) => b.textContent.trim() === label && b.offsetParent !== null,
+        );
+        if (!button) return null;
+        const r = button.getBoundingClientRect();
+        return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+      }`,
+      label,
+    );
+    if (point) {
+      await page.mouse.click(point.x, point.y);
+      return;
+    }
+    if (Date.now() > deadline) throw new Error(`Bouton absent du pop-up : « ${label} »`);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+/** Capture d'écran de la zone du pop-up (avec une marge pour la lueur). */
+export async function screenshotPopup(page: Page, path: string, margin = 24): Promise<void> {
+  // La lueur passe à la teinte finale en 700 ms : la capture attend qu'elle soit posée.
+  await page.waitForTimeout(900);
+  const info = await popupInfo(page);
+  if (!info) throw new Error('Pop-up absent : capture impossible');
+  const viewport = page.viewportSize() ?? { width: 1280, height: 900 };
+  const x = Math.max(0, info.box.x - margin);
+  const y = Math.max(0, info.box.y - margin);
+  mkdirSync(dirname(path), { recursive: true });
+  await page.screenshot({
+    path,
+    clip: {
+      x,
+      y,
+      width: Math.min(viewport.width - x, info.box.width + margin * 2),
+      height: Math.min(viewport.height - y, info.box.height + margin * 2),
+    },
+  });
+}
+
+/** Résumé du verdict publié par le pop-up pour l'onglet (sans citation). */
+export async function waitForVerdict(
+  browser: ExtensionBrowser,
+  tabId: number,
+  timeout = 20_000,
+): Promise<Record<string, unknown>> {
+  const deadline = Date.now() + timeout;
+  while (Date.now() < deadline) {
+    const verdict = await browser.worker.evaluate(
+      async (key) => {
+        const stored = await chrome.storage.session.get(key);
+        return stored[key];
+      },
+      `verdict:${String(tabId)}`,
+    );
+    if (verdict && typeof verdict === 'object') return verdict as Record<string, unknown>;
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  throw new Error(`Aucun verdict du pop-up pour l'onglet ${String(tabId)}`);
+}
+
+/**
+ * Ouvre les Détails (panneau latéral) comme une personne : clic sur l'icône (pop-up), puis
+ * « Détails » › « Explications et citations ». Pour un PDF, l'icône ouvre directement le panneau.
+ */
+export async function openDetails(browser: ExtensionBrowser, page: Page): Promise<number> {
+  const tabId = await clickExtensionIcon(browser, page);
+  const url = new URL(page.url());
+  if (!/^https?:$/.test(url.protocol) || /\.pdf$/i.test(url.pathname)) return tabId;
+  const deadline = Date.now() + 15_000;
+  while (!(await popupInfo(page))) {
+    if (Date.now() > deadline) {
+      throw new Error(`Pas de pop-up après le clic sur l'icône\n${await diagnose(browser)}`);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+  await clickInPopup(page, 'Détails');
+  await clickInPopup(page, 'Explications et citations');
+  return tabId;
 }

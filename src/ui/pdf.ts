@@ -4,6 +4,7 @@
  */
 import * as pdfjs from 'pdfjs-dist';
 import { extractPdf, type PdfExtraction, type PdfOptions } from '../pdf/extract';
+import { MAX_DOC_BYTES } from '../shared/limits';
 
 let configured = false;
 
@@ -19,7 +20,7 @@ export function readPdf(data: Uint8Array, options: PdfOptions = {}): Promise<Pdf
 }
 
 /** Taille maximale d'un PDF relu ou choisi (au-delà : message explicite, pas d'analyse). */
-export const MAX_PDF_BYTES = 40 * 1024 * 1024;
+export const MAX_PDF_BYTES = MAX_DOC_BYTES;
 
 export function decodeBase64(base64: string): Uint8Array {
   const binary = atob(base64);

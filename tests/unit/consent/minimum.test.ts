@@ -47,7 +47,8 @@ describe('Minimum sur le cas TF1+ (Didomi)', () => {
     expect(labelsOf(recorder.clicked())).toEqual(['TOUT REFUSER']);
     expect(recorder.submitted).toEqual([]);
     expect((page.dom.window as unknown as { __tf1Choice?: string }).__tf1Choice).toBe('refus');
-    expect(page.doc.getElementById('didomi-host')).toBeNull();
+    // Comme la vraie CMP, l'hôte vide reste dans la page : le bandeau compte bien comme fermé.
+    expect(page.doc.getElementById('didomi-host')?.childElementCount).toBe(0);
     expect(page.doc.body.classList.contains('didomi-popup-open')).toBe(false);
     expect(page.doc.getElementById('watch-link')).not.toBeNull();
   });

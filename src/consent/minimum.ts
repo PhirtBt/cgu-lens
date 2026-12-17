@@ -17,7 +17,7 @@
  * Ce que le site enregistre en réponse (cookies lisibles par la page, stockage local) est relevé
  * avant et après le clic, pour que « Annuler » puisse l'effacer.
  */
-import { containsDeep, isHiddenDeep } from '../shared/dom';
+import { containsDeep, isHiddenDeep, parentAcrossShadow } from '../shared/dom';
 import {
   applyProtectiveDefaults,
   planProtectiveDefaults,
@@ -321,17 +321,46 @@ function bannerVisible(scan: ConsentScan): boolean {
   );
 }
 
-async function waitUntilClosed(scan: ConsentScan, timeout: number): Promise<boolean> {
+/** Rendu transparent par lui-même ou par un ancêtre (bandeau en train de disparaître). */
+function transparentDeep(element: Element): boolean {
+  const view = element.ownerDocument.defaultView;
+  if (!view) return false;
+  for (let current: Element | null = element; current; current = parentAcrossShadow(current)) {
+    if (view.getComputedStyle(current).opacity === '0') return true;
+  }
+  return false;
+}
+
+/**
+ * Un bandeau est encore affiché : une nouvelle lecture de la page trouve un bandeau visible
+ * avec un bouton qui enregistre un choix. L'hôte vide que la CMP laisse dans la page après le
+ * choix (Didomi garde « #didomi-host ») ou un bouton flottant « Paramètres » ne comptent pas.
+ */
+export function bannerShown(doc: Document, options: ScanOptions = {}): boolean {
+  const scan = scanConsent(doc, options);
+  return scan.containers.some(
+    (container) =>
+      container.element.isConnected &&
+      !isHiddenDeep(container.element) &&
+      !transparentDeep(container.element),
+  );
+}
+
+async function waitUntilClosed(
+  doc: Document,
+  options: ScanOptions,
+  timeout: number,
+): Promise<boolean> {
   const deadline = Date.now() + timeout;
   while (Date.now() < deadline) {
-    if (!bannerVisible(scan)) return true;
+    if (!bannerShown(doc, options)) return true;
     await settle(100);
   }
-  return !bannerVisible(scan);
+  return !bannerShown(doc, options);
 }
 
 export interface MinimumOptions extends ScanOptions {
-  /** Attente maximale de la fermeture du bandeau après le clic (ms). */
+  /** Attente maximale de la fermeture du bandeau après le clic (ms, 3 000 par défaut). */
   closeTimeout?: number;
   /** Attente après l'ouverture du second niveau (ms). */
   settingsDelay?: number;
@@ -405,7 +434,7 @@ export async function applyMinimum(
   assertSafeConsentButton(target, scan, target.kind === 'reject-all' ? REFUSE : SAVE);
   (target.element as HTMLElement).click();
   report.clicked = target;
-  report.closed = await waitUntilClosed(scan, options.closeTimeout ?? 2000);
+  report.closed = await waitUntilClosed(doc, options, options.closeTimeout ?? 3000);
   report.written = diffStorage(before, snapshotStorage(doc));
   report.status = 'done';
   return report;

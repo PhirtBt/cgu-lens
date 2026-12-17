@@ -61,7 +61,8 @@
     "lang": "en",
     "source": "en-github-terms",
     "text": "If you choose to give us any ideas, know-how, algorithms, code contributions, suggestions, enhancement requests, recommendations or any other feedback for our products or services (collectively, “Feedback”), you acknowledge and agree that GitHub will have a royalty-free, fully paid-up, worldwide, transferable, sub-licensable, irrevocable and perpetual license to implement, use, modify, commercially exploit and/or incorporate the Feedback into our products, services, and documentation.",
-    "expected": ["content-license-broad"]
+    "expected": [],
+    "relabeled": "17/12/2026, catalogue 1.1.0 : licence sur des suggestions volontaires (« Feedback »), hors du champ « vos contenus » de la règle content-license-broad."
   },
   {
     "id": "dev-008",

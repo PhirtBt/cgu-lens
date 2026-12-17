@@ -46,6 +46,10 @@ const TEXT: [string, string[]][] = [
   ['red', ['surface', 'red-soft']],
   ['orange', ['surface', 'orange-soft']],
   ['green', ['surface', 'green-soft']],
+  ['lvl-normal', ['bg', 'surface']],
+  ['lvl-note', ['bg', 'surface']],
+  ['lvl-risky', ['bg', 'surface']],
+  ['lvl-abusive', ['bg', 'surface']],
 ];
 /** Éléments d'interface (3:1) : bordures de champs, interrupteurs, anneau de focus. */
 const UI: [string, string[]][] = [

@@ -1,17 +1,21 @@
 /**
  * Essais sur des sites réels, hors CI : vraie connexion, extension construite (dist/), aucun
  * compte. Chaque adresse est visitée une seule fois ; le test ne clique jamais dans la page et
- * n'envoie aucun formulaire. Il note ce que le panneau a affiché, les requêtes de la page après le
- * clic sur l'icône (avec celles lancées par l'extension : documents liés du même site, sans
- * cookies) et les connexions ouvertes par Chrome.
+ * n'envoie aucun formulaire. Parcours d'une personne : clic sur l'icône, pop-up (verdict, teinte,
+ * mots-clés, capture), puis « Détails » › « Explications et citations » (panneau latéral, capture).
+ * Il note les requêtes de la page après le clic (avec celles lancées par l'extension : documents
+ * liés du même site, sans cookies) et les connexions ouvertes par Chrome.
  *
- * Seule action de plus, quand le panneau la propose : le bouton « Minimum » du panneau (refus du
- * non-essentiel), puis « Annuler le Minimum ». Le test relève les clics que l'extension a faits
+ * Seule action de plus, quand le pop-up la propose (bandeau affiché) : « Minimum » dans le pop-up
+ * (refus du non-essentiel), puis « Annuler ». Le test relève les clics que l'extension a faits
  * dans la page et vérifie qu'aucun n'accepte quoi que ce soit.
  *
+ * Textes réels lus sur github.com : CGU et politiques de services connus, archivées telles que
+ * publiées par Open Terms Archive (le texte est celui du service ; la page est celle de GitHub).
+ *
  * Lancement : npm run build && npm run test:real
- * Résultats : docs/sites-reels/resultats.json et une capture du panneau par site. Le texte complet
- * du panneau (citations comprises) reste dans test-results/, hors du dépôt.
+ * Résultats : docs/sites-reels/resultats.json, une capture du pop-up et une du panneau par site.
+ * Le texte complet du panneau (citations comprises) reste dans test-results/, hors du dépôt.
  */
 import { expect, test, type CDPSession, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -20,93 +24,180 @@ import {
   ROOT,
   attachToSidePanel,
   clickExtensionIcon,
+  clickInPopup,
   interactionsOf,
   launchWithExtension,
+  popupInfo,
   recordInteractions,
+  screenshotPopup,
+  waitForPopup,
   waitForSummary,
+  waitForVerdict,
   type ExtensionBrowser,
   type Interactions,
   type PanelSummary,
+  type PopupInfo,
   type SidePanel,
 } from '../e2e/harness';
 import { startForwardingProxy, type ForwardingProxy } from './forwarding-proxy';
+
+/** Libellés français de l'extension (ceux que voit la personne). */
+const fr = JSON.parse(
+  readFileSync(join(ROOT, 'src', '_locales', 'fr', 'messages.json'), 'utf8'),
+) as Record<string, { message: string }>;
+
+function label(key: string): string {
+  const entry = fr[key];
+  if (!entry) throw new Error(`Libellé absent : ${key}`);
+  return entry.message;
+}
 
 interface Site {
   id: string;
   name: string;
   url: string;
   language: 'fr' | 'en';
+  /** bandeau, ordinaire (ni bandeau ni document), cgu, politique ou pdf. */
+  kind: 'bandeau' | 'ordinaire' | 'cgu' | 'politique' | 'pdf';
   scenario: string;
   expected: string;
   pdf?: boolean;
 }
 
+/** Texte réel archivé par Open Terms Archive, affiché par GitHub. */
+function archived(repo: string, service: string, document: string): string {
+  return `https://github.com/OpenTermsArchive/${repo}/blob/main/${encodeURIComponent(service)}/${encodeURIComponent(document)}.md`;
+}
+
 const SITES: readonly Site[] = [
   {
-    id: 'ban-cgu-texte',
-    name: 'Base Adresse Nationale, CGU (fichier sur raw.githubusercontent.com)',
-    url: 'https://raw.githubusercontent.com/BaseAdresseNationale/adresse.data.gouv.fr/a8ce76a2ab4e6302d3c59c3937861b91fd3328cb/public/markdown/cgu.md',
-    language: 'fr',
-    scenario: 'CGU en français servies en texte brut',
-    expected: 'CGU reconnues, points relevés, citations exactes, aucune requête après le clic',
-  },
-  {
-    id: 'ban-cgu-github',
-    name: 'Base Adresse Nationale, CGU (page GitHub)',
-    url: 'https://github.com/BaseAdresseNationale/adresse.data.gouv.fr/blob/a8ce76a2ab4e6302d3c59c3937861b91fd3328cb/public/markdown/cgu.md',
-    language: 'fr',
-    scenario: 'Les mêmes CGU affichées par GitHub, sans compte',
-    expected: 'CGU reconnues dans la page, citations exactes, aucune requête de l’extension',
-  },
-  {
-    id: 'rubygems-cgu',
-    name: 'RubyGems.org, Terms of Service',
-    url: 'https://rubygems.org/policies/terms-of-service',
+    id: 'ubuntu-cookies',
+    name: 'Ubuntu Server, documentation (ubuntu.com)',
+    url: 'https://ubuntu.com/server/docs/',
     language: 'en',
-    scenario: 'Conditions d’utilisation en anglais',
-    expected: 'CGU reconnues, points relevés, citations exactes, aucune requête après le clic',
-  },
-  {
-    id: 'hex-confidentialite',
-    name: 'Hex.pm, Privacy Policy',
-    url: 'https://hex.pm/policies/privacy',
-    language: 'en',
-    scenario: 'Politique de confidentialité en anglais',
-    expected: 'Politique reconnue, points relevés, citations exactes, aucune requête après le clic',
-  },
-  {
-    id: 'canonical-nda-pdf',
-    name: 'Canonical, accord de confidentialité (PDF sur assets.ubuntu.com)',
-    url: 'https://assets.ubuntu.com/v1/1ade15ae-canonical-nda.pdf',
-    language: 'en',
-    scenario: 'Contrat en PDF ouvert dans la visionneuse de Chrome',
-    expected: 'PDF lu après le clic (au plus une relecture à la même adresse), citations exactes',
-    pdf: true,
-  },
-  {
-    id: 'pubdev-accueil',
-    name: 'pub.dev, page d’accueil',
-    url: 'https://pub.dev/',
-    language: 'en',
-    scenario: 'Page d’accueil qui renvoie vers ses documents juridiques',
-    expected: 'Aucun résumé inventé : liens vers les documents proposés, aucun clic dans la page',
+    kind: 'bandeau',
+    scenario: 'Page de documentation avec bandeau de consentement aux cookies',
+    expected:
+      'Bandeau signalé ; le niveau dépend de la place du refus (même niveau que « tout accepter » ou non)',
   },
   {
     id: 'bitbucket-produit',
     name: 'Bitbucket, page produit (bitbucket.org)',
     url: 'https://bitbucket.org/product',
     language: 'en',
+    kind: 'bandeau',
     scenario: 'Page produit qui charge un outil de consentement (OneTrust)',
-    expected:
-      'Vue d’ensemble sans résumé inventé ; documents liés lus seulement sur le même site ; bandeau signalé s’il est affiché',
+    expected: 'Bandeau traité s’il est affiché, sinon pas d’alerte inventée',
   },
   {
-    id: 'ubuntu-cookies',
-    name: 'Ubuntu Server, documentation (ubuntu.com)',
-    url: 'https://ubuntu.com/server/docs/',
+    id: 'pypi-accueil',
+    name: 'PyPI, page d’accueil (pypi.org)',
+    url: 'https://pypi.org/',
     language: 'en',
-    scenario: 'Page de documentation avec bandeau de consentement aux cookies',
-    expected: 'Bandeau signalé, aucun clic sur ses boutons ni ailleurs, aucun résumé inventé',
+    kind: 'ordinaire',
+    scenario: 'Page d’accueil sans bandeau',
+    expected: 'Pas d’alerte : verdict neutre en une ligne',
+  },
+  {
+    id: 'pubdev-accueil',
+    name: 'pub.dev, page d’accueil',
+    url: 'https://pub.dev/',
+    language: 'en',
+    kind: 'ordinaire',
+    scenario: 'Page d’accueil qui renvoie vers ses documents juridiques',
+    expected: 'Pas d’alerte inventée ; documents liés proposés dans les Détails',
+  },
+  {
+    id: 'rubygems-cgu',
+    name: 'RubyGems.org, Terms of Service',
+    url: 'https://rubygems.org/policies/terms-of-service',
+    language: 'en',
+    kind: 'cgu',
+    scenario: 'Conditions d’utilisation en anglais sur le site lui-même',
+    expected: 'CGU reconnues ; niveau selon les clauses citées ; citations exactes',
+  },
+  {
+    id: 'hex-confidentialite',
+    name: 'Hex.pm, Privacy Policy',
+    url: 'https://hex.pm/policies/privacy',
+    language: 'en',
+    kind: 'politique',
+    scenario: 'Politique de confidentialité en anglais sur le site lui-même',
+    expected: 'Politique reconnue ; niveau selon les clauses citées ; citations exactes',
+  },
+  {
+    id: 'ban-cgu-texte',
+    name: 'Base Adresse Nationale, CGU (fichier sur raw.githubusercontent.com)',
+    url: 'https://raw.githubusercontent.com/BaseAdresseNationale/adresse.data.gouv.fr/a8ce76a2ab4e6302d3c59c3937861b91fd3328cb/public/markdown/cgu.md',
+    language: 'fr',
+    kind: 'cgu',
+    scenario: 'CGU d’un service public français, en texte brut',
+    expected: 'CGU reconnues ; pas d’alerte sans clause problématique citée',
+  },
+  {
+    id: 'canonical-nda-pdf',
+    name: 'Canonical, accord de confidentialité (PDF sur assets.ubuntu.com)',
+    url: 'https://assets.ubuntu.com/v1/1ade15ae-canonical-nda.pdf',
+    language: 'en',
+    kind: 'pdf',
+    scenario: 'Contrat en PDF ouvert dans la visionneuse de Chrome',
+    expected: 'Panneau ouvert directement, PDF lu, citations exactes',
+    pdf: true,
+  },
+  {
+    id: 'github-cgu',
+    name: 'GitHub, Terms of Service (dépôt github/site-policy)',
+    url: 'https://github.com/github/site-policy/blob/main/Policies/github-terms/github-terms-of-service.md',
+    language: 'en',
+    kind: 'cgu',
+    scenario: 'CGU d’une grande plateforme, publiées par elle-même sur github.com',
+    expected: 'CGU reconnues ; niveau selon les clauses citées',
+  },
+  {
+    id: 'ota-doctolib-cgu',
+    name: 'Doctolib, CGU (France, archive Open Terms Archive)',
+    url: archived('france-versions', 'Doctolib', 'Terms of Service'),
+    language: 'fr',
+    kind: 'cgu',
+    scenario: 'CGU françaises d’un service de santé, texte réel',
+    expected: 'CGU reconnues en français ; niveau selon les clauses citées',
+  },
+  {
+    id: 'ota-doctolib-confidentialite',
+    name: 'Doctolib, politique de confidentialité (France, archive Open Terms Archive)',
+    url: archived('france-versions', 'Doctolib', 'Privacy Policy'),
+    language: 'fr',
+    kind: 'politique',
+    scenario: 'Politique de confidentialité française (données de santé), texte réel',
+    expected: 'Politique reconnue ; niveau selon les clauses citées',
+  },
+  {
+    id: 'ota-deezer-cgu',
+    name: 'Deezer, CGU (France, archive Open Terms Archive)',
+    url: archived('france-versions', 'Deezer', 'Terms of Service'),
+    language: 'fr',
+    kind: 'cgu',
+    scenario: 'CGU françaises d’un service d’abonnement, texte réel',
+    expected: 'CGU reconnues en français ; niveau selon les clauses citées',
+  },
+  {
+    id: 'ota-temu-us-cgu',
+    name: 'Temu, Terms of Use (États-Unis, archive Open Terms Archive)',
+    url: archived('vlopses-us-versions', 'Temu', 'Terms of Service'),
+    language: 'en',
+    kind: 'cgu',
+    scenario:
+      'CGU américaines d’une place de marché (arbitrage, renonciation aux actions collectives)',
+    expected: 'Abusif seulement si une clause l’est et qu’elle est citée',
+  },
+  {
+    id: 'ota-x-us-cgu',
+    name: 'X, Terms of Service (États-Unis, archive Open Terms Archive)',
+    url: archived('vlopses-us-versions', 'X', 'Terms of Service'),
+    language: 'en',
+    kind: 'cgu',
+    scenario: 'CGU américaines d’un réseau social (licence sur les contenus, recours)',
+    expected: 'Abusif seulement si une clause l’est et qu’elle est citée',
   },
 ];
 
@@ -193,16 +284,14 @@ async function watchRequests(page: Page, extensionId: string): Promise<ObservedR
 /** Libellés qui accepteraient quelque chose : jamais cliqués par « Minimum ». */
 const ACCEPTING = /accept|agree|allow all|autoriser|j'accepte|consent to all|got it|ok\b/i;
 
-/** Attend le résultat de « Minimum » publié par le panneau. */
-async function waitForMinimum(tabId: number): Promise<PanelSummary['minimum']> {
-  const deadline = Date.now() + 20_000;
-  for (;;) {
-    const summary = await waitForSummary(browser, tabId);
-    if (summary.minimum.length > 0) return summary.minimum;
-    if (Date.now() > deadline) return [];
-    await new Promise((resolve) => setTimeout(resolve, 250));
-  }
-}
+/** Textes du pop-up après « Minimum » : le refus est terminé (réussi ou non). */
+const MINIMUM_RESULTS = [
+  label('popDone'),
+  label('popStillOpen'),
+  label('popNeedsUser'),
+  label('popCookieWall'),
+  label('popNoBanner'),
+];
 
 /**
  * Observation indépendante de l'extension : éléments visibles de la page dont l'id ou la classe
@@ -246,6 +335,78 @@ function hostOf(url: string): string {
   }
 }
 
+/** Pop-up (sauf PDF) puis panneau des Détails, comme une personne. */
+async function popupThenDetails(
+  page: Page,
+  site: Site,
+): Promise<{ tabId: number; popup: PopupInfo | null; verdict: Record<string, unknown> | null }> {
+  const tabId = await clickExtensionIcon(browser, page);
+  if (site.pdf) return { tabId, popup: null, verdict: null };
+  const popup = await waitForPopup(page, 60_000, browser);
+  await screenshotPopup(page, join(OUT, `${site.id}-popup.png`));
+  const verdict = await waitForVerdict(browser, tabId, 30_000);
+  await clickInPopup(page, label('popDetails'));
+  await clickInPopup(page, label('popMenuExplain'));
+  return { tabId, popup, verdict };
+}
+
+/** « Minimum » dans le pop-up (rouvert par l'icône), puis « Annuler » s'il est proposé. */
+async function minimumInPopup(page: Page, site: Site, requests: ObservedRequest[]) {
+  await clickExtensionIcon(browser, page);
+  await waitForPopup(page, 60_000, browser);
+  const minimumAt = Date.now();
+  await clickInPopup(page, label('minButton'));
+  await expect
+    .poll(
+      async () => {
+        const text = (await popupInfo(page))?.text ?? '';
+        return MINIMUM_RESULTS.some((result) => text.includes(result));
+      },
+      { timeout: 30_000 },
+    )
+    .toBe(true);
+  await page.waitForTimeout(SETTLE_MS);
+  await screenshotPopup(page, join(OUT, `${site.id}-popup-minimum.png`));
+  const after = await popupInfo(page);
+  const interactions = await interactionsOf(page).catch(() => null);
+  const clicks = interactions?.clicks ?? [];
+  const submits = interactions?.submits ?? [];
+  expect
+    .soft(
+      clicks.filter((click) => ACCEPTING.test(click.text)),
+      'aucun clic qui accepte',
+    )
+    .toEqual([]);
+  expect.soft(submits, 'aucun envoi de formulaire').toEqual([]);
+  const result = {
+    popupText: after?.text ?? null,
+    clicksInPage: clicks,
+    submitsInPage: submits,
+    urlUnchanged: page.url() === site.url || page.url() === `${site.url}/`,
+    consentElementsInPage: await consentElements(page),
+    scrollLocked: await page
+      .evaluate(() =>
+        [document.documentElement, document.body].some(
+          (element) => getComputedStyle(element).overflow === 'hidden',
+        ),
+      )
+      .catch(() => null),
+    pageRequests: requests.filter((request) => request.at >= minimumAt).length,
+  };
+  let undo: object | null = null;
+  if (after?.text.includes(label('popUndo'))) {
+    const reloaded = page.waitForEvent('load', { timeout: 30_000 }).then(
+      () => true,
+      () => false,
+    );
+    await clickInPopup(page, label('popUndo'));
+    const didReload = await reloaded;
+    await page.waitForTimeout(SETTLE_MS);
+    undo = { reloaded: didReload, consentElementsInPage: await consentElements(page) };
+  }
+  return { ...result, undo };
+}
+
 for (const site of SITES) {
   test(`${site.id} : ${site.scenario}`, async () => {
     const page = await browser.context.newPage();
@@ -269,7 +430,7 @@ for (const site of SITES) {
     const consentElementsInPage = await consentElements(page);
 
     const clickAt = Date.now();
-    const tabId = await clickExtensionIcon(browser, page);
+    const { tabId, popup, verdict } = await popupThenDetails(page, site);
     const summary: PanelSummary = await waitForSummary(browser, tabId, 60_000);
     await page.waitForTimeout(SETTLE_MS);
     panel ??= await attachToSidePanel(browser);
@@ -285,58 +446,9 @@ for (const site of SITES) {
     ];
     const interactions: Interactions | null = await interactionsOf(page).catch(() => null);
 
-    // « Minimum », seulement si le panneau le propose : un clic dans le panneau, puis annulation.
-    let minimum: object | null = null;
-    const offered = await panel.evaluate<boolean>(
-      "[...document.querySelectorAll('#app button')].some((b) => b.textContent.trim() === 'Minimum')",
-    );
-    if (offered) {
-      const minimumAt = Date.now();
-      await panel.clickButton('Minimum');
-      const [result = null] = await waitForMinimum(tabId);
-      await page.waitForTimeout(SETTLE_MS);
-      await panel.screenshot(join(OUT, `${site.id}-minimum.png`));
-      const clicks = (await interactionsOf(page).catch(() => null))?.clicks ?? [];
-      const submits = (await interactionsOf(page).catch(() => null))?.submits ?? [];
-      const afterMinimum = {
-        result,
-        panelText: (await panel.text()).replace(/\s+/g, ' ').slice(0, 600),
-        clicksInPage: clicks,
-        submitsInPage: submits,
-        urlUnchanged: page.url() === site.url || page.url() === `${site.url}/`,
-        consentElementsInPage: await consentElements(page),
-        scrollLocked: await page
-          .evaluate(() =>
-            [document.documentElement, document.body].some(
-              (element) => getComputedStyle(element).overflow === 'hidden',
-            ),
-          )
-          .catch(() => null),
-        pageRequests: requests.filter((request) => request.at >= minimumAt).length,
-      };
-      expect
-        .soft(
-          clicks.filter((click) => ACCEPTING.test(click.text)),
-          'aucun clic qui accepte',
-        )
-        .toEqual([]);
-      expect.soft(submits, 'aucun envoi de formulaire').toEqual([]);
-      let undo: object | null = null;
-      if (await panel.clickButton('Annuler le Minimum')) {
-        const reloaded = page.waitForEvent('load', { timeout: 30_000 }).then(
-          () => true,
-          () => false,
-        );
-        const didReload = await reloaded;
-        await page.waitForTimeout(SETTLE_MS);
-        undo = {
-          reloaded: didReload,
-          consentElementsInPage: await consentElements(page),
-          panelText: (await panel.text()).replace(/\s+/g, ' ').slice(0, 300),
-        };
-      }
-      minimum = { ...afterMinimum, undo };
-    }
+    // « Minimum », seulement si le pop-up le propose (bandeau affiché).
+    const offered = popup?.text.includes(label('popMinimumHint')) ?? false;
+    const minimum = offered ? await minimumInPopup(page, site, requests) : null;
 
     results.push({
       ...site,
@@ -346,6 +458,13 @@ for (const site of SITES) {
       title,
       consentElementsInPage,
       pageRequestsBeforeClick: requests.filter((request) => request.at < clickAt).length,
+      popup: popup && {
+        level: popup.level,
+        title: popup.title,
+        keywords: popup.keywords,
+        compact: popup.compact,
+      },
+      verdict,
       summary,
       panelText,
       pageRequestsAfterClick: afterClick.map((request) => request.url),
@@ -361,6 +480,12 @@ for (const site of SITES) {
     expect.soft(interactions?.clicks ?? [], 'aucun clic dans la page').toEqual([]);
     expect.soft(interactions?.submits ?? [], 'aucun envoi de formulaire').toEqual([]);
     if (summary.phase === 'result') expect.soft(summary.quotesExact).toBe(true);
+    // « Abusif » n'est jamais affiché sans citation exacte à l'appui.
+    expect
+      .soft(summary.verdict.filter((reason) => reason.level === 'abusive' && !reason.evidence))
+      .toEqual([]);
+    // Pop-up et Détails donnent le même niveau.
+    if (popup) expect.soft(popup.level).toBe(summary.risk);
     // Requêtes de l'extension : la relecture d'un PDF à sa propre adresse, ou au plus 3 documents
     // liés du même site, sans cookies.
     const origin = new URL(site.url).origin;

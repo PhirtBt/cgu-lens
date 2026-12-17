@@ -591,6 +591,7 @@ function renderWizard(): void {
   clear(wizardSection);
   const extFeedback = h('p', { class: 'muted', attrs: { 'aria-live': 'polite' } });
   const cookieFeedback = h('p', { class: 'muted', attrs: { 'aria-live': 'polite' } });
+  const autoFeedback = h('p', { class: 'muted', attrs: { 'aria-live': 'polite' } });
   const providers = h('ul', { class: 'providers' });
   for (const provider of OAUTH_PROVIDERS) {
     append(
@@ -626,6 +627,12 @@ function renderWizard(): void {
     providers,
     h('h3', {}, `4. ${t('wizModeTitle')}`),
     h('p', {}, t('wizModeText')),
+    h(
+      'div',
+      { class: 'row' },
+      button(t('wizAutoButton'), () => void enableAutoMode(autoFeedback), 'primary'),
+      autoFeedback,
+    ),
     button(
       t('wizFinish'),
       () => {
@@ -681,6 +688,19 @@ async function setAutoMode(enabled: boolean, input: HTMLInputElement): Promise<v
   }
   await send({ type: 'sync-auto-mode' });
   announce(t('setSaved'));
+}
+
+/** Assistant : active le pop-up automatique (Chrome demande l'accès aux sites). */
+async function enableAutoMode(feedback: HTMLElement): Promise<void> {
+  const granted = await chrome.permissions.request({ origins: AUTO_ORIGINS });
+  if (!granted) {
+    feedback.textContent = t('wizPermissionDenied');
+    return;
+  }
+  settings = await saveSettings(chrome.storage.local, { autoMode: true, showBanner: true });
+  await send({ type: 'sync-auto-mode' });
+  feedback.textContent = t('wizAutoDone');
+  announce(feedback.textContent);
 }
 
 function aiSettings(): HTMLElement {
@@ -894,6 +914,16 @@ function renderSettings(): void {
       settings.showBanner,
       (value) =>
         void saveSettings(chrome.storage.local, { showBanner: value }).then(() => {
+          announce(t('setSaved'));
+        }),
+    ),
+    checkbox(
+      'set-hide',
+      t('setHide'),
+      t('setHideHelp'),
+      settings.hideBanners,
+      (value) =>
+        void saveSettings(chrome.storage.local, { hideBanners: value }).then(() => {
           announce(t('setSaved'));
         }),
     ),

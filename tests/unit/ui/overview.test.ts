@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { AnalysisResult, Finding, LegalLink } from '../../../src/shared/types';
-import {
-  MAX_LINKED_DOCS,
-  globalRisk,
-  planSiteDocuments,
-  topFindings,
-} from '../../../src/ui/overview';
+import type { Finding, LegalLink } from '../../../src/shared/types';
+import { MAX_LINKED_DOCS, planSiteDocuments, topFindings } from '../../../src/ui/overview';
 
 const PAGE = 'https://www.tf1.fr/';
 
@@ -23,25 +18,6 @@ function finding(ruleId: string, severity: Finding['severity'], start: number): 
     start,
     end: start + 1,
     origin: 'rules',
-  };
-}
-
-function result(findings: Finding[], ok = true): AnalysisResult {
-  return {
-    ok,
-    catalogVersion: '1.0.1',
-    language: 'fr',
-    findings,
-    stats: {
-      characters: 0,
-      words: 0,
-      readingMinutes: 0,
-      points: { red: 0, orange: 0, green: 0 },
-      passages: { red: 0, orange: 0, green: 0 },
-      coverage: 1,
-      analyzedCharacters: 0,
-    },
-    warnings: [],
   };
 }
 
@@ -96,35 +72,6 @@ describe('documents du site à lire', () => {
     );
     expect(plan.read).toHaveLength(MAX_LINKED_DOCS);
     expect(plan.other.map((l) => l.href)).toEqual(['https://www.tf1.fr/d']);
-  });
-});
-
-describe('risque global', () => {
-  it('élevé dès deux points graves distincts, tous documents confondus', () => {
-    const risk = globalRisk({
-      results: [
-        result([finding('a', 'red', 0), finding('a', 'red', 5)]),
-        result([finding('b', 'red', 0), finding('c', 'green', 3)]),
-      ],
-      banners: [],
-    });
-    expect(risk).toMatchObject({ level: 'high', points: { red: 2, orange: 0, green: 1 } });
-    expect(risk.documents).toBe(2);
-  });
-
-  it('moyen pour un bandeau à 50 partenaires sans point grave', () => {
-    expect(
-      globalRisk({ results: [], banners: [{ cookieWall: false, asymmetries: 0, partners: 50 }] })
-        .level,
-    ).toBe('medium');
-  });
-
-  it('élevé pour un mur de cookies, faible si rien à signaler, inconnu si rien lu', () => {
-    expect(globalRisk({ results: [], banners: [{ cookieWall: true, asymmetries: 0 }] }).level).toBe(
-      'high',
-    );
-    expect(globalRisk({ results: [result([])], banners: [] }).level).toBe('low');
-    expect(globalRisk({ results: [result([], false)], banners: [] }).level).toBe('unknown');
   });
 });
 

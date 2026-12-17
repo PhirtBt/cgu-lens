@@ -9,8 +9,16 @@ import type { RemoteConfig, RemoteFormat } from '../llm/remote';
 export interface Settings {
   /** Mode automatique : détection sur chaque page (autorisation d'accès aux sites requise). */
   autoMode: boolean;
-  /** Bannière discrète dans la page quand des conditions sont détectées (mode automatique). */
+  /**
+   * Pop-up automatique dans la page quand un bandeau de cookies ou un document juridique est
+   * détecté (mode automatique), une fois par site et par session.
+   */
   showBanner: boolean;
+  /**
+   * Masque les bandeaux de cookies à l'affichage dès leur détection (mode automatique), sans
+   * rien cliquer ni accepter. Désactivé par défaut.
+   */
+  hideBanners: boolean;
   /** Décoche les finalités non essentielles des bandeaux de consentement. */
   protectiveConsent: boolean;
   /** Signale les asymétries trompeuses des bandeaux (refus absent, caché, plus petit). */
@@ -40,13 +48,14 @@ export const SETTINGS_KEY = 'settings';
 export const DEFAULT_SETTINGS: Settings = {
   autoMode: false,
   showBanner: true,
+  hideBanners: false,
   protectiveConsent: true,
   flagAsymmetries: true,
   recordRegistry: true,
   readLinkedDocs: true,
   ai: { engine: 'rules', remote: null },
   onboardingDone: false,
-  theme: 'system',
+  theme: 'dark',
   motion: 'system',
 };
 
@@ -79,6 +88,7 @@ export function parseSettings(raw: unknown): Settings {
   return {
     autoMode: bool(value.autoMode, DEFAULT_SETTINGS.autoMode),
     showBanner: bool(value.showBanner, DEFAULT_SETTINGS.showBanner),
+    hideBanners: bool(value.hideBanners, DEFAULT_SETTINGS.hideBanners),
     protectiveConsent: bool(value.protectiveConsent, DEFAULT_SETTINGS.protectiveConsent),
     flagAsymmetries: bool(value.flagAsymmetries, DEFAULT_SETTINGS.flagAsymmetries),
     recordRegistry: bool(value.recordRegistry, DEFAULT_SETTINGS.recordRegistry),

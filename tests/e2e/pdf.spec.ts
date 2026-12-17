@@ -9,7 +9,7 @@ import {
   ROOT,
   activateTab,
   attachToSidePanel,
-  clickExtensionIcon,
+  openDetails,
   launchWithExtension,
   startBlockingProxy,
   startFixtureServer,
@@ -35,7 +35,7 @@ test.beforeAll(async () => {
   // Premier clic sur l'icône, sur une page ordinaire : il ouvre le panneau latéral.
   const page = await browser.context.newPage();
   await page.goto(`${server.origin}/html/fr-login.html`);
-  await waitForSummary(browser, await clickExtensionIcon(browser, page));
+  await waitForSummary(browser, await openDetails(browser, page));
   panel = await attachToSidePanel(browser);
 });
 
@@ -56,7 +56,7 @@ test('PDF ouvert dans un onglet : analysé après le clic, relu au plus une fois
   await expect.poll(() => server.requests.includes('/pdf/fr-ngc-cgu.pdf')).toBe(true);
   const before = server.requests.filter((path) => path === '/pdf/fr-ngc-cgu.pdf').length;
 
-  const tabId = await clickExtensionIcon(browser, page);
+  const tabId = await openDetails(browser, page);
   const summary = await waitForSummary(browser, tabId);
   expect(summary).toMatchObject({ phase: 'result', error: null, kind: 'pdf', quotesExact: true });
   expect(summary.ruleIds.length).toBeGreaterThan(0);

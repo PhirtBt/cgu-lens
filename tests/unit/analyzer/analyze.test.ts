@@ -98,6 +98,115 @@ describe('négation et contexte', () => {
     expect(ids(result.findings)).toEqual(['notice-before-change']);
   });
 
+  it('phrase coupée en lignes : le préavis promis plus loin annule le point, la citation reste dans une ligne', () => {
+    // CU de Doctolib archivées par Open Terms Archive (une ligne par paragraphe Markdown).
+    const lines = [
+      'Doctolib est libre de modifier les présentes CU à tout moment,',
+      'notamment afin de prendre en compte toute modification du Site,',
+      'de la Plateforme Doctolib et/ou de ses Services ainsi que toute',
+      'évolution ou contrainte légale, réglementaire, jurisprudentielle',
+      'et/ou technique. En cas de modification(s) significative(s)',
+      'apportée(s) au Site, à la Plateforme Doctolib, aux Services et/ou à',
+      'leurs conditions et modalités d’accès et d’utilisation, Doctolib en',
+      'informera l’Utilisateur par tout moyen et moyennant un préavis',
+      'raisonnable.',
+    ];
+    const source = buildDocument(
+      [...blocksFromText(FR_FILLER.repeat(3)), ...lines.map((text) => ({ text }))],
+      { url: 'https://example.invalid/cu', title: 'CU', kind: 'text' },
+    );
+    const result = analyzeDocument(source, { language: 'fr' });
+    expect(ids(result.findings)).toEqual(['notice-before-change']);
+    for (const finding of result.findings) {
+      expect(lines.some((line) => line.includes(finding.quote))).toBe(true);
+    }
+  });
+
+  it('un titre n’est pas une clause : « AI Features, Training, and Your Data » ne relève rien', () => {
+    const source = buildDocument(
+      [
+        ...blocksFromText(
+          'These terms govern your use of the service and explain your rights and our obligations in plain language. '.repeat(
+            3,
+          ),
+        ),
+        { text: 'J. AI Features, Training, and Your Data', isHeading: true },
+        { text: 'We do not use Your Content to train AI models without your permission.' },
+      ],
+      { url: 'https://example.invalid/terms', title: 'Terms', kind: 'text' },
+    );
+    expect(ids(analyzeDocument(source, { language: 'en' }).findings)).toEqual(['no-ai-training']);
+  });
+
+  it('une entrée de sommaire qui répète un titre n’est pas une clause (CGU GitHub, 17/12/2026)', () => {
+    // github/site-policy (CC0), Policies/github-terms/github-terms-of-service.md : cellule du
+    // tableau récapitulatif (l. 32), titre (l. 237) et clause (l. 252), tels que github.com les
+    // affiche (une cellule de tableau = un bloc).
+    const clause =
+      'You also grant GitHub and its Affiliates a license to collect and use your Inputs and Outputs to develop, train and improve artificial intelligence and machine learning models and technologies including those that power AI Features, unless (a) you opt out through your account settings, or (b) your use of the Service is governed by a GitHub Customer Agreement or volume licensing agreement.';
+    const source = buildDocument(
+      [
+        ...blocksFromText(
+          'These terms govern your use of the service and explain your rights and our obligations in plain language. '.repeat(
+            3,
+          ),
+        ),
+        { text: 'J. AI Features, Training, and Your Data' },
+        { text: 'J. AI Features, Training, and Your Data', isHeading: true },
+        { text: clause },
+      ],
+      { url: 'https://github.com/github/site-policy', title: 'Terms', kind: 'html' },
+    );
+    const findings = analyzeDocument(source, { language: 'en' }).findings;
+    const training = findings.filter((f) => f.ruleId === 'ai-training');
+    expect(training.length).toBeGreaterThan(0);
+    for (const finding of training) {
+      expect(clause).toContain(finding.quote);
+      expect(finding.quote).not.toBe('J. AI Features, Training, and Your Data');
+    }
+  });
+
+  it('une licence sur vos suggestions (« Feedback ») n’est pas une licence sur vos contenus', () => {
+    // github/site-policy (CC0), github-terms-of-service.md, K.3 Feedback (Beta Previews).
+    const feedback =
+      'If you choose to give us any ideas, know-how, algorithms, code contributions, suggestions, enhancement requests, recommendations or any other feedback for our products or services (collectively, “Feedback”), you acknowledge and agree that GitHub will have a royalty-free, fully paid-up, worldwide, transferable, sub-licensable, irrevocable and perpetual license to implement, use, modify, commercially exploit and/or incorporate the Feedback into our products, services, and documentation.';
+    expect(ids(analyzeExcerpt(feedback, 'en'))).not.toContain('content-license-broad');
+    // Chaque marque suffit seule : terme défini, ou licence dont l'objet est « the Feedback ».
+    expect(
+      ids(analyzeExcerpt(feedback.replace(' (collectively, “Feedback”)', ''), 'en')),
+    ).not.toContain('content-license-broad');
+    expect(
+      ids(analyzeExcerpt(feedback.replace('incorporate the Feedback', 'incorporate it'), 'en')),
+    ).not.toContain('content-license-broad');
+    // Une licence sur vos contenus qui mentionne vos retours reste relevée.
+    expect(
+      ids(
+        analyzeExcerpt(
+          'You grant us a worldwide, perpetual and irrevocable license to use Your Content, and we welcome your feedback.',
+          'en',
+        ),
+      ),
+    ).toContain('content-license-broad');
+  });
+
+  it('un bloc court qui ne répète aucun titre reste lu comme une clause', () => {
+    const source = buildDocument(
+      [
+        ...blocksFromText(
+          'These terms govern your use of the service and explain your rights and our obligations in plain language. '.repeat(
+            3,
+          ),
+        ),
+        { text: 'Changes', isHeading: true },
+        { text: 'We may change these terms at any time without notice' },
+      ],
+      { url: 'https://example.invalid/terms', title: 'Terms', kind: 'html' },
+    );
+    expect(ids(analyzeDocument(source, { language: 'en' }).findings)).toContain(
+      'unilateral-change',
+    );
+  });
+
   it('une interdiction faite à l’utilisateur ne décrit pas une pratique du service', () => {
     const findings = analyzeExcerpt(
       'You may not use the API to download data for the purposes of selling users’ personal information.',

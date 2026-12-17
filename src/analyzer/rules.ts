@@ -8,13 +8,15 @@
 import type { Severity } from '../shared/types';
 import { rx, rxCase } from './regex';
 
-export const CATALOG_VERSION = '1.0.1';
+export const CATALOG_VERSION = '1.1.0';
 
 export interface PatternSet {
   /** Toutes ces expressions doivent être présentes dans la phrase. */
   all?: readonly RegExp[];
   /** Au moins une doit être présente ; la première trouvée sert d'ancre (négation, citation). */
   any: readonly RegExp[];
+  /** Aucune ne doit être présente dans la phrase : son objet sort du champ de la règle. */
+  none?: readonly RegExp[];
 }
 
 export type NegationMode =
@@ -62,6 +64,19 @@ const EN_PERSONAL_DATA =
 const FR_PERSONAL_DATA =
   '\\b(?:données(?: à caractère)? personnelles|vos données|vos informations|informations personnelles|données (?:vous concernant|des (?:utilisateurs|membres|clients)|collectées)|Données Personnelles)\\b';
 
+/**
+ * Licence sur des suggestions ou retours volontaires (« Feedback ») et non sur ce que vous publiez :
+ * terme défini « (collectively, “Feedback”) » ou licence dont l'objet est « the Feedback ».
+ */
+const EN_FEEDBACK_VERB =
+  '(?:commercially |otherwise )?(?:implement|use|modify|exploit|incorporate|disclose|reproduce|distribute|publish|display|adapt|sublicense|copy|commerciali[sz]e)';
+const EN_FEEDBACK_LICENSE: readonly RegExp[] = [
+  rx('\\((?:collectively,? )?(?:the )?[“"‘\']?feedback[”"’\']?\\)'),
+  rx(
+    `\\blicen[cs]e to ${EN_FEEDBACK_VERB}(?:(?:,|,? and(?:/or)?|,? or) ${EN_FEEDBACK_VERB}){0,10} (?:the|such|any|your|all) (?:feedback|suggestions?|ideas)\\b`,
+  ),
+];
+
 // Catalogue -------------------------------------------------------------------------------
 
 export const RULES: readonly Rule[] = [
@@ -90,6 +105,7 @@ export const RULES: readonly Rule[] = [
             rx('\\bsub-?licens\\w*'),
             rx('\\btransferable\\b'),
           ],
+          none: EN_FEEDBACK_LICENSE,
         },
         {
           any: [
@@ -97,6 +113,7 @@ export const RULES: readonly Rule[] = [
               '\\b(?:assign|transfer)s? (?:to us )?(?:all )?(?:right, title and interest|ownership)\\b',
             ),
           ],
+          none: EN_FEEDBACK_LICENSE,
         },
       ],
       fr: [
@@ -266,6 +283,15 @@ export const RULES: readonly Rule[] = [
           ],
         },
       ],
+    },
+    // Avertissement sur les liens vers d'autres sites (« liens hypertextes renvoyant vers des
+    // sites Internet tiers ») : rien à voir avec du pistage.
+    counterSignals: {
+      en: [
+        rx('\\bhyper-?links?\\b'),
+        rx('\\blinks? to (?:other|third[- ]party|external) (?:websites|sites)\\b'),
+      ],
+      fr: [rx('\\bliens? (?:hypertextes?|externes?)\\b'), rx('\\bhyperliens?\\b')],
     },
     negation: 'negatable',
     negatedGreenRuleId: 'no-ad-tracking',
@@ -488,10 +514,21 @@ export const RULES: readonly Rule[] = [
         ),
         rx("\\b\\d+ days[’']? (?:prior |advance )?(?:written )?notice\\b"),
         rx('(?<!\\bwithout (?:any )?)\\b(?:prior|advance|reasonable) notice\\b'),
+        rx(
+          '\\b(?:will|shall) (?:\\w+ ){0,3}(?:notify|inform|email) (?:you|users|members|each member|customers)\\b',
+        ),
+        rx(
+          '\\b(?:\\d+|one|two|three|fourteen|fifteen|thirty)(?: \\(\\d+\\))? (?:days?|weeks?|months?) (?:before|in advance|prior to)\\b',
+        ),
       ],
       fr: [
         rx(
           '\\bnous vous (?:en )?(?:informerons|notifierons|préviendrons|avertirons|informons|adresserons)\\b',
+        ),
+        // Le service à la troisième personne : « Deezer informera chaque membre… ».
+        rx('\\b(?:en )?(?:informera|notifiera|préviendra|avertira|informeront|notifieront)\\b'),
+        rx(
+          "\\b(?:\\d+|un|une|deux|trois|quinze|trente)(?: \\(\\d+\\))? (?:jours?|semaines?|mois) (?:avant|à l['’]avance|au moins avant)\\b",
         ),
         rx(
           '\\b(?:vous )?(?:serez|sera|seront) (?:\\w+ ){0,2}(?:informé|notifié|averti|prévenu)e?s?\\b',
@@ -951,6 +988,9 @@ export const RULES: readonly Rule[] = [
             rx(
               '(?<!\\bwithout (?:any )?)\\b(?:prior|advance|reasonable) notice (?:of|before) (?:any )?(?:material )?changes?\\b',
             ),
+            rx(
+              '\\b(?:will|shall) (?:\\w+ ){0,3}(?:notify|inform|email) (?:you|users|members|each member|customers)\\b[^.]{0,140}\\b(?:before|prior to|in advance|at least \\d+ days|\\d+ days)\\b',
+            ),
           ],
         },
       ],
@@ -966,6 +1006,12 @@ export const RULES: readonly Rule[] = [
             ),
             rx(
               '\\b(?:notifiée?s?|communiquée?s?) (?:\\w+ ){0,4}avant (?:son|leur) entrée en vigueur\\b',
+            ),
+            rx(
+              "\\b(?:informera|notifiera|préviendra|avertira)\\b[^.]{0,280}\\b(?:avant|préalablement|à l['’]avance|préavis)\\b",
+            ),
+            rx(
+              "\\b(?:\\d+|un|une|deux|trois|quinze|trente)(?: \\(\\d+\\))? (?:jours?|semaines?|mois) avant (?:leur|son|sa) (?:prise d['’]effet|entrée en vigueur)\\b",
             ),
           ],
         },

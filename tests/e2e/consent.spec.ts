@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import {
   ROOT,
   attachToSidePanel,
-  clickExtensionIcon,
+  openDetails,
   interactionsOf,
   launchWithExtension,
   recordInteractions,
@@ -92,7 +92,7 @@ test('OneTrust : décoche le non-essentiel sans valider, puis « Tout annuler »
   const before = await checkedStates(page, ONETRUST);
   const requestsBefore = server.requests.length;
 
-  const tabId = await clickExtensionIcon(browser, page);
+  const tabId = await openDetails(browser, page);
   const summary = await waitForSummary(browser, tabId);
   expect(summary.consentChanges).toBe(4);
 
@@ -125,7 +125,7 @@ test('OneTrust : décoche le non-essentiel sans valider, puis « Tout annuler »
 
 test('Usercentrics (Shadow DOM fermé) : aucun bouton activé, même dans le Shadow DOM', async () => {
   const page = await openFixture('usercentrics.html');
-  const tabId = await clickExtensionIcon(browser, page);
+  const tabId = await openDetails(browser, page);
   const summary = await waitForSummary(browser, tabId);
   expect(summary.consentChanges).toBe(2);
   const interactions = await interactionsOf(page);
@@ -137,7 +137,7 @@ test('Usercentrics (Shadow DOM fermé) : aucun bouton activé, même dans le Sha
 
 test('Didomi (interrupteurs) : bascule les interrupteurs sans toucher aux boutons', async () => {
   const page = await openFixture('didomi.html');
-  const tabId = await clickExtensionIcon(browser, page);
+  const tabId = await openDetails(browser, page);
   const summary = await waitForSummary(browser, tabId);
   expect(summary.consentChanges).toBe(3);
   expectOnlyToggles(await interactionsOf(page));
@@ -152,7 +152,7 @@ test('inscription : la case des CGU n’est jamais touchée, newsletter et parta
       (input as HTMLInputElement).checked,
     ]),
   );
-  const tabId = await clickExtensionIcon(browser, page);
+  const tabId = await openDetails(browser, page);
   const summary = await waitForSummary(browser, tabId);
   expect(summary.consentChanges).toBe(2);
   const after = await page.evaluate(() =>
@@ -175,7 +175,7 @@ test('inscription : la case des CGU n’est jamais touchée, newsletter et parta
 
 test('mur de cookies : signalé, rien n’est contourné ni cliqué', async () => {
   const page = await openFixture('cookie-wall.html');
-  const tabId = await clickExtensionIcon(browser, page);
+  const tabId = await openDetails(browser, page);
   const summary = await waitForSummary(browser, tabId);
   expect(summary.consentChanges).toBe(0);
   expect((await interactionsOf(page)).clicks).toEqual([]);
@@ -189,7 +189,7 @@ test('CMP dans un cadre d’un autre site : signalée comme inaccessible en mode
     route.fulfill({ path: join(ROOT, 'tests/fixtures/html/consent/sourcepoint-frame.html') }),
   );
   const page = await openFixture('sourcepoint.html');
-  const tabId = await clickExtensionIcon(browser, page);
+  const tabId = await openDetails(browser, page);
   const summary = await waitForSummary(browser, tabId);
   expect(summary.unreachable).toEqual(['https://cdn.privacy-mgmt.com (Sourcepoint)']);
   expect(summary.consentChanges).toBe(0);
@@ -201,7 +201,7 @@ test('TF1+ (Didomi) : chaque catégorie de cookies est expliquée avec le texte 
   const page = await browser.context.newPage();
   await recordInteractions(page);
   await page.goto(`${server.origin}/html/site-tf1/index.html`);
-  const tabId = await clickExtensionIcon(browser, page);
+  const tabId = await openDetails(browser, page);
   await waitForSummary(browser, tabId);
   const view = await sidePanel();
   await view.waitForText('Voir le détail');
@@ -250,7 +250,7 @@ test("Minimum sur TF1+ (Didomi) : un clic refuse, le site reste accessible, et s
   // Le mandataire garde les tentatives des tests précédents (cadre Sourcepoint de la page).
   const attemptsBefore = proxy.attempts.length;
   await page.goto(url);
-  const tabId = await clickExtensionIcon(browser, page);
+  const tabId = await openDetails(browser, page);
   await waitForSummary(browser, tabId);
   const view = await sidePanel();
   await view.waitForText('Minimum');
@@ -281,7 +281,7 @@ test("Minimum sur TF1+ (Didomi) : un clic refuse, le site reste accessible, et s
 
   // Le site reste accessible : pas de navigation, plus de voile, défilement rendu, lien cliquable.
   expect(page.url()).toBe(url);
-  expect(await page.locator('#didomi-host').count()).toBe(0);
+  expect(await page.locator('#didomi-host > *').count()).toBe(0);
   expect(
     await page.evaluate(() => ({
       locked: document.body.classList.contains('didomi-popup-open'),

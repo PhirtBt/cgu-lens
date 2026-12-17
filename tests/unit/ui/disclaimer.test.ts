@@ -1,6 +1,6 @@
 /**
- * « Aide à la lecture, pas un avis juridique » : une mention discrète par écran (panneau et page
- * des réglages), jamais répétée ailleurs dans l'interface.
+ * « Aide à la lecture, pas un avis juridique » : une seule mention discrète, dans les Détails
+ * (panneau latéral), jamais dans la fenêtre sur la page ni dans les réglages.
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -19,7 +19,7 @@ function files(dir: string): string[] {
 }
 
 describe('mention « pas un avis juridique »', () => {
-  it('apparaît au plus deux fois dans l’interface : pied du panneau et pied des réglages', () => {
+  it('apparaît une seule fois : pied du panneau Détails', () => {
     const uses: string[] = [];
     for (const path of files(SRC)) {
       const source = readFileSync(path, 'utf8');
@@ -28,7 +28,7 @@ describe('mention « pas un avis juridique »', () => {
         (source.match(/t\(\s*'disclaimer'\s*\)/g) ?? []).length;
       for (let i = 0; i < count; i++) uses.push(relative(SRC, path).split(sep).join('/'));
     }
-    expect(uses.sort()).toEqual(['ui/dashboard.html', 'ui/panel.html']);
+    expect(uses).toEqual(['ui/panel.html']);
   });
 
   it('n’est répétée dans aucun autre message', () => {

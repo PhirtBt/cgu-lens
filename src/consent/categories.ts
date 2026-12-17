@@ -135,7 +135,8 @@ export function categoriesIn(text: string): CookieCategoryId[] {
   return CATEGORY_ORDER.filter((id) => CATEGORY_PATTERNS[id].test(text));
 }
 
-function partnerCount(text: string): number | undefined {
+/** Nombre de sociétés tierces annoncé dans un texte (« 50 tiers »), s'il y en a un. */
+export function partnerCount(text: string): number | undefined {
   const match = PARTNER_COUNT.exec(text);
   if (!match?.[1]) return undefined;
   const value = Number(match[1].replace(/[\s\u00a0\u202f.]/g, ''));

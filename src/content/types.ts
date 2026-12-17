@@ -4,11 +4,12 @@
  */
 import type { RawBlock } from '../analyzer/text';
 import type { Asymmetry } from '../consent/consent';
+import type { HideReport } from '../consent/hide';
 import type { MinimumStatus } from '../consent/minimum';
 import type { ButtonKind, PurposeContext, PurposeKind } from '../consent/labels';
 import type { DetectionResult } from '../shared/types';
 
-export const PAGE_API_VERSION = 2;
+export const PAGE_API_VERSION = 3;
 
 export interface FrameReading {
   url: string;
@@ -144,6 +145,17 @@ export interface PageApi {
   minimum(): Promise<MinimumView>;
   /** Efface ce que le site a enregistré après « Minimum », puis recharge la page. */
   undoMinimum(): Promise<MinimumUndoView>;
+  /** Masque le bandeau à l'affichage, sans rien cliquer ni accepter ; rend le défilement. */
+  hideBanner(): HideReport;
+  /** Réaffiche le bandeau masqué, à l'identique. */
+  showBanner(): void;
+  bannerHidden(): boolean;
+  /**
+   * Ouvre le pop-up dans la frame principale (clic sur l'icône ou mode automatique). Renvoie
+   * `false` s'il n'a pas été ouvert (déjà vu sur ce site en mode automatique, rien à signaler).
+   */
+  showPopup(trigger: 'icon' | 'auto'): Promise<boolean>;
+  hidePopup(): void;
 }
 
 /** Accès typé à l'interface installée dans le monde isolé (absente si non injectée). */

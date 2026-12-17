@@ -1,6 +1,6 @@
 # Évaluation de l’analyseur (précision / rappel)
 
-Catalogue de règles : 1.0.1. Fichier généré par `npm run eval` — ne pas éditer à la main.
+Catalogue de règles : 1.1.0. Fichier généré par `npm run eval` — ne pas éditer à la main.
 
 Méthode : chaque phrase étiquetée (tests/fixtures/labeled) est analysée seule ; un point est un couple
 (phrase, règle). Le jeu **dev** a servi à ajuster les règles ; le jeu **test** a été étiqueté avant
@@ -24,14 +24,14 @@ jugement d’une seule personne : elles comportent une part de subjectivité.
 
 | Jeu | Phrases | Points attendus | VP | FP | FN | Précision | Rappel | F1 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| dev | 145 | 41 | 40 | 2 | 1 | 95.2 % | 97.6 % | 96.4 % |
+| dev | 145 | 40 | 39 | 2 | 1 | 95.1 % | 97.5 % | 96.3 % |
 | test | 142 | 28 | 14 | 5 | 14 | 73.7 % | 50.0 % | 59.6 % |
 
 ## Détail par règle — jeu dev
 
 | Règle | VP | FP | FN |
 | --- | ---: | ---: | ---: |
-| content-license-broad | 2 | 0 | 0 |
+| content-license-broad | 1 | 0 | 0 |
 | data-sale-sharing | 1 | 0 | 0 |
 | cross-site-tracking | 4 | 1 | 1 |
 | ai-training | 2 | 0 | 0 |

@@ -26,24 +26,6 @@
   "skipToContent": {
     "message": "Aller au contenu"
   },
-  "bannerTitle": {
-    "message": "CGU Lens"
-  },
-  "bannerText": {
-    "message": "Des conditions d'utilisation ou une politique de confidentialité sont affichées sur cette page."
-  },
-  "bannerConsent": {
-    "message": "Bandeau de consentement : {0} case(s) non essentielle(s) décochée(s). Rien n'est validé à votre place."
-  },
-  "bannerOpen": {
-    "message": "Voir l'analyse"
-  },
-  "bannerHide": {
-    "message": "Masquer"
-  },
-  "bannerOpenHint": {
-    "message": "Cliquez sur l'icône CGU Lens dans la barre d'outils pour ouvrir l'analyse."
-  },
   "noteTitle": {
     "message": "CGU Lens : à vous de valider"
   },
@@ -99,7 +81,7 @@
     "message": "{0} min de lecture"
   },
   "statPoints": {
-    "message": "{0} grave(s) · {1} à surveiller · {2} favorable(s)"
+    "message": "{0} point(s) sensible(s) · {1} à surveiller · {2} favorable(s)"
   },
   "statPassages": {
     "message": "{0} passage(s) cité(s)"
@@ -117,7 +99,7 @@
     "message": "{0} page(s) sans texte (images seules) n'ont pas été analysées."
   },
   "sevRed": {
-    "message": "Graves"
+    "message": "Points sensibles"
   },
   "sevOrange": {
     "message": "À surveiller"
@@ -609,7 +591,7 @@
     "message": "Mode de fonctionnement"
   },
   "wizModeText": {
-    "message": "Par défaut, CGU Lens n'agit que lorsque vous cliquez sur son icône. Le mode automatique (Réglages) détecte les conditions et les bandeaux sur chaque page, après votre accord explicite."
+    "message": "Par défaut, CGU Lens agit quand vous cliquez sur son icône : un petit pop-up donne le verdict et le bouton « Minimum ». Le pop-up automatique s'ouvre seul sur les sites avec un bandeau ou des conditions, après votre accord."
   },
   "wizFinish": {
     "message": "Terminer"
@@ -621,19 +603,19 @@
     "message": "Mode automatique"
   },
   "setAutoHelp": {
-    "message": "Détecte les conditions et les bandeaux de consentement sur chaque page, affiche un badge et une bannière discrète. Chrome demandera l'accès à tous les sites ; décocher retire cet accès."
+    "message": "Ouvre le pop-up tout seul quand un bandeau de cookies ou des conditions sont détectés, une fois par site. Chrome demandera l'accès à tous les sites ; décocher retire cet accès."
   },
   "setBanner": {
-    "message": "Bannière discrète dans la page"
+    "message": "Pop-up automatique"
   },
   "setBannerHelp": {
-    "message": "En mode automatique, signale les conditions détectées. Elle n'ouvre jamais rien d'elle-même."
+    "message": "En mode automatique, le pop-up s'ouvre une fois par site. « Minimum » n'agit que quand vous cliquez."
   },
   "setConsent": {
-    "message": "Choix de consentement protecteurs"
+    "message": "Choix protecteurs dans les Détails"
   },
   "setConsentHelp": {
-    "message": "Décoche les finalités non essentielles (publicité, profilage, partage, newsletter). Ne valide jamais, ne coche jamais les CGU, ne clique sur aucun bouton d'enregistrement ou d'achat."
+    "message": "À l'ouverture des Détails, décoche les finalités non essentielles (publicité, profilage, partage, newsletter). Ne valide jamais, ne coche jamais les CGU, ne clique sur aucun bouton d'enregistrement ou d'achat."
   },
   "setAsym": {
     "message": "Signaler les présentations trompeuses"
@@ -902,36 +884,6 @@
   "setLinkedHelp": {
     "message": "Quand vous cliquez sur l'icône, CGU Lens lit aussi la politique de confidentialité, la politique cookies et les CGU liées depuis la page, sur le même site uniquement : au plus 3 requêtes vers ce site, sans cookies, et aucune vers un autre site."
   },
-  "risk_high": {
-    "message": "Risque élevé"
-  },
-  "risk_medium": {
-    "message": "Risque moyen"
-  },
-  "risk_low": {
-    "message": "Risque faible"
-  },
-  "risk_unknown": {
-    "message": "Risque inconnu"
-  },
-  "riskPoints": {
-    "message": "{0} grave(s) · {1} à surveiller · {2} favorable(s)"
-  },
-  "riskDocs": {
-    "message": "dans {0} document(s) lu(s)"
-  },
-  "riskNothingRead": {
-    "message": "Aucun document n'a pu être lu."
-  },
-  "riskCookieWall": {
-    "message": "Refuser les cookies limite l'accès ou le rend payant."
-  },
-  "riskPartners": {
-    "message": "Le bandeau annonce {0} sociétés tierces."
-  },
-  "riskAsym": {
-    "message": "Le bandeau pousse à accepter."
-  },
   "ovReadingDocs": {
     "message": "Lecture des documents du site : {0} sur {1}…"
   },
@@ -951,7 +903,7 @@
     "message": "Vue d'ensemble"
   },
   "ovNoSerious": {
-    "message": "Aucun point grave ni à surveiller relevé."
+    "message": "Aucun point sensible ni à surveiller relevé."
   },
   "ovPending": {
     "message": "En attente"
@@ -1147,5 +1099,242 @@
   },
   "ovOtherSite": {
     "message": "autre site, non lu"
+  },
+  "levelNormal": {
+    "message": "Normal"
+  },
+  "levelNote": {
+    "message": "À noter"
+  },
+  "levelRisky": {
+    "message": "Risqué"
+  },
+  "levelAbusive": {
+    "message": "Abusif"
+  },
+  "levelLabel": {
+    "message": "Niveau : {0}"
+  },
+  "verdictNormal": {
+    "message": "Rien d'anormal"
+  },
+  "verdictAbusive": {
+    "message": "Abusif : {0}"
+  },
+  "verdictPending": {
+    "message": "Lecture en cours"
+  },
+  "rsnBannerAds": {
+    "message": "Publicité refusable"
+  },
+  "rsnBannerPartners": {
+    "message": "{0} partenaires"
+  },
+  "rsnBannerHardRefusal": {
+    "message": "Refus compliqué"
+  },
+  "rsnBannerPenalizedRefusal": {
+    "message": "Refus pénalisé"
+  },
+  "rsnBannerNoRefusal": {
+    "message": "Refus impossible"
+  },
+  "rsnBannerPaidRefusal": {
+    "message": "Refus payant"
+  },
+  "rsnCrossSiteTracking": {
+    "message": "Suivi inter-sites"
+  },
+  "rsnDataSale": {
+    "message": "Données revendues"
+  },
+  "rsnOutsideEu": {
+    "message": "Transfert hors UE"
+  },
+  "rsnOutsideEuFramed": {
+    "message": "Hors UE, encadré"
+  },
+  "rsnAiTraining": {
+    "message": "Entraînement d'IA"
+  },
+  "rsnContentLicense": {
+    "message": "Cession de vos contenus"
+  },
+  "rsnWaivedRemedies": {
+    "message": "Recours supprimés"
+  },
+  "rsnUnannouncedChanges": {
+    "message": "Changements sans préavis"
+  },
+  "rsnKeptForever": {
+    "message": "Conservation illimitée"
+  },
+  "rsnAutoRenewal": {
+    "message": "Renouvellement auto"
+  },
+  "rsnPartnerSharing": {
+    "message": "Partage partenaires"
+  },
+  "whyNormal": {
+    "message": "Rien au-delà des pratiques courantes : aucune clause excessive ni pression pour obtenir votre accord n'a été repérée."
+  },
+  "whyBannerAds": {
+    "message": "Le bandeau annonce de la publicité personnalisée, que vous pouvez refuser."
+  },
+  "whyBannerPartners": {
+    "message": "Le bandeau annonce {0} sociétés partenaires."
+  },
+  "whyBannerHardRefusal": {
+    "message": "Refuser demande plus d'efforts qu'accepter : refus caché dans les réglages, en simple lien ou plus petit."
+  },
+  "whyBannerPenalizedRefusal": {
+    "message": "Le bandeau annonce que vous perdez quelque chose si vous refusez."
+  },
+  "whyBannerNoRefusal": {
+    "message": "Le bandeau ne propose aucun moyen de refuser les traceurs facultatifs."
+  },
+  "whyBannerPaidRefusal": {
+    "message": "Refuser les traceurs oblige à payer ou à s'abonner."
+  },
+  "whyCrossSiteTracking": {
+    "message": "Votre navigation peut être suivie sur d'autres sites pour la publicité."
+  },
+  "whyCrossSiteTrackingRefusable": {
+    "message": "Votre navigation peut être suivie sur d'autres sites, mais le bandeau permet de refuser aussi simplement qu'accepter."
+  },
+  "whyDataSale": {
+    "message": "Le texte prévoit de vendre vos données ou de les céder à des tiers pour leurs propres usages."
+  },
+  "whyOutsideEu": {
+    "message": "Vos données peuvent partir hors de l'UE sans que le texte cite de garantie."
+  },
+  "whyOutsideEuFramed": {
+    "message": "Vos données peuvent partir hors de l'UE, avec des garanties citées par le texte."
+  },
+  "whyAiTraining": {
+    "message": "Vos données ou vos contenus peuvent servir à entraîner une IA."
+  },
+  "whyContentLicense": {
+    "message": "Vous cédez des droits très larges sur vos contenus : durée sans fin, cession ou sous-licence, toutes fins."
+  },
+  "whyWaivedRemedies": {
+    "message": "Le texte vous fait renoncer au tribunal ou aux actions collectives."
+  },
+  "whyUnannouncedChanges": {
+    "message": "Le texte dit pouvoir changer les conditions « sans préavis »."
+  },
+  "whyKeptForever": {
+    "message": "Le texte prévoit de garder des données qui vous concernent sans limite de durée."
+  },
+  "whyAutoRenewal": {
+    "message": "L'abonnement se renouvelle automatiquement."
+  },
+  "whyPartnerSharing": {
+    "message": "Des données sont partagées avec des partenaires."
+  },
+  "popRegion": {
+    "message": "CGU Lens"
+  },
+  "popDetails": {
+    "message": "Détails"
+  },
+  "popMenuExplain": {
+    "message": "Explications et citations"
+  },
+  "popMenuRegistry": {
+    "message": "Registre et réglages"
+  },
+  "popHide": {
+    "message": "Masquer le bandeau"
+  },
+  "popShow": {
+    "message": "Réafficher le bandeau"
+  },
+  "popHidden": {
+    "message": "Bandeau masqué, rien n'est accepté"
+  },
+  "popHiddenNone": {
+    "message": "Ce bandeau ne peut pas être masqué ici"
+  },
+  "popDone": {
+    "message": "Refus enregistré"
+  },
+  "popStillOpen": {
+    "message": "Refus envoyé, bandeau encore là"
+  },
+  "popNeedsUser": {
+    "message": "À valider dans le bandeau"
+  },
+  "popCookieWall": {
+    "message": "Refus payant : rien n'est cliqué"
+  },
+  "popNoBanner": {
+    "message": "Aucun bandeau à régler"
+  },
+  "popUndo": {
+    "message": "Annuler"
+  },
+  "popUndone": {
+    "message": "Choix effacé, la page se recharge"
+  },
+  "popPdf": {
+    "message": "Document PDF : analyse dans les Détails"
+  },
+  "popMinimumHint": {
+    "message": "N'autorise que le nécessaire et refuse tout le reste"
+  },
+  "popWorking": {
+    "message": "Refus en cours"
+  },
+  "popDetailsFailed": {
+    "message": "Cliquez sur l'icône CGU Lens pour les Détails"
+  },
+  "verdictWhyTitle": {
+    "message": "Pourquoi ce niveau"
+  },
+  "verdictFromBanner": {
+    "message": "Bandeau de cookies"
+  },
+  "verdictFromDoc": {
+    "message": "Extrait de {0}"
+  },
+  "verdictScale": {
+    "message": "Échelle : Normal, À noter, Risqué, Abusif. « Abusif » exige une citation du texte."
+  },
+  "setHide": {
+    "message": "Masquer les bandeaux sans rien accepter"
+  },
+  "setHideHelp": {
+    "message": "En mode automatique, cache le bandeau de cookies dès son apparition et rend le défilement. Rien n'est cliqué ni accepté : le site peut le réafficher à la page suivante, et un mur de cookies reste bloquant."
+  },
+  "wizAutoButton": {
+    "message": "Activer le pop-up automatique"
+  },
+  "wizAutoDone": {
+    "message": "Pop-up automatique activé."
+  },
+  "rsnContentLicenseWide": {
+    "message": "Licence large"
+  },
+  "whyContentLicenseWide": {
+    "message": "Licence étendue sur vos contenus (durée sans fin, sous-licence ou cession), sans toutefois tout céder."
+  },
+  "rsnContentLicenseService": {
+    "message": "Licence d'hébergement"
+  },
+  "whyContentLicenseService": {
+    "message": "Licence habituelle pour héberger et afficher vos contenus dans le service."
+  },
+  "rsnChangesAnytime": {
+    "message": "Changements à tout moment"
+  },
+  "whyChangesAnytime": {
+    "message": "Les conditions peuvent changer à tout moment ; le texte ne promet pas de vous prévenir."
+  },
+  "rsnKeptForeverAnonymised": {
+    "message": "Archives anonymisées"
+  },
+  "whyKeptForeverAnonymised": {
+    "message": "Des données sont gardées sans limite, après retrait de ce qui vous identifie selon le texte."
   }
 }

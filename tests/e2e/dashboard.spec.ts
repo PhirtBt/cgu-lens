@@ -152,7 +152,7 @@ test('apparence : thème sombre et animations réduites, interrupteurs des régl
   await page.selectOption('#set-theme', 'dark');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(
-    'rgb(11, 16, 32)',
+    'rgb(7, 13, 31)',
   );
   await page.mouse.move(0, 0);
   await page.waitForTimeout(300);

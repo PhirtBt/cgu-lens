@@ -26,24 +26,6 @@
   "skipToContent": {
     "message": "Skip to content"
   },
-  "bannerTitle": {
-    "message": "CGU Lens"
-  },
-  "bannerText": {
-    "message": "Terms of service or a privacy policy are shown on this page."
-  },
-  "bannerConsent": {
-    "message": "Consent banner: {0} non-essential box(es) unticked. Nothing is confirmed on your behalf."
-  },
-  "bannerOpen": {
-    "message": "See the analysis"
-  },
-  "bannerHide": {
-    "message": "Hide"
-  },
-  "bannerOpenHint": {
-    "message": "Click the CGU Lens icon in the toolbar to open the analysis."
-  },
   "noteTitle": {
     "message": "CGU Lens: your turn to confirm"
   },
@@ -99,7 +81,7 @@
     "message": "{0} min read"
   },
   "statPoints": {
-    "message": "{0} serious · {1} to watch · {2} favourable"
+    "message": "{0} sensitive · {1} to watch · {2} favourable"
   },
   "statPassages": {
     "message": "{0} passage(s) quoted"
@@ -117,7 +99,7 @@
     "message": "{0} page(s) without text (images only) were not analyzed."
   },
   "sevRed": {
-    "message": "Serious"
+    "message": "Sensitive points"
   },
   "sevOrange": {
     "message": "To watch"
@@ -609,7 +591,7 @@
     "message": "Operating mode"
   },
   "wizModeText": {
-    "message": "By default, CGU Lens only acts when you click its icon. Automatic mode (Settings) detects terms and banners on every page, after your explicit consent."
+    "message": "By default, CGU Lens acts when you click its icon: a small pop-up gives the verdict and the “Minimum” button. The automatic pop-up opens by itself on sites with a banner or terms, once you agree."
   },
   "wizFinish": {
     "message": "Finish"
@@ -621,19 +603,19 @@
     "message": "Automatic mode"
   },
   "setAutoHelp": {
-    "message": "Detects terms and consent banners on every page, shows a badge and a discreet banner. Chrome will ask for access to all sites; unticking removes it."
+    "message": "Opens the pop-up by itself when a cookie banner or terms are detected, once per site. Chrome will ask for access to all sites; unticking removes that access."
   },
   "setBanner": {
-    "message": "Discreet in-page banner"
+    "message": "Automatic pop-up"
   },
   "setBannerHelp": {
-    "message": "In automatic mode, signals detected terms. It never opens anything by itself."
+    "message": "In automatic mode, the pop-up opens once per site. “Minimum” only acts when you click it."
   },
   "setConsent": {
-    "message": "Protective consent choices"
+    "message": "Protective choices in Details"
   },
   "setConsentHelp": {
-    "message": "Unticks non-essential purposes (ads, profiling, sharing, newsletter). Never confirms, never ticks the terms, never clicks a save or purchase button."
+    "message": "When Details open, unticks non-essential purposes (advertising, profiling, sharing, newsletter). Never confirms, never ticks terms, never clicks a save or purchase button."
   },
   "setAsym": {
     "message": "Flag deceptive layouts"
@@ -902,36 +884,6 @@
   "setLinkedHelp": {
     "message": "When you click the icon, CGU Lens also reads the privacy policy, cookie policy and terms linked from the page, on the same site only: at most 3 requests to that site, without cookies, and none to any other site."
   },
-  "risk_high": {
-    "message": "High risk"
-  },
-  "risk_medium": {
-    "message": "Medium risk"
-  },
-  "risk_low": {
-    "message": "Low risk"
-  },
-  "risk_unknown": {
-    "message": "Unknown risk"
-  },
-  "riskPoints": {
-    "message": "{0} serious · {1} to watch · {2} favourable"
-  },
-  "riskDocs": {
-    "message": "in {0} document(s) read"
-  },
-  "riskNothingRead": {
-    "message": "No document could be read."
-  },
-  "riskCookieWall": {
-    "message": "Refusing cookies limits access or makes it paid."
-  },
-  "riskPartners": {
-    "message": "The banner announces {0} third-party companies."
-  },
-  "riskAsym": {
-    "message": "The banner nudges you to accept."
-  },
   "ovReadingDocs": {
     "message": "Reading the site's documents: {0} of {1}…"
   },
@@ -951,7 +903,7 @@
     "message": "Overview"
   },
   "ovNoSerious": {
-    "message": "Nothing serious or to watch found."
+    "message": "Nothing sensitive or to watch found."
   },
   "ovPending": {
     "message": "Waiting"
@@ -1147,5 +1099,242 @@
   },
   "ovOtherSite": {
     "message": "other site, not read"
+  },
+  "levelNormal": {
+    "message": "Normal"
+  },
+  "levelNote": {
+    "message": "Worth noting"
+  },
+  "levelRisky": {
+    "message": "Risky"
+  },
+  "levelAbusive": {
+    "message": "Abusive"
+  },
+  "levelLabel": {
+    "message": "Level: {0}"
+  },
+  "verdictNormal": {
+    "message": "Nothing unusual"
+  },
+  "verdictAbusive": {
+    "message": "Abusive: {0}"
+  },
+  "verdictPending": {
+    "message": "Reading"
+  },
+  "rsnBannerAds": {
+    "message": "Ads you can refuse"
+  },
+  "rsnBannerPartners": {
+    "message": "{0} partners"
+  },
+  "rsnBannerHardRefusal": {
+    "message": "Hard to refuse"
+  },
+  "rsnBannerPenalizedRefusal": {
+    "message": "Refusal penalised"
+  },
+  "rsnBannerNoRefusal": {
+    "message": "No way to refuse"
+  },
+  "rsnBannerPaidRefusal": {
+    "message": "Pay to refuse"
+  },
+  "rsnCrossSiteTracking": {
+    "message": "Cross-site tracking"
+  },
+  "rsnDataSale": {
+    "message": "Data sold"
+  },
+  "rsnOutsideEu": {
+    "message": "Sent outside the EU"
+  },
+  "rsnOutsideEuFramed": {
+    "message": "Outside EU, safeguarded"
+  },
+  "rsnAiTraining": {
+    "message": "AI training"
+  },
+  "rsnContentLicense": {
+    "message": "Rights to your content"
+  },
+  "rsnWaivedRemedies": {
+    "message": "Remedies waived"
+  },
+  "rsnUnannouncedChanges": {
+    "message": "Changes without notice"
+  },
+  "rsnKeptForever": {
+    "message": "Kept indefinitely"
+  },
+  "rsnAutoRenewal": {
+    "message": "Auto-renewal"
+  },
+  "rsnPartnerSharing": {
+    "message": "Shared with partners"
+  },
+  "whyNormal": {
+    "message": "Nothing beyond common practice: no excessive clause and no pressure to obtain your consent were found."
+  },
+  "whyBannerAds": {
+    "message": "The banner announces personalised advertising, which you can refuse."
+  },
+  "whyBannerPartners": {
+    "message": "The banner names {0} partner companies."
+  },
+  "whyBannerHardRefusal": {
+    "message": "Refusing takes more effort than accepting: hidden in settings, a mere link or smaller."
+  },
+  "whyBannerPenalizedRefusal": {
+    "message": "The banner says you lose something if you refuse."
+  },
+  "whyBannerNoRefusal": {
+    "message": "The banner offers no way to refuse optional trackers."
+  },
+  "whyBannerPaidRefusal": {
+    "message": "Refusing trackers requires paying or subscribing."
+  },
+  "whyCrossSiteTracking": {
+    "message": "Your browsing may be tracked across other sites for advertising."
+  },
+  "whyCrossSiteTrackingRefusable": {
+    "message": "Your browsing may be tracked across sites, but the banner lets you refuse as easily as accept."
+  },
+  "whyDataSale": {
+    "message": "The text allows selling your data or giving it to third parties for their own use."
+  },
+  "whyOutsideEu": {
+    "message": "Your data may leave the EU without the text naming any safeguard."
+  },
+  "whyOutsideEuFramed": {
+    "message": "Your data may leave the EU, with safeguards named in the text."
+  },
+  "whyAiTraining": {
+    "message": "Your data or content may be used to train AI."
+  },
+  "whyContentLicense": {
+    "message": "You give away very broad rights over your content: no end date, transfer or sublicence, any purpose."
+  },
+  "whyWaivedRemedies": {
+    "message": "The text makes you give up court or class actions."
+  },
+  "whyUnannouncedChanges": {
+    "message": "The text says the terms may change “without notice”."
+  },
+  "whyKeptForever": {
+    "message": "The text allows keeping data about you with no time limit."
+  },
+  "whyAutoRenewal": {
+    "message": "The subscription renews automatically."
+  },
+  "whyPartnerSharing": {
+    "message": "Some data is shared with partners."
+  },
+  "popRegion": {
+    "message": "CGU Lens"
+  },
+  "popDetails": {
+    "message": "Details"
+  },
+  "popMenuExplain": {
+    "message": "Explanations and quotes"
+  },
+  "popMenuRegistry": {
+    "message": "Registry and settings"
+  },
+  "popHide": {
+    "message": "Hide the banner"
+  },
+  "popShow": {
+    "message": "Show the banner again"
+  },
+  "popHidden": {
+    "message": "Banner hidden, nothing accepted"
+  },
+  "popHiddenNone": {
+    "message": "This banner cannot be hidden here"
+  },
+  "popDone": {
+    "message": "Refusal saved"
+  },
+  "popStillOpen": {
+    "message": "Refusal sent, banner still there"
+  },
+  "popNeedsUser": {
+    "message": "Confirm in the banner"
+  },
+  "popCookieWall": {
+    "message": "Pay to refuse: nothing clicked"
+  },
+  "popNoBanner": {
+    "message": "No banner to set"
+  },
+  "popUndo": {
+    "message": "Undo"
+  },
+  "popUndone": {
+    "message": "Choice erased, reloading"
+  },
+  "popPdf": {
+    "message": "PDF document: analysis in Details"
+  },
+  "popMinimumHint": {
+    "message": "Allows only what is necessary and refuses the rest"
+  },
+  "popWorking": {
+    "message": "Refusing"
+  },
+  "popDetailsFailed": {
+    "message": "Click the CGU Lens icon for Details"
+  },
+  "verdictWhyTitle": {
+    "message": "Why this level"
+  },
+  "verdictFromBanner": {
+    "message": "Cookie banner"
+  },
+  "verdictFromDoc": {
+    "message": "From {0}"
+  },
+  "verdictScale": {
+    "message": "Scale: Normal, Worth noting, Risky, Abusive. “Abusive” requires a quote from the text."
+  },
+  "setHide": {
+    "message": "Hide banners without accepting anything"
+  },
+  "setHideHelp": {
+    "message": "In automatic mode, hides the cookie banner as soon as it appears and restores scrolling. Nothing is clicked or accepted: the site may show it again on the next page, and a cookie wall still blocks."
+  },
+  "wizAutoButton": {
+    "message": "Turn on the automatic pop-up"
+  },
+  "wizAutoDone": {
+    "message": "Automatic pop-up turned on."
+  },
+  "rsnContentLicenseWide": {
+    "message": "Broad licence"
+  },
+  "whyContentLicenseWide": {
+    "message": "Extended licence on your content (no end date, sublicence or transfer), short of giving everything away."
+  },
+  "rsnContentLicenseService": {
+    "message": "Hosting licence"
+  },
+  "whyContentLicenseService": {
+    "message": "Usual licence to host and display your content within the service."
+  },
+  "rsnChangesAnytime": {
+    "message": "Changes at any time"
+  },
+  "whyChangesAnytime": {
+    "message": "The terms may change at any time; the text does not promise to notify you."
+  },
+  "rsnKeptForeverAnonymised": {
+    "message": "Anonymised archives"
+  },
+  "whyKeptForeverAnonymised": {
+    "message": "Some data is kept with no time limit, after removing what identifies you, according to the text."
   }
 }

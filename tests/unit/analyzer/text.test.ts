@@ -4,6 +4,7 @@ import {
   checkReadability,
   countWords,
   detectLanguage,
+  joinWrappedLines,
   normalizeWhitespace,
   readingMinutes,
   splitSentences,
@@ -102,6 +103,31 @@ describe('découpage en phrases', () => {
     });
     const spans = splitSentences(doc);
     expect(spans.map((s) => s.blockIndex)).toEqual([0, 1]);
+    // Un titre court n'est pas non plus recollé à la lecture.
+    expect(joinWrappedLines(doc, spans).map((s) => s.parts.length)).toEqual([1, 1]);
+  });
+
+  it('texte à retours à la ligne forcés : la phrase coupée est lue d’un seul tenant', () => {
+    // CU de Doctolib archivées par Open Terms Archive : une ligne par paragraphe Markdown.
+    const lines = [
+      'Doctolib est libre de modifier les présentes CU à tout moment,',
+      'notamment afin de prendre en compte toute modification du Site,',
+      'et/ou technique. En cas de modification(s) significative(s)',
+      'apportée(s) au Site, Doctolib en',
+      'informera l’Utilisateur par tout moyen et moyennant un préavis',
+      'raisonnable.',
+      'Article 19 : droit applicable',
+    ];
+    const doc = buildDocument(
+      lines.map((text) => ({ text })),
+      { url: 'about:blank', title: '', kind: 'text' },
+    );
+    const joined = joinWrappedLines(doc, splitSentences(doc)).map((sentence) =>
+      sentence.parts.map((part) => part.blockIndex),
+    );
+    // « …à tout moment, » + « notamment… » + « et/ou technique. » ; puis « En cas de… » jusqu'à
+    // « raisonnable. » (« modification(s) » ne clôt pas la phrase) ; le titre reste seul.
+    expect(joined).toEqual([[0, 1, 2], [2, 3, 4, 5], [6]]);
   });
 });
 

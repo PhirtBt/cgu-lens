@@ -1,4 +1,4 @@
-# Catalogue de règles (version 1.0.1)
+# Catalogue de règles (version 1.1.0)
 
 Le moteur par défaut, entièrement local, applique ce catalogue versionné (`src/analyzer/rules.ts`,
 constante `CATALOG_VERSION`). Chaque point affiché cite une phrase du texte analysé, telle quelle :
@@ -13,6 +13,10 @@ Fonctionnement d'une règle :
   pas vos données ») annule le point, et peut produire le point vert correspondant ; « négation sans
   effet » signifie que la négation fait partie de la clause (« vous ne pourrez pas agir en
   groupe ») ;
+- exclusions : un ensemble de motifs peut écarter une phrase dont l'objet sort du champ de la
+  règle (une licence sur vos suggestions volontaires n'est pas une licence sur vos contenus) ;
+- un titre, ou une entrée de sommaire qui répète mot pour mot un titre du document, n'est pas une
+  clause : rien n'y est relevé ;
 - signaux contraires (une exception explicite dans la phrase ou la suivante annule le point),
   suppression par une règle plus précise sur la même phrase, et règles ignorées quand la phrase
   interdit quelque chose à l'utilisateur (« vous vous engagez à ne pas revendre… ») ;
@@ -66,12 +70,38 @@ exactement les règles du catalogue.
 | `no-ad-tracking`       | Pas de traceurs publicitaires            | Le texte affirme explicitement ne pas utiliser de traceurs ou cookies publicitaires.                | négation sans effet |
 | `data-stays-in-eu`     | Données conservées dans l’UE             | Le texte affirme explicitement que vos données restent dans l’Union européenne.                     | annulée si niée     |
 
+## Verdict du pop-up : quatre niveaux
+
+Le pop-up ne reprend pas les trois couleurs du catalogue : il donne un verdict en quatre niveaux
+(`src/verdict/verdict.ts`, critères testés dans `tests/unit/verdict`), calculé à partir des
+points relevés et du bandeau de consentement. Le titre dit le motif le plus grave en quelques mots,
+avec un pictogramme ; la teinte du bord suit le niveau, jamais seule.
+
+- **Normal** (bleu calme) : cookies techniques, mesure d'audience, refus aussi simple
+  qu'accepter, clauses ordinaires. Une seule ligne discrète.
+- **À noter** (cyan) : courant mais facultatif. Publicité refusable dans un bandeau conforme,
+  partenaires annoncés, partage avec des partenaires, renouvellement automatique, transfert hors
+  UE avec des garanties citées, licence d'hébergement, archives anonymisées.
+- **Risqué** (ambre) : suivi publicitaire entre sites, revente de données, entraînement d'IA,
+  transfert hors UE sans garantie citée, licence étendue (deux marques d'étendue dans la phrase),
+  conditions modifiables « à tout moment », refus relégué ou pénalisé par le bandeau.
+- **Abusif** (rouge néon) : refus impossible ou payant, cession large de vos contenus (au moins
+  trois marques dans la citation affichée : perpétuelle, irrévocable, cessible, sous-licenciable,
+  toutes fins), renonciation aux recours, conservation sans limite de données identifiantes,
+  modification « sans préavis » écrite en toutes lettres.
+
+« Abusif » exige une citation exacte du texte : sans preuve affichable, le motif redescend à
+« risqué ». Un même sujet n'apparaît qu'une fois, sous sa forme la plus grave. Le cookie n'est pas
+jugé seul : un bandeau où « Tout refuser » est aussi visible que « Tout accepter » ne dépasse
+jamais « à noter ».
+
 ## Historique
 
-| Version | Date       | Changement                                                                                                                                                                                                                                                                |
-| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.0.1   | 17/12/2026 | `cross-site-tracking` ne se déclenche plus sur « cross-site request forgery » ni « cross-site scripting » (attaques dont le texte explique se protéger). Faux positif vu sur la politique de confidentialité de hex.pm lors des essais sur sites réels ; cas réel ajouté. |
-| 1.0.0   | 16/12/2026 | Première version : 10 points rouges, 4 orange, 7 verts.                                                                                                                                                                                                                   |
+| Version | Date       | Changement                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.1.0   | 17/12/2026 | `unilateral-change` : un préavis promis à la troisième personne (« Deezer informera chaque membre… un (1) mois avant ») ou un délai écrit en lettres annule le point et donne `notice-before-change`. `cross-site-tracking` ne se déclenche plus sur un avertissement à propos des liens hypertextes. `content-license-broad` (anglais) ne s'applique plus à une licence sur des suggestions volontaires (« Feedback » : terme défini, ou licence dont l'objet est « the Feedback ») ; la phrase `dev-007` (CGU GitHub, section K.3) est réétiquetée en conséquence. Lecture : une phrase coupée en fin de ligne et reprise par une minuscule est lue d'un seul tenant (citation toujours dans une seule ligne) ; un titre n'est plus lu comme une clause, ni une entrée de sommaire qui répète un titre. Faux positifs vus sur les CGU de Deezer, de Doctolib et de GitHub lors des essais sur sites réels ; cas réels ajoutés. |
+| 1.0.1   | 17/12/2026 | `cross-site-tracking` ne se déclenche plus sur « cross-site request forgery » ni « cross-site scripting » (attaques dont le texte explique se protéger). Faux positif vu sur la politique de confidentialité de hex.pm lors des essais sur sites réels ; cas réel ajouté.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| 1.0.0   | 16/12/2026 | Première version : 10 points rouges, 4 orange, 7 verts.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
 ## Changer le catalogue
 

@@ -9,6 +9,7 @@ import {
   ROOT,
   attachToSidePanel,
   clickExtensionIcon,
+  openDetails,
   launchWithExtension,
   pageTargets,
   startBlockingProxy,
@@ -67,7 +68,7 @@ test('un clic sur l’icône ouvre le panneau et résume la politique, sans rés
   const page = await open('/html/fr-ngc-privacy.html');
   const requestsBefore = siteRequests().length;
 
-  const tabId = await clickExtensionIcon(browser, page);
+  const tabId = await openDetails(browser, page);
   const summary = await waitForSummary(browser, tabId);
 
   expect(summary).toMatchObject({ phase: 'result', error: null, docType: 'privacy' });
@@ -98,7 +99,7 @@ test('un clic sur l’icône ouvre le panneau et résume la politique, sans rés
 test('TF1+ : une seule vue regroupe le bandeau et les documents liés, lus d’emblée', async () => {
   const page = await open('/html/site-tf1/index.html');
   const requestsBefore = siteRequests().length;
-  const tabId = await clickExtensionIcon(browser, page);
+  const tabId = await openDetails(browser, page);
   const summary = await waitForSummary(browser, tabId);
   expect(summary).toMatchObject({ phase: 'site', ruleIds: [], quotesExact: null });
   expect(summary.docs).toEqual([
@@ -106,7 +107,16 @@ test('TF1+ : une seule vue regroupe le bandeau et les documents liés, lus d’e
     expect.objectContaining({ origin: 'link', type: 'cookies', status: 'done', quotesExact: true }),
     expect.objectContaining({ origin: 'link', type: 'terms', status: 'done', quotesExact: true }),
   ]);
-  expect(summary.risk).toBe('high');
+  // Verdict : un motif « abusif » cité mot pour mot (CGU sans préavis), puis les autres raisons.
+  expect(summary.risk).toBe('abusive');
+  expect(summary.verdict[0]).toEqual({
+    id: 'unannounced-changes',
+    level: 'abusive',
+    evidence: true,
+  });
+  expect(summary.verdict.every((reason) => reason.level !== 'abusive' || reason.evidence)).toBe(
+    true,
+  );
   // Trois requêtes, une par document, vers le site déjà ouvert ; rien d'autre.
   expect(siteRequests().slice(requestsBefore).sort()).toEqual([
     '/html/fr-ngc-cgu-frame.html',
@@ -116,7 +126,7 @@ test('TF1+ : une seule vue regroupe le bandeau et les documents liés, lus d’e
   expect(proxy.attempts).toEqual([]);
 
   const view = await sidePanel();
-  await view.waitForText('Risque élevé');
+  await view.waitForText('Abusif : changements sans préavis');
   for (const fragment of [
     'Bandeau de consentement',
     'Politique de confidentialité',
@@ -125,28 +135,52 @@ test('TF1+ : une seule vue regroupe le bandeau et les documents liés, lus d’e
   ]) {
     await view.waitForText(fragment);
   }
-  await view.screenshot(join(SCREENSHOTS, 'panneau-vue-ensemble.png'));
 
-  // Thème sombre choisi dans les réglages : le panneau ouvert le prend aussitôt.
+  // Thème choisi dans les réglages : le panneau ouvert le prend aussitôt (clair, puis sombre,
+  // le thème par défaut).
   const setTheme = (theme: string) =>
     browser.worker.evaluate(async (value) => {
       const stored = await chrome.storage.local.get('settings');
       const current = (stored.settings ?? {}) as Record<string, unknown>;
       await chrome.storage.local.set({ settings: { ...current, theme: value } });
     }, theme);
+  const background = () => view.evaluate<string>('getComputedStyle(document.body).backgroundColor');
+  await setTheme('light');
+  await expect.poll(background).toBe('rgb(246, 247, 249)');
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  await view.screenshot(join(SCREENSHOTS, 'panneau-vue-ensemble.png'));
   await setTheme('dark');
-  await expect
-    .poll(() => view.evaluate<string>('getComputedStyle(document.body).backgroundColor'))
-    .toBe('rgb(11, 16, 32)');
+  await expect.poll(background).toBe('rgb(7, 13, 31)');
   await new Promise((resolve) => setTimeout(resolve, 300));
   await view.screenshot(join(SCREENSHOTS, 'panneau-vue-ensemble-sombre.png'));
-  await setTheme('system');
+  await page.close();
+});
+
+test('document lié redirigé vers un autre site : non lu, et jamais demandé à cet autre site', async () => {
+  const page = await open('/html/fr-redirect-links.html');
+  const visitsBefore = server.visits.length;
+  const tabId = await openDetails(browser, page);
+  await expect
+    .poll(async () => {
+      const summary = await waitForSummary(browser, tabId);
+      return summary.docs.map((doc) => [doc.type, doc.status, doc.problem]);
+    })
+    .toEqual([
+      ['privacy', 'done', null],
+      ['terms', 'error', 'other-site'],
+    ]);
+  const visits = server.visits.slice(visitsBefore);
+  // Le site d'arrivée (localhost) n'a reçu aucune requête : refus avant envoi (« same-origin »).
+  expect(visits.filter((visit) => visit.host.startsWith('localhost'))).toEqual([]);
+  // Le site de la page : la lecture refusée, puis la vérification qui voit la redirection.
+  expect(visits.filter((visit) => visit.path.startsWith('/redirection/')).length).toBe(2);
+  expect(proxy.attempts).toEqual([]);
   await page.close();
 });
 
 test('CGU en anglais : points à risque, citations exactes, passage surligné dans la page', async () => {
   const page = await open('/html/en-github-terms.html');
-  const tabId = await clickExtensionIcon(browser, page);
+  const tabId = await openDetails(browser, page);
   const summary = await waitForSummary(browser, tabId);
   expect(summary).toMatchObject({ phase: 'result', docType: 'terms', quotesExact: true });
   expect(summary.ruleIds).toEqual(expect.arrayContaining(['unilateral-change', 'ai-training']));
@@ -212,7 +246,7 @@ test('CGU en anglais : points à risque, citations exactes, passage surligné da
 
 test('article qui parle de données sans être une politique : aucun résumé inventé', async () => {
   const page = await open('/html/en-go-telemetry-blog.html');
-  const tabId = await clickExtensionIcon(browser, page);
+  const tabId = await openDetails(browser, page);
   const summary = await waitForSummary(browser, tabId);
   // L'article renvoie vers une politique de confidentialité : le lien est proposé, rien n'est résumé.
   expect(summary).toMatchObject({ phase: 'links', ruleIds: [], quotesExact: null });
@@ -227,7 +261,7 @@ test('article qui parle de données sans être une politique : aucun résumé in
 
 test('page de contenu sans document juridique ni lien : le dit, sans résumé', async () => {
   const page = await open('/html/consent/trustarc.html');
-  const tabId = await clickExtensionIcon(browser, page);
+  const tabId = await openDetails(browser, page);
   const summary = await waitForSummary(browser, tabId);
   expect(summary).toMatchObject({ phase: 'error', error: 'no-legal-document', ruleIds: [] });
   await page.close();
@@ -235,7 +269,7 @@ test('page de contenu sans document juridique ni lien : le dit, sans résumé', 
 
 test('CGU dans un Shadow DOM : lues et résumées', async () => {
   const page = await open('/html/fr-ngc-cgu-shadow.html');
-  const tabId = await clickExtensionIcon(browser, page);
+  const tabId = await openDetails(browser, page);
   const summary = await waitForSummary(browser, tabId);
   expect(summary).toMatchObject({ phase: 'result', docType: 'terms', quotesExact: true });
   await page.close();
@@ -243,7 +277,7 @@ test('CGU dans un Shadow DOM : lues et résumées', async () => {
 
 test('CGU dans un cadre de la même origine : lues et résumées', async () => {
   const page = await open('/html/fr-iframe-host.html');
-  const tabId = await clickExtensionIcon(browser, page);
+  const tabId = await openDetails(browser, page);
   const summary = await waitForSummary(browser, tabId);
   expect(summary).toMatchObject({ phase: 'result', docType: 'terms', quotesExact: true });
   await page.close();
@@ -262,7 +296,7 @@ test('application monopage : analyse de la page affichée après navigation inte
         .then((text) => text.length),
     )
     .toBeGreaterThan(2000);
-  const tabId = await clickExtensionIcon(browser, page);
+  const tabId = await openDetails(browser, page);
   const summary = await waitForSummary(browser, tabId);
   expect(summary).toMatchObject({ phase: 'result', docType: 'terms', quotesExact: true });
   await page.close();

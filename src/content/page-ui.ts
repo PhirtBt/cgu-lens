@@ -1,9 +1,9 @@
 /**
- * Interface injectée dans la page : un hôte unique dont le Shadow DOM fermé isole nos styles,
- * une bannière discrète (mode automatique) et une note près du bouton de validation.
+ * Interface injectée dans la page : un hôte unique dont le Shadow DOM fermé isole nos styles, et
+ * une note près du bouton de validation (Détails). Le pop-up a son propre Shadow DOM (popup.ts).
  * Aucun texte n'est inséré avec innerHTML : uniquement des nœuds créés et `textContent`.
  */
-import { UI_HOST_ID } from '../shared/dom';
+import { attachUi } from './ui-host';
 
 const STYLE = `
 :host { all: initial; }
@@ -29,13 +29,10 @@ let shadow: ShadowRoot | null = null;
 
 function root(doc: Document): ShadowRoot {
   if (shadow?.host.isConnected) return shadow;
-  const host = doc.createElement('div');
-  host.id = UI_HOST_ID;
-  shadow = host.attachShadow({ mode: 'closed' });
+  shadow = attachUi(doc);
   const style = doc.createElement('style');
   style.textContent = STYLE;
   shadow.append(style);
-  doc.documentElement.append(host);
   return shadow;
 }
 
@@ -53,46 +50,6 @@ function el<K extends keyof HTMLElementTagNameMap>(
 
 function removeBox(className: string): void {
   shadow?.querySelector(`.${className}`)?.remove();
-}
-
-export interface BannerTexts {
-  title: string;
-  text: string;
-  open: string;
-  hide: string;
-}
-
-/** Bannière discrète : n'ouvre jamais rien d'elle-même, se ferme avec Échap. */
-export function showBanner(doc: Document, texts: BannerTexts, onOpen: () => void): void {
-  const ui = root(doc);
-  removeBox('banner');
-  const box = el(doc, 'section', 'box banner');
-  box.setAttribute('role', 'region');
-  box.setAttribute('aria-label', texts.title);
-  const open = el(doc, 'button', 'primary', texts.open);
-  open.type = 'button';
-  const hide = el(doc, 'button', '', texts.hide);
-  hide.type = 'button';
-  const row = el(doc, 'div', 'row');
-  row.append(open, hide);
-  box.append(el(doc, 'p', 'title', texts.title), el(doc, 'p', 'text', texts.text), row);
-  open.addEventListener('click', onOpen);
-  hide.addEventListener('click', () => {
-    box.remove();
-  });
-  box.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') box.remove();
-  });
-  ui.append(box);
-}
-
-export function updateBannerText(text: string): void {
-  const node = shadow?.querySelector('.banner .text');
-  if (node) node.textContent = text;
-}
-
-export function hideBanner(): void {
-  removeBox('banner');
 }
 
 /** Note près du bouton de validation : rappelle que c'est à la personne de cliquer. */
