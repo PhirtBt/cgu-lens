@@ -3,14 +3,14 @@
 Extension Chrome (Manifest V3) qui repère les conditions d'utilisation, CGU et politiques de
 confidentialité, résume **sur votre ordinateur** leurs points dangereux en français avec des
 citations exactes, montre ce que vous acceptez sans le lire, décoche les cases non essentielles des
-bandeaux de consentement sans jamais valider à votre place, et tient un registre local de ce que
-vous avez autorisé.
+bandeaux de consentement sans jamais valider à votre place (sauf si vous cliquez sur **Minimum**,
+qui refuse pour vous le non-essentiel), et tient un registre local de ce que vous avez autorisé.
 
 > **Aide à la lecture, pas un avis juridique.**
 
-| Analyse de CGU                                           | Bandeau de consentement                                              | PDF local                                                     |
-| -------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------- |
-| ![Panneau sur des CGU](docs/screenshots/panneau-cgu.png) | ![Panneau sur un bandeau](docs/screenshots/panneau-consentement.png) | ![Panneau sur un PDF](docs/screenshots/panneau-pdf-local.png) |
+| Vue d'ensemble d'un site                                      | Après « Minimum »                                            | Détail des CGU                                           | Thème sombre                                                                      |
+| ------------------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| ![Vue d'ensemble](docs/screenshots/panneau-minimum-avant.png) | ![Avant / après](docs/screenshots/panneau-minimum-apres.png) | ![Panneau sur des CGU](docs/screenshots/panneau-cgu.png) | ![Vue d'ensemble, thème sombre](docs/screenshots/panneau-vue-ensemble-sombre.png) |
 
 Captures produites par les tests de bout en bout dans Chrome (`tests/e2e`), sur les pages de test du
 dépôt.
@@ -58,6 +58,12 @@ L'archive prête à charger (`cgu-lens-<version>.zip`) est aussi produite par `n
 - **Registre** (Registre et réglages) : cookies, permissions de sites, extensions, connexions via
   un compte (toujours « probables »), CGU acceptées. Recherche, tri, filtres, révocation ou lien
   vers la bonne page, export JSON (schéma versionné), import, « Tout effacer ».
+- **Apparence** (Réglages) : thème du système, clair ou sombre ; animations selon le système ou
+  réduites. Micro-interactions légères (CSS, sans bibliothèque), coupées en mouvement réduit : bouton
+  Minimum magnétique, cartes qui s'inclinent selon la vitesse du pointeur, squelettes pendant la
+  lecture, pastilles de filtre à indicateur glissant, menu « ⋯ » qui s'ouvre depuis son bouton,
+  cœur qui se remplit sur les points favorables, interrupteurs qui s'écrasent à l'appui, champ de
+  recherche qui s'élargit, appui long pour révoquer ou effacer.
 - **Mode automatique** (facultatif, désactivé par défaut) : détection sur chaque page, badge et
   bannière discrète ; il demande l'accès à tous les sites, que vous pouvez retirer à tout moment.
 

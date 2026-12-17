@@ -1093,5 +1093,53 @@
   },
   "minWhyLine": {
     "message": "Pourquoi : {0}"
+  },
+  "menuMore": {
+    "message": "Plus d'actions"
+  },
+  "copyQuote": {
+    "message": "Copier la citation"
+  },
+  "quoteCopied": {
+    "message": "Citation copiée."
+  },
+  "copyFailed": {
+    "message": "Copie impossible : sélectionnez la citation à la main."
+  },
+  "holdHint": {
+    "message": "Maintenez appuyé pour confirmer"
+  },
+  "holdAgain": {
+    "message": "Activez encore pour confirmer"
+  },
+  "setAppearance": {
+    "message": "Apparence"
+  },
+  "setTheme": {
+    "message": "Thème"
+  },
+  "themeSystem": {
+    "message": "Comme le système"
+  },
+  "themeLight": {
+    "message": "Clair"
+  },
+  "themeDark": {
+    "message": "Sombre"
+  },
+  "setMotion": {
+    "message": "Animations"
+  },
+  "motionSystem": {
+    "message": "Comme le système"
+  },
+  "motionReduced": {
+    "message": "Réduites"
+  },
+  "setMotionHelp": {
+    "message": "« Réduites » coupe les effets de mouvement, même si le système ne le demande pas."
+  },
+  "regSearchPlaceholder": {
+    "message": "Site, type, libellé…"
   }
 }

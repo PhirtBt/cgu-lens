@@ -1093,5 +1093,53 @@
   },
   "minWhyLine": {
     "message": "Why: {0}"
+  },
+  "menuMore": {
+    "message": "More actions"
+  },
+  "copyQuote": {
+    "message": "Copy the quote"
+  },
+  "quoteCopied": {
+    "message": "Quote copied."
+  },
+  "copyFailed": {
+    "message": "Could not copy: select the quote by hand."
+  },
+  "holdHint": {
+    "message": "Press and hold to confirm"
+  },
+  "holdAgain": {
+    "message": "Activate again to confirm"
+  },
+  "setAppearance": {
+    "message": "Appearance"
+  },
+  "setTheme": {
+    "message": "Theme"
+  },
+  "themeSystem": {
+    "message": "Same as the system"
+  },
+  "themeLight": {
+    "message": "Light"
+  },
+  "themeDark": {
+    "message": "Dark"
+  },
+  "setMotion": {
+    "message": "Animations"
+  },
+  "motionSystem": {
+    "message": "Same as the system"
+  },
+  "motionReduced": {
+    "message": "Reduced"
+  },
+  "setMotionHelp": {
+    "message": "“Reduced” turns motion effects off, even if the system does not ask for it."
+  },
+  "regSearchPlaceholder": {
+    "message": "Site, type, label…"
   }
 }

@@ -91,8 +91,12 @@ test('registre : ajout, recherche, export conforme au schéma, tout effacer, ré
   expect(validate(exported), JSON.stringify(validate.errors)).toBe(true);
   expect((exported as { entries: unknown[] }).entries).toHaveLength(2);
 
-  page.once('dialog', (dialog) => void dialog.accept());
-  await page.getByRole('button', { name: 'Tout effacer' }).click();
+  // « Tout effacer » demande un appui long : un clic bref n'efface rien et affiche la consigne.
+  const clearAll = page.getByRole('button', { name: /^Tout effacer/ });
+  await clearAll.click();
+  await expect(clearAll).toContainText('Maintenez appuyé pour confirmer');
+  await expect(rows).toHaveCount(2);
+  await clearAll.click({ delay: 1_500 });
   await expect(rows).toHaveCount(0);
   await expect(page.locator('#registre')).toContainText('Aucune entrée.');
 
@@ -133,5 +137,44 @@ test('option IA : revenir aux règles locales efface la clé d’API', async () 
     return (stored.settings as { ai: unknown }).ai;
   });
   expect(ai).toEqual({ engine: 'rules', remote });
+  expect(proxy.attempts).toEqual([]);
+});
+
+test('apparence : thème sombre et animations réduites, interrupteurs des réglages', async () => {
+  const page = await dashboard();
+  await page.goto(`chrome-extension://${browser.extensionId}/dashboard.html#reglages`);
+  await page.reload();
+  // Les cases des réglages sont des interrupteurs (rôle « switch »), toujours cochables.
+  const linked = page.getByRole('switch', { name: /Lire aussi les documents liés/ });
+  await expect(linked).toBeChecked();
+  expect(await page.getByRole('switch').count()).toBeGreaterThanOrEqual(5);
+
+  await page.selectOption('#set-theme', 'dark');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(
+    'rgb(11, 16, 32)',
+  );
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: join(SCREENSHOTS, 'reglages-sombre.png'), fullPage: true });
+
+  await page.selectOption('#set-motion', 'reduced');
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
+  const duration = await page.evaluate(
+    () =>
+      getComputedStyle(document.querySelector('input.switch') ?? document.body).transitionDuration,
+  );
+  expect(Number.parseFloat(duration)).toBeLessThan(0.001);
+
+  const stored = await browser.worker.evaluate(async () => {
+    const value = await chrome.storage.local.get('settings');
+    const settings = value.settings as { theme: string; motion: string };
+    return { theme: settings.theme, motion: settings.motion };
+  });
+  expect(stored).toEqual({ theme: 'dark', motion: 'reduced' });
+
+  await page.selectOption('#set-theme', 'system');
+  await page.selectOption('#set-motion', 'system');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'system');
   expect(proxy.attempts).toEqual([]);
 });

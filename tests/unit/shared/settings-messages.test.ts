@@ -39,6 +39,18 @@ describe('réglages', () => {
     }
   });
 
+  it('thème et animations : système par défaut, valeur inconnue ignorée', () => {
+    expect(DEFAULT_SETTINGS).toMatchObject({ theme: 'system', motion: 'system' });
+    expect(parseSettings({ theme: 'dark', motion: 'reduced' })).toMatchObject({
+      theme: 'dark',
+      motion: 'reduced',
+    });
+    expect(parseSettings({ theme: 'fuchsia', motion: 'turbo' })).toMatchObject({
+      theme: 'system',
+      motion: 'system',
+    });
+  });
+
   it('ignore les valeurs mal typées, champ par champ', () => {
     const settings = parseSettings({
       autoMode: 'oui',

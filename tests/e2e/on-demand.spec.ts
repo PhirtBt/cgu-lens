@@ -126,6 +126,21 @@ test('TF1+ : une seule vue regroupe le bandeau et les documents liés, lus d’e
     await view.waitForText(fragment);
   }
   await view.screenshot(join(SCREENSHOTS, 'panneau-vue-ensemble.png'));
+
+  // Thème sombre choisi dans les réglages : le panneau ouvert le prend aussitôt.
+  const setTheme = (theme: string) =>
+    browser.worker.evaluate(async (value) => {
+      const stored = await chrome.storage.local.get('settings');
+      const current = (stored.settings ?? {}) as Record<string, unknown>;
+      await chrome.storage.local.set({ settings: { ...current, theme: value } });
+    }, theme);
+  await setTheme('dark');
+  await expect
+    .poll(() => view.evaluate<string>('getComputedStyle(document.body).backgroundColor'))
+    .toBe('rgb(11, 16, 32)');
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  await view.screenshot(join(SCREENSHOTS, 'panneau-vue-ensemble-sombre.png'));
+  await setTheme('system');
   await page.close();
 });
 
@@ -145,6 +160,35 @@ test('CGU en anglais : points à risque, citations exactes, passage surligné da
     "document.querySelector('#app blockquote')?.textContent?.trim() ?? ''",
   );
   expect(quote.length).toBeGreaterThan(20);
+
+  // Menu « ⋯ » : s'ouvre depuis son bouton, côté où il y a de la place ; Échap le referme.
+  expect(await view.clickButton('⋯')).toBe(true);
+  await view.waitForSelector('#app .menu.open');
+  expect(
+    await view.evaluate<{ items: string[]; side: boolean; y: string; focused: string }>(`(() => {
+      const menu = document.querySelector('#app .menu.open');
+      const trigger = menu.parentElement.querySelector('.menu-trigger').getBoundingClientRect();
+      const expected = trigger.left + trigger.width / 2 > innerWidth / 2 ? 'right' : 'left';
+      return {
+        items: [...menu.querySelectorAll('[role=menuitem]')].map((item) => item.textContent),
+        side: menu.dataset.x === expected,
+        y: menu.dataset.y,
+        focused: document.activeElement?.textContent ?? '',
+      };
+    })()`),
+  ).toEqual({
+    items: ['Copier la citation', 'Lien vers le passage'],
+    side: true,
+    y: 'down',
+    focused: 'Copier la citation',
+  });
+  await view.evaluate(
+    "document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))",
+  );
+  expect(await view.evaluate<number>("document.querySelectorAll('#app .menu.open').length")).toBe(
+    0,
+  );
+
   expect(await view.clickButton('Voir dans la page')).toBe(true);
 
   const highlighted = async () =>

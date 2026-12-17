@@ -24,7 +24,16 @@ export interface Settings {
   readLinkedDocs: boolean;
   ai: { engine: EngineId; remote: RemoteConfig | null };
   onboardingDone: boolean;
+  /** Thème de l'interface : celui du système, clair ou sombre. */
+  theme: Theme;
+  /** Animations : selon la préférence du système, ou toujours réduites. */
+  motion: Motion;
 }
+
+export type Theme = 'system' | 'light' | 'dark';
+export type Motion = 'system' | 'reduced';
+export const THEMES: readonly Theme[] = ['system', 'light', 'dark'];
+export const MOTIONS: readonly Motion[] = ['system', 'reduced'];
 
 export const SETTINGS_KEY = 'settings';
 
@@ -37,6 +46,8 @@ export const DEFAULT_SETTINGS: Settings = {
   readLinkedDocs: true,
   ai: { engine: 'rules', remote: null },
   onboardingDone: false,
+  theme: 'system',
+  motion: 'system',
 };
 
 const ENGINES: readonly EngineId[] = ['rules', 'chrome-builtin', 'remote'];
@@ -75,6 +86,8 @@ export function parseSettings(raw: unknown): Settings {
     // Un moteur distant sans configuration valide retombe sur les règles locales.
     ai: { engine: engine === 'remote' && !remote ? 'rules' : engine, remote },
     onboardingDone: bool(value.onboardingDone, DEFAULT_SETTINGS.onboardingDone),
+    theme: THEMES.find((known) => known === value.theme) ?? DEFAULT_SETTINGS.theme,
+    motion: MOTIONS.find((known) => known === value.motion) ?? DEFAULT_SETTINGS.motion,
   };
 }
 

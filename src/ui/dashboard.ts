@@ -43,13 +43,16 @@ import {
 import { formatDate, formatNumber, t, uiLanguage, type MessageKey } from '../shared/i18n';
 import {
   DEFAULT_SETTINGS,
+  MOTIONS,
   SETTINGS_KEY,
+  THEMES,
   loadSettings,
   parseSettings,
   saveSettings,
   type Settings,
 } from '../shared/settings';
 import { append, button, clear, externalLink, h } from './dom';
+import { applyAppearance, holdButton } from './motion';
 
 const AUTO_ORIGINS = ['https://*/*', 'http://*/*'];
 const store = new RegistryStore(chrome.storage.local);
@@ -147,8 +150,6 @@ async function ensureRevokePermission(entry: RegistryEntry): Promise<boolean> {
 
 async function revoke(entry: RegistryEntry, feedback: HTMLElement): Promise<void> {
   const action = revokeActionFor(entry);
-  if (action.kind === 'cookies' && !window.confirm(t('regRevokeCookies', entry.label))) return;
-  if (action.kind === 'extension' && !window.confirm(t('regRevokeExtension', entry.label))) return;
   if (!(await ensureRevokePermission(entry))) {
     feedback.textContent = t('wizPermissionDenied');
     return;
@@ -180,8 +181,21 @@ function entryRow(entry: RegistryEntry): HTMLTableRowElement {
   const feedback = h('span', { class: 'muted', attrs: { 'aria-live': 'polite' } });
   const action = revokeActionFor(entry);
   const actions = h('td', { class: 'actions' });
+  const holdLabels = (label: string) => ({ label, hint: t('holdHint'), again: t('holdAgain') });
   if (action.kind === 'none') {
     append(actions, h('span', { class: 'muted' }, t('regRevokeContact')));
+  } else if (action.kind === 'cookies' || action.kind === 'extension') {
+    // Suppression de cookies ou désactivation d'une extension : appui long pour confirmer.
+    const revokeButton = holdButton(
+      holdLabels(t('regRevoke')),
+      () => void revoke(entry, feedback).then(renderRegistry),
+      'danger',
+    );
+    revokeButton.title =
+      action.kind === 'cookies'
+        ? t('regRevokeCookies', entry.label)
+        : t('regRevokeExtension', entry.label);
+    append(actions, revokeButton);
   } else {
     append(
       actions,
@@ -190,7 +204,7 @@ function entryRow(entry: RegistryEntry): HTMLTableRowElement {
   }
   append(
     actions,
-    button(t('regRemove'), () => {
+    holdButton(holdLabels(t('regRemove')), () => {
       void send({ type: 'registry-remove', ids: [entry.id] }).then(renderRegistry);
     }),
     feedback,
@@ -358,6 +372,22 @@ const registrySection = h('section', {
 const importBox = importForm();
 const manualBox = manualForm();
 
+/** « Tout effacer » : appui long pour confirmer, l'effacement est définitif. */
+function clearButton(): HTMLButtonElement {
+  const control = holdButton(
+    { label: t('regClear'), hint: t('holdHint'), again: t('holdAgain') },
+    () => {
+      void send({ type: 'registry-clear' }).then(async () => {
+        announce(t('regCleared'));
+        await renderRegistry();
+      });
+    },
+    'danger',
+  );
+  control.title = t('regClearConfirm');
+  return control;
+}
+
 async function renderRegistry(): Promise<void> {
   const loaded = await store.load();
   const data = loaded.data;
@@ -369,7 +399,10 @@ async function renderRegistry(): Promise<void> {
     minIntrusiveness: INTRUSIVENESS_LEVELS.find((level) => level === view.minIntrusiveness) ?? 1,
   };
   const entries = sortEntries(filterEntries(data.entries, query), view.sort, view.direction);
-  const search = h('input', { id: 'reg-search', attrs: { type: 'search', value: view.text } });
+  const search = h('input', {
+    id: 'reg-search',
+    attrs: { type: 'search', value: view.text, placeholder: t('regSearchPlaceholder') },
+  });
   search.addEventListener('input', () => {
     view.text = search.value;
     void renderRegistry().then(() => {
@@ -417,7 +450,7 @@ async function renderRegistry(): Promise<void> {
     h(
       'div',
       { class: 'toolbar' },
-      h('label', { class: 'field' }, h('span', {}, t('regSearch')), search),
+      h('label', { class: 'field search-expand' }, h('span', {}, t('regSearch')), search),
       select(
         'reg-type',
         t('regType'),
@@ -497,17 +530,7 @@ async function renderRegistry(): Promise<void> {
         downloadJson(data);
       }),
       importBox,
-      button(
-        t('regClear'),
-        () => {
-          if (!window.confirm(t('regClearConfirm'))) return;
-          void send({ type: 'registry-clear' }).then(async () => {
-            announce(t('regCleared'));
-            await renderRegistry();
-          });
-        },
-        'danger',
-      ),
+      clearButton(),
     ),
     manualBox,
   );
@@ -630,7 +653,7 @@ function checkbox(
   checked: boolean,
   onChange: (value: boolean, input: HTMLInputElement) => void,
 ): HTMLElement {
-  const input = h('input', { id, attrs: { type: 'checkbox' } });
+  const input = h('input', { id, class: 'switch', attrs: { type: 'checkbox', role: 'switch' } });
   input.checked = checked;
   input.addEventListener('change', () => {
     onChange(input.checked, input);
@@ -904,7 +927,52 @@ function renderSettings(): void {
           announce(t('setSaved'));
         }),
     ),
+    appearanceSettings(),
     aiSettings(),
+  );
+}
+
+function appearanceSettings(): HTMLElement {
+  const save = (patch: Partial<Settings>) =>
+    void saveSettings(chrome.storage.local, patch).then((next) => {
+      settings = next;
+      applyAppearance(document.documentElement, next);
+      announce(t('setSaved'));
+    });
+  return h(
+    'fieldset',
+    { class: 'appearance' },
+    h('legend', {}, t('setAppearance')),
+    h(
+      'div',
+      { class: 'grid' },
+      select(
+        'set-theme',
+        t('setTheme'),
+        [
+          ['system', t('themeSystem')],
+          ['light', t('themeLight')],
+          ['dark', t('themeDark')],
+        ],
+        settings.theme,
+        (value) => {
+          save({ theme: THEMES.find((theme) => theme === value) ?? 'system' });
+        },
+      ),
+      select(
+        'set-motion',
+        t('setMotion'),
+        [
+          ['system', t('motionSystem')],
+          ['reduced', t('motionReduced')],
+        ],
+        settings.motion,
+        (value) => {
+          save({ motion: MOTIONS.find((motion) => motion === value) ?? 'system' });
+        },
+      ),
+    ),
+    h('p', { class: 'muted' }, t('setMotionHelp')),
   );
 }
 
@@ -985,6 +1053,7 @@ async function start(): Promise<void> {
   document.documentElement.lang = uiLanguage();
   document.title = t('dashTitle');
   settings = await loadSettings(chrome.storage.local);
+  applyAppearance(document.documentElement, settings);
   const nav = requireElement('nav');
   for (const [id, key] of VIEWS) {
     append(nav, h('a', { id: `tab-${id}`, attrs: { href: `#${id}` } }, t(key)));
@@ -1001,7 +1070,10 @@ async function start(): Promise<void> {
   window.addEventListener('hashchange', showView);
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
-    if (SETTINGS_KEY in changes) settings = parseSettings(changes[SETTINGS_KEY].newValue);
+    if (SETTINGS_KEY in changes) {
+      settings = parseSettings(changes[SETTINGS_KEY].newValue);
+      applyAppearance(document.documentElement, settings);
+    }
     if ('registry' in changes) void renderRegistry();
   });
 }

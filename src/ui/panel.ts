@@ -69,6 +69,17 @@ import type { AnalysisReply, AnalysisRequest } from './analysis-worker';
 import { categoryText, renderCategories } from './cookies-view';
 import { append, button, clear, externalLink, h } from './dom';
 import { pdfPageUrl, textFragmentUrl } from './links';
+import {
+  applyAppearance,
+  glidePills,
+  liquidHeart,
+  magnetic,
+  menuButton,
+  progressButton,
+  revealOnce,
+  skeleton,
+  velocityTilt,
+} from './motion';
 import { globalRisk, planSiteDocuments, topFindings, type RiskSummary } from './overview';
 import { MAX_PDF_BYTES, decodeBase64, looksLikePdf, readPdf } from './pdf';
 
@@ -1283,13 +1294,11 @@ function renderIdle(): HTMLElement {
 }
 
 function renderWorking(state: TabState): HTMLElement {
-  const bar = h('progress', { attrs: { max: '1', 'aria-label': state.status } });
-  if (state.progress !== null) bar.value = state.progress;
   return h(
     'section',
-    { class: 'card', attrs: { 'aria-busy': 'true' } },
-    h('p', {}, state.status),
-    bar,
+    { class: 'card hero working', attrs: { 'aria-busy': 'true' } },
+    progressButton(state.status, state.progress),
+    skeleton(4),
   );
 }
 
@@ -1322,7 +1331,12 @@ function renderHero(state: TabState): HTMLElement {
   if (finished) {
     append(
       section,
-      h('p', { class: `risk-level ${risk.level}` }, t(RISK_KEYS[risk.level])),
+      h(
+        'p',
+        { class: `risk-level ${risk.level}` },
+        h('span', { class: 'risk-dot' }),
+        t(RISK_KEYS[risk.level]),
+      ),
       h(
         'p',
         {},
@@ -1360,10 +1374,7 @@ function renderMinimumBox(state: TabState): HTMLElement | null {
   const box = h('div', { class: 'minimum', attrs: { 'aria-live': 'polite' } });
   const outcome = minimumOutcome(state);
   if (state.minimum === 'working') {
-    const run = button(t('minButton'), () => undefined, 'primary minimum-button');
-    run.disabled = true;
-    run.setAttribute('aria-busy', 'true');
-    append(box, run, h('p', { class: 'muted' }, t('minWorking')));
+    append(box, progressButton(t('minWorking'), null, 'minimum-button'));
     return box;
   }
   if (state.minimum === 'done' && outcome) {
@@ -1388,12 +1399,14 @@ function renderMinimumBox(state: TabState): HTMLElement | null {
     append(box, h('p', { class: 'warning' }, t('minCookieWall')));
     return box;
   }
+  const run = button(t('minButton'), () => void runMinimum(state), 'primary minimum-button');
   append(
     box,
-    button(t('minButton'), () => void runMinimum(state), 'primary minimum-button'),
+    h('div', { class: 'magnet-zone' }, run),
     h('p', { class: 'minimum-hint' }, t('minHint')),
-    h('p', { class: 'muted' }, t('minSafety')),
+    h('p', { class: 'muted small' }, t('minSafety')),
   );
+  magnetic(run, box);
   return box;
 }
 
@@ -1453,15 +1466,19 @@ function renderDocCard(state: TabState, entry: DocEntry): HTMLElement {
     h('p', { class: 'muted doc-label' }, docTitle(entry)),
   );
   if (entry.status === 'pending' || entry.status === 'working') {
-    const bar = h('progress', { attrs: { max: '1', 'aria-label': t('ovWorking') } });
-    if (entry.progress !== null) bar.value = entry.progress;
+    card.setAttribute('aria-busy', 'true');
     append(
       card,
-      h('p', { class: 'muted' }, entry.status === 'pending' ? t('ovPending') : t('ovWorking')),
-      bar,
+      h(
+        'p',
+        { class: 'visually-hidden' },
+        entry.status === 'pending' ? t('ovPending') : t('ovWorking'),
+      ),
+      skeleton(3),
     );
     return card;
   }
+  revealOnce(card, `${String(state.tabId)}:${String(entry.id)}`);
   if (entry.status === 'error' || !entry.result) {
     append(card, h('p', { class: 'warning' }, problemText(entry.problem ?? 'unreadable-text')));
     if (entry.origin === 'link') {
@@ -1505,6 +1522,7 @@ function renderDocCard(state: TabState, entry: DocEntry): HTMLElement {
       openView(state, { kind: 'doc', id: entry.id });
     }),
   );
+  velocityTilt(card);
   return card;
 }
 
@@ -1659,7 +1677,30 @@ function renderFinding(
   }
   if (entry.kind === 'html') {
     const link = textFragmentUrl(entry.doc?.url ?? entry.url, finding.quote);
-    if (link) append(actions, externalLink(link, t('passageLink')));
+    const items = [
+      {
+        label: t('copyQuote'),
+        run: () => {
+          navigator.clipboard.writeText(finding.quote).then(
+            () => {
+              feedback.textContent = t('quoteCopied');
+            },
+            () => {
+              feedback.textContent = t('copyFailed');
+            },
+          );
+        },
+      },
+    ];
+    if (link) {
+      items.push({
+        label: t('passageLink'),
+        run: () => {
+          openInTab(link);
+        },
+      });
+    }
+    append(actions, menuButton(t('menuMore'), items));
   } else if (finding.page !== undefined) {
     const link = entry.origin === 'file' ? null : pdfPageUrl(entry.url, finding.page);
     append(
@@ -1678,6 +1719,7 @@ function renderFinding(
       h(
         'h3',
         {},
+        finding.severity === 'green' ? liquidHeart() : h('span', { class: 'sev-dot' }),
         text.label,
         finding.origin === 'ai' ? h('span', { class: 'badge ai' }, t('aiGenerated')) : null,
       ),
@@ -1717,19 +1759,19 @@ function renderFilter(entry: DocEntry, findings: readonly Finding[]): HTMLElemen
         ? new Set(findings.map((f) => f.ruleId)).size
         : new Set(findings.filter((f) => f.severity === value).map((f) => f.ruleId)).size;
     if (value !== 'all' && count === 0) continue;
-    append(
-      group,
-      button(
-        `${label} (${String(count)})`,
-        () => {
-          filters.set(entry.id, value);
-          render();
-        },
-        `pill${value === active ? ' active' : ''}`,
-        { 'aria-pressed': value === active ? 'true' : 'false', 'data-filter': value },
-      ),
+    const pill = button(
+      `${label} (${String(count)})`,
+      () => {
+        filters.set(entry.id, value);
+        render();
+      },
+      `pill ${value}${value === active ? ' active' : ''}`,
+      { 'aria-pressed': value === active ? 'true' : 'false', 'data-filter': value },
     );
+    if (value === 'green') pill.prepend(liquidHeart(), ' ');
+    append(group, pill);
   }
+  glidePills(group, `filter:${String(entry.id)}`);
   return group;
 }
 
@@ -1889,9 +1931,7 @@ function renderAi(entry: DocEntry): HTMLElement | null {
       break;
     }
     case 'working': {
-      const bar = h('progress', { attrs: { max: '1', 'aria-label': t('aiTitle') } });
-      bar.value = ai.progress ?? 0;
-      append(section, bar);
+      append(section, progressButton(t('aiRun'), ai.progress ?? 0));
       break;
     }
     case 'error':
@@ -2228,9 +2268,11 @@ async function start(): Promise<void> {
     node.textContent = t(key);
   }
   settings = await loadSettings(chrome.storage.local);
+  applyAppearance(document.documentElement, settings);
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && SETTINGS_KEY in changes) {
       settings = parseSettings(changes[SETTINGS_KEY].newValue);
+      applyAppearance(document.documentElement, settings);
       render();
     }
     if (area === 'session' && PENDING_KEY in changes)
