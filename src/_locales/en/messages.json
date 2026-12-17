@@ -716,6 +716,9 @@
   "setAiDisabled": {
     "message": "AI option disabled: local rules only."
   },
+  "setAiDisabledKeyErased": {
+    "message": "AI option disabled: local rules only. API key erased."
+  },
   "setAiInvalidEndpoint": {
     "message": "Address rejected: https required (or http://localhost), model required."
   },

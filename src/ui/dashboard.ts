@@ -702,12 +702,16 @@ function renderAiDetails(container: HTMLElement, engine: EngineId): void {
       container,
       button(t('setAiUseRules'), () => {
         const previous = settings.ai.remote;
-        void saveSettings(chrome.storage.local, { ai: { engine: 'rules', remote: previous } }).then(
+        // La clé, stockée sans chiffrement, n'est gardée que tant qu'un service distant est utilisé.
+        const kept = previous
+          ? { format: previous.format, endpoint: previous.endpoint, model: previous.model }
+          : null;
+        void saveSettings(chrome.storage.local, { ai: { engine: 'rules', remote: kept } }).then(
           async (next) => {
             settings = next;
             const pattern = previous ? hostPermissionPattern(previous.endpoint) : null;
             if (pattern) await chrome.permissions.remove({ origins: [pattern] });
-            announce(t('setAiDisabled'));
+            announce(t(previous?.apiKey ? 'setAiDisabledKeyErased' : 'setAiDisabled'));
           },
         );
       }),

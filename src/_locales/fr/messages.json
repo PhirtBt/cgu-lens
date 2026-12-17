@@ -716,6 +716,9 @@
   "setAiDisabled": {
     "message": "Option IA désactivée : règles locales uniquement."
   },
+  "setAiDisabledKeyErased": {
+    "message": "Option IA désactivée : règles locales uniquement. Clé d'API effacée."
+  },
   "setAiInvalidEndpoint": {
     "message": "Adresse refusée : https obligatoire (ou http://localhost), modèle requis."
   },

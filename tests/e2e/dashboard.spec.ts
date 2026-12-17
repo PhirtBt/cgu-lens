@@ -103,3 +103,35 @@ test('registre : ajout, recherche, export conforme au schéma, tout effacer, ré
   await expect(rows).toHaveCount(2);
   expect(proxy.attempts).toEqual([]);
 });
+
+test('option IA : revenir aux règles locales efface la clé d’API', async () => {
+  // Service distant déjà configuré, comme après le formulaire des réglages (clé factice).
+  const remote = {
+    format: 'chat-completions',
+    endpoint: 'https://api.mistral.ai/v1/chat/completions',
+    model: 'mistral-small-latest',
+  };
+  await browser.worker.evaluate(async (config) => {
+    const stored = await chrome.storage.local.get('settings');
+    const current = (stored.settings ?? {}) as Record<string, unknown>;
+    await chrome.storage.local.set({
+      settings: {
+        ...current,
+        ai: { engine: 'remote', remote: { ...config, apiKey: 'cle-factice-de-test' } },
+      },
+    });
+  }, remote);
+  const page = await dashboard();
+  await page.goto(`chrome-extension://${browser.extensionId}/dashboard.html#reglages`);
+  await page.reload();
+  await page.check('#ai-rules');
+  await page.getByRole('button', { name: 'Revenir aux règles locales' }).click();
+  await expect(page.locator('body')).toContainText("Clé d'API effacée.");
+
+  const ai = await browser.worker.evaluate(async () => {
+    const stored = await chrome.storage.local.get('settings');
+    return (stored.settings as { ai: unknown }).ai;
+  });
+  expect(ai).toEqual({ engine: 'rules', remote });
+  expect(proxy.attempts).toEqual([]);
+});
