@@ -118,5 +118,25 @@
     "text": "En cas de modifications substantielles, nous vous informerons au moins un mois avant que de telles modifications ne deviennent applicables.",
     "set": "cases",
     "retrieved": "2026-12-16"
+  },
+  {
+    "id": "case-csrf-not-tracking-en",
+    "lang": "en",
+    "expected": [],
+    "source": "hex.pm:Privacy_Policy",
+    "url": "https://hex.pm/policies/privacy",
+    "text": "The session cookie is also set before you log in, on any page with a form, because it carries the token that protects those forms from cross-site request forgery.",
+    "set": "cases",
+    "retrieved": "2026-12-17"
+  },
+  {
+    "id": "case-enumerated-sentences-en",
+    "lang": "en",
+    "expected": [],
+    "source": "rubygems.org:Terms_of_Service",
+    "url": "https://rubygems.org/policies/terms-of-service",
+    "text": "Provider shall retain all right, title, and interest to Provider’s trademarks, branding, logos, and related assets used in connection with the Service, and neither this Agreement nor your use of the Service gives you any rights to those assets. b. Provider may change the Service at any time, without notice to you.",
+    "set": "cases",
+    "retrieved": "2026-12-17"
   }
 ]

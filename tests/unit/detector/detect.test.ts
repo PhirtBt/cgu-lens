@@ -278,6 +278,27 @@ describe('du DOM à l’analyse', () => {
     }
   });
 
+  it('découpe un texte brut (<pre>) en paragraphes, titres Markdown et éléments de liste', () => {
+    const dom = new JSDOM(
+      '<body><pre>## Article 7 - Responsabilité\n\nL’éditeur ne saurait être tenu pour responsable.\nSuite du même paragraphe.\n\n### Article 8 - Loi applicable ###\nLe droit français s’applique.\n- premier point\n- second point\n<span hidden>caché</span></pre></body>',
+      { url: 'https://exemple.invalid/cgu.md' },
+    );
+    const blocks = extractBlocks(dom.window.document.body);
+    expect(blocks.map((b) => b.text)).toEqual([
+      'Article 7 - Responsabilité',
+      'L’éditeur ne saurait être tenu pour responsable. Suite du même paragraphe.',
+      'Article 8 - Loi applicable',
+      'Le droit français s’applique.',
+      '- premier point',
+      '- second point',
+    ]);
+    expect(blocks.filter((b) => b.isHeading === true).map((b) => b.text)).toEqual([
+      'Article 7 - Responsabilité',
+      'Article 8 - Loi applicable',
+    ]);
+    expect(blocks[3]?.heading).toBe('Article 8 - Loi applicable');
+  });
+
   it('ignore les éléments masqués et le contenu non textuel', () => {
     const dom = new JSDOM(
       '<main><p>Visible.</p><p hidden>Caché.</p><p style="display:none">Masqué.</p><script>var x;</script><details><summary>Plus</summary><p>Replié mais lisible.</p></details></main>',

@@ -117,6 +117,67 @@ function flush(state: ExtractState): void {
   state.blocks.push(block);
 }
 
+function pushHeading(text: string, state: ExtractState): void {
+  if (text.length === 0) return;
+  state.heading = text;
+  const block: RawBlock = { text, heading: text, isHeading: true };
+  if (state.frameId !== undefined) block.frameId = state.frameId;
+  state.blocks.push(block);
+}
+
+/** Texte d'un bloc préformaté avec ses sauts de ligne (éléments masqués et scripts exclus). */
+function preformattedText(element: Element, state: ExtractState): string {
+  const parts: string[] = [];
+  const visit = (node: Node): void => {
+    if (node.nodeType === 3) {
+      parts.push(node.nodeValue ?? '');
+      return;
+    }
+    if (!isElement(node)) return;
+    const tag = node.tagName.toUpperCase();
+    if (tag === 'BR') {
+      parts.push('\n');
+      return;
+    }
+    if (node.id === UI_HOST_ID || SKIP_TAGS.has(tag) || isHidden(node)) return;
+    const block = BLOCK_TAGS.has(tag);
+    if (block) parts.push('\n');
+    const shadow = state.shadowOpener(node);
+    for (const child of Array.from((shadow ?? node).childNodes)) visit(child);
+    if (block) parts.push('\n');
+  };
+  for (const child of Array.from(element.childNodes)) visit(child);
+  return parts.join('');
+}
+
+/** Titre Markdown (« ### Article 8 - Loi applicable ») dans un texte brut. */
+const MARKDOWN_HEADING = /^ {0,3}#{1,6}[ \t]+(\S.*?)(?:[ \t]+#+)?[ \t]*$/u;
+/** Début d'élément de liste dans un texte brut (« - », « * », « 1. », « 2) »). */
+const PLAIN_LIST_ITEM = /^\s*(?:[-*+•]|\d{1,3}[.)])\s+\S/u;
+
+/**
+ * Texte brut (document .txt ou .md affiché par Chrome, bloc <pre>) : un bloc par paragraphe
+ * (lignes vides) et par élément de liste, les titres Markdown à part. Sinon tout le document
+ * formerait un seul bloc et une phrase pourrait déborder sur le titre de l'article suivant.
+ */
+function pushPreformatted(text: string, state: ExtractState): void {
+  for (const line of text.split(/\r\n|\r|\n/)) {
+    if (line.trim().length === 0) {
+      flush(state);
+      continue;
+    }
+    const heading = MARKDOWN_HEADING.exec(line);
+    if (heading) {
+      flush(state);
+      pushHeading((heading[1] ?? '').trim(), state);
+      continue;
+    }
+    if (PLAIN_LIST_ITEM.test(line)) flush(state);
+    state.buffer.push(`${line}\n`);
+  }
+  flush(state);
+}
+
 function textOf(element: Element, state: ExtractState): string {
   const inner: ExtractState = { ...state, blocks: [], buffer: [], skipLayout: false };
   walkChildren(element, inner);
@@ -152,13 +213,13 @@ function walk(node: Node, state: ExtractState): void {
 
   if (/^H[1-6]$/.test(tag)) {
     flush(state);
-    const text = textOf(node, state);
-    if (text.length > 0) {
-      state.heading = text;
-      const block: RawBlock = { text, heading: text, isHeading: true };
-      if (state.frameId !== undefined) block.frameId = state.frameId;
-      state.blocks.push(block);
-    }
+    pushHeading(textOf(node, state), state);
+    return;
+  }
+
+  if (tag === 'PRE') {
+    flush(state);
+    pushPreformatted(preformattedText(node, state), state);
     return;
   }
 

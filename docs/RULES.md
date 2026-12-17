@@ -1,4 +1,4 @@
-# Catalogue de règles (version 1.0.0)
+# Catalogue de règles (version 1.0.1)
 
 Le moteur par défaut, entièrement local, applique ce catalogue versionné (`src/analyzer/rules.ts`,
 constante `CATALOG_VERSION`). Chaque point affiché cite une phrase du texte analysé, telle quelle :
@@ -19,7 +19,11 @@ Fonctionnement d'une règle :
 - au plus 20 passages cités par règle ; les suivants ne sont pas affichés mais restent comptés
   dans « Ce que vous acceptez sans le lire » ;
 - une citation trop longue (plus de 320 caractères) est réduite à la portion de phrase autour du
-  motif, toujours recopiée telle quelle.
+  motif, toujours recopiée telle quelle ;
+- une phrase s'arrête sur `.`, `!`, `?` ou `;` suivis d'une majuscule, d'un chiffre ou d'une
+  énumération en minuscule (« b. », « (c) », « iv) ») ; jamais après une abréviation courante ni
+  d'un bloc à l'autre. Dans un texte brut (fichier `.txt` ou `.md` affiché par Chrome), chaque
+  paragraphe, élément de liste et titre Markdown forme son propre bloc.
 
 Mesure de la qualité (précision, rappel) : `docs/EVALUATION.md`. Sur le jeu test étiqueté à
 l'aveugle, l'analyseur trouve environ un point sur deux : c'est une aide à la lecture, pas une
@@ -61,6 +65,13 @@ exactement les règles du catalogue.
 | `no-sharing`           | Pas de partage avec des tiers            | Le texte affirme explicitement que vos données ne sont pas partagées avec des tiers ou partenaires. | négation sans effet |
 | `no-ad-tracking`       | Pas de traceurs publicitaires            | Le texte affirme explicitement ne pas utiliser de traceurs ou cookies publicitaires.                | négation sans effet |
 | `data-stays-in-eu`     | Données conservées dans l’UE             | Le texte affirme explicitement que vos données restent dans l’Union européenne.                     | annulée si niée     |
+
+## Historique
+
+| Version | Date       | Changement                                                                                                                                                                                                                                                                |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.0.1   | 17/12/2026 | `cross-site-tracking` ne se déclenche plus sur « cross-site request forgery » ni « cross-site scripting » (attaques dont le texte explique se protéger). Faux positif vu sur la politique de confidentialité de hex.pm lors des essais sur sites réels ; cas réel ajouté. |
+| 1.0.0   | 16/12/2026 | Première version : 10 points rouges, 4 orange, 7 verts.                                                                                                                                                                                                                   |
 
 ## Changer le catalogue
 

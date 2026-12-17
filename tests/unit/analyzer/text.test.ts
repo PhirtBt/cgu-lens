@@ -76,6 +76,24 @@ describe('découpage en phrases', () => {
     ]);
   });
 
+  it('coupe avant une énumération en minuscule suivie d’une majuscule', () => {
+    expect(
+      sentences('Nothing here gives you rights to those assets. b. We may change the Service.'),
+    ).toEqual(['Nothing here gives you rights to those assets.', 'b. We may change the Service.']);
+    expect(
+      sentences('Les données sont gardées. (c) Le service évolue. iv) Les présentes s’appliquent.'),
+    ).toEqual([
+      'Les données sont gardées.',
+      '(c) Le service évolue.',
+      'iv) Les présentes s’appliquent.',
+    ]);
+    // Une abréviation suivie d'un mot en minuscule ne coupe toujours pas.
+    expect(sentences('Some data, i.e. your email, is kept. a. Other data is not.')).toEqual([
+      'Some data, i.e. your email, is kept.',
+      'a. Other data is not.',
+    ]);
+  });
+
   it('ne fusionne jamais deux blocs', () => {
     const doc = buildDocument([{ text: 'Titre sans point' }, { text: 'suite du texte.' }], {
       url: 'about:blank',

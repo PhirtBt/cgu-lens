@@ -8,7 +8,7 @@
 import type { Severity } from '../shared/types';
 import { rx, rxCase } from './regex';
 
-export const CATALOG_VERSION = '1.0.0';
+export const CATALOG_VERSION = '1.0.1';
 
 export interface PatternSet {
   /** Toutes ces expressions doivent être présentes dans la phrase. */
@@ -218,7 +218,9 @@ export const RULES: readonly Rule[] = [
           ],
           any: [
             rx('\\binterest-based (?:ads|advertising)\\b'),
-            rx('\\bcross-(?:site|device|context)\\b'),
+            // « cross-site request forgery » (CSRF) et « cross-site scripting » (XSS) sont des
+            // attaques dont le texte explique se protéger : rien à voir avec du pistage.
+            rx('\\bcross-(?:site|device|context)\\b(?! (?:request forgery|scripting)\\b)'),
             rx(
               '\\bacross (?:different |other |third-party |multiple )?(?:websites|sites|apps|applications|devices|platforms)\\b',
             ),

@@ -144,7 +144,13 @@ const ABBREVIATIONS = new Set([
 ]);
 
 /** Fin de phrase : ponctuation forte suivie d'une espace puis d'une majuscule, chiffre ou guillemet. */
-const SENTENCE_END = /([.!?;])(\s+)(?=[«"“'‘([]?\s?[\p{Lu}\p{N}])/gu;
+/**
+ * Fin de phrase : ponctuation, espaces, puis une majuscule ou un chiffre, ou bien une énumération
+ * en minuscule (« b. », « (c) », « iv) ») suivie d'une majuscule : « …those assets. b. Provider may… »
+ * fait deux phrases.
+ */
+const SENTENCE_END =
+  /([.!?;])(\s+)(?=[«"“'‘([]?\s?[\p{Lu}\p{N}]|\(?(?:[a-z]|[ivx]{1,4})[.)]\s+[\p{Lu}])/gu;
 
 function isAbbreviation(text: string, dotIndex: number): boolean {
   let i = dotIndex - 1;

@@ -1,6 +1,6 @@
 # Évaluation de l’analyseur (précision / rappel)
 
-Catalogue de règles : 1.0.0. Fichier généré par `npm run eval` — ne pas éditer à la main.
+Catalogue de règles : 1.0.1. Fichier généré par `npm run eval` — ne pas éditer à la main.
 
 Méthode : chaque phrase étiquetée (tests/fixtures/labeled) est analysée seule ; un point est un couple
 (phrase, règle). Le jeu **dev** a servi à ajuster les règles ; le jeu **test** a été étiqueté avant
