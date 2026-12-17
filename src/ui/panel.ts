@@ -1206,11 +1206,16 @@ function renderConsentCard(state: TabState): HTMLElement | null {
   );
   for (const entry of state.consent) {
     const view = entry.consent;
-    if (view.cmp) append(section, h('p', { class: 'muted' }, t('consentCmp', view.cmp)));
     const reports = categoryReports(state, view).filter((report) => report.id !== 'essential');
-    if (reports.length > 0) append(section, h('p', {}, t('ovConsentSummary', reports.length)));
+    const partners = reports.find((report) => report.id === 'third-parties')?.partners;
+    const parts = [
+      view.cmp,
+      reports.length > 0 ? t('ovConsentSummary', reports.length) : null,
+      partners === undefined ? null : t('catPartners', partners),
+    ].filter((part): part is string => part !== null);
+    if (parts.length > 0) append(section, h('p', {}, parts.join(' · ')));
     const changed = entry.applied?.changes.filter((change) => !change.undone).length ?? 0;
-    if (changed > 0) append(section, h('p', {}, t('ovConsentChanged', changed)));
+    if (changed > 0) append(section, h('p', { class: 'muted' }, t('ovConsentChanged', changed)));
     if (view.cookieWall) append(section, h('p', { class: 'warning' }, t('consentCookieWall')));
   }
   if (state.consent.length > 0) {
@@ -1364,42 +1369,53 @@ function backButton(state: TabState): HTMLElement {
   );
 }
 
-function renderStats(entry: DocEntry, result: AnalysisResult): HTMLElement {
+function renderStats(entry: DocEntry, doc: SourceDocument, result: AnalysisResult): HTMLElement {
   const stats = result.stats;
   const coverage = Math.round(stats.coverage * 100);
   const partial = result.warnings.includes('too-long') || coverage < 100;
-  const list = h(
+  const more = h(
     'ul',
     { class: 'stats' },
-    h('li', {}, t('statLength', formatNumber(stats.words), formatNumber(stats.characters))),
-    h('li', {}, t('statReading', formatNumber(stats.readingMinutes))),
-    h('li', {}, t('statPoints', stats.points.red, stats.points.orange, stats.points.green)),
+    h('li', {}, t('statCharacters', formatNumber(stats.characters))),
+    h('li', {}, t('catalogVersion', result.catalogVersion)),
     h(
       'li',
       {},
       t('statPassages', stats.passages.red + stats.passages.orange + stats.passages.green),
     ),
-    h(
-      'li',
-      { class: partial ? 'warning' : '' },
-      partial ? t('statPartial', coverage) : t('statCoverage', coverage),
-    ),
   );
   if (entry.pdf) {
-    append(list, h('li', {}, t('pdfPages', entry.pdf.pagesRead, entry.pdf.pageCount)));
-    if (entry.pdf.pagesWithoutText.length > 0) {
-      append(
-        list,
-        h('li', { class: 'warning' }, t('pdfPagesWithoutText', entry.pdf.pagesWithoutText.length)),
-      );
-    }
+    append(more, h('li', {}, t('pdfPages', entry.pdf.pagesRead, entry.pdf.pageCount)));
   }
-  return h(
+  const section = h(
     'section',
-    { class: 'card', attrs: { 'aria-labelledby': 'summary-title' } },
-    h('h2', { id: 'summary-title' }, t('summaryTitle')),
-    list,
+    { class: 'card doc-head', attrs: { 'aria-labelledby': 'doc-title' } },
+    h('h2', { id: 'doc-title' }, doc.title || doc.url),
+    h('p', { class: 'muted' }, t(DOC_TYPE_KEYS[entry.type]), ' · ', result.language.toUpperCase()),
+    h('h3', { id: 'summary-title' }, t('summaryTitle')),
+    h(
+      'p',
+      { class: 'meta-line' },
+      t('statReading', formatNumber(stats.readingMinutes)),
+      ' · ',
+      t('statLength', formatNumber(stats.words)),
+      partial ? '' : ` · ${t('statCoverage', coverage)}`,
+    ),
+    h(
+      'p',
+      { class: 'points-line' },
+      t('statPoints', stats.points.red, stats.points.orange, stats.points.green),
+    ),
   );
+  if (partial) append(section, h('p', { class: 'warning' }, t('statPartial', coverage)));
+  if (entry.pdf && entry.pdf.pagesWithoutText.length > 0) {
+    append(
+      section,
+      h('p', { class: 'warning' }, t('pdfPagesWithoutText', entry.pdf.pagesWithoutText.length)),
+    );
+  }
+  append(section, h('details', { class: 'more' }, h('summary', {}, t('statMore')), more));
+  return section;
 }
 
 async function highlightInPage(
@@ -1424,7 +1440,12 @@ async function highlightInPage(
   }
 }
 
-function renderFinding(state: TabState, entry: DocEntry, group: Finding[]): HTMLElement {
+function renderFinding(
+  state: TabState,
+  entry: DocEntry,
+  group: Finding[],
+  open: boolean,
+): HTMLElement {
   const [finding] = group;
   if (!finding) return h('div');
   const text = ruleText(finding);
@@ -1449,19 +1470,24 @@ function renderFinding(state: TabState, entry: DocEntry, group: Finding[]): HTML
     );
   }
   const item = h(
-    'article',
+    'details',
     { class: `finding ${finding.severity}` },
     h(
-      'h3',
+      'summary',
       {},
-      text.label,
-      finding.origin === 'ai' ? h('span', { class: 'badge ai' }, t('aiGenerated')) : null,
+      h(
+        'h3',
+        {},
+        text.label,
+        finding.origin === 'ai' ? h('span', { class: 'badge ai' }, t('aiGenerated')) : null,
+      ),
+      h('p', { class: 'finding-line' }, text.explanation),
     ),
-    h('p', {}, text.explanation),
     h('blockquote', { attrs: { 'aria-label': t('quoteLabel') } }, finding.quote),
     actions,
     feedback,
   );
+  item.open = open;
   if (group.length > 1) {
     const more = h('details', {}, h('summary', {}, t('morePassages', group.length - 1)));
     for (const other of group.slice(1, 6)) append(more, h('blockquote', {}, other.quote));
@@ -1470,14 +1496,54 @@ function renderFinding(state: TabState, entry: DocEntry, group: Finding[]): HTML
   return item;
 }
 
+type SeverityFilter = Severity | 'all';
+const filters = new Map<number, SeverityFilter>();
+
+function renderFilter(entry: DocEntry, findings: readonly Finding[]): HTMLElement {
+  const active = filters.get(entry.id) ?? 'all';
+  const group = h('div', {
+    class: 'pills',
+    attrs: { role: 'group', 'aria-label': t('filterLabel') },
+  });
+  const options: [SeverityFilter, string][] = [
+    ['all', t('filterAll')],
+    ['red', t('sevRed')],
+    ['orange', t('sevOrange')],
+    ['green', t('sevGreen')],
+  ];
+  for (const [value, label] of options) {
+    const count =
+      value === 'all'
+        ? new Set(findings.map((f) => f.ruleId)).size
+        : new Set(findings.filter((f) => f.severity === value).map((f) => f.ruleId)).size;
+    if (value !== 'all' && count === 0) continue;
+    append(
+      group,
+      button(
+        `${label} (${String(count)})`,
+        () => {
+          filters.set(entry.id, value);
+          render();
+        },
+        `pill${value === active ? ' active' : ''}`,
+        { 'aria-pressed': value === active ? 'true' : 'false', 'data-filter': value },
+      ),
+    );
+  }
+  return group;
+}
+
 function renderFindings(
   state: TabState,
   entry: DocEntry,
   findings: Finding[],
   titleSuffix: string | null,
+  filter: SeverityFilter = 'all',
 ): HTMLElement {
-  const container = h('div');
+  const container = h('div', { class: 'findings' });
+  let first = true;
   for (const severity of ['red', 'orange', 'green'] as const) {
+    if (filter !== 'all' && filter !== severity) continue;
     const groups = new Map<string, Finding[]>();
     for (const finding of findings.filter((f) => f.severity === severity)) {
       const group = groups.get(finding.ruleId) ?? [];
@@ -1495,7 +1561,11 @@ function renderFindings(
         titleSuffix ? h('span', { class: 'badge ai' }, titleSuffix) : null,
       ),
     );
-    for (const group of groups.values()) append(section, renderFinding(state, entry, group));
+    for (const group of groups.values()) {
+      // Le premier point grave est ouvert : sa citation se lit sans clic.
+      append(section, renderFinding(state, entry, group, first && severity === 'red'));
+      first = false;
+    }
     append(container, section);
   }
   if (findings.length === 0) append(container, h('p', { class: 'card muted' }, t('noFindings')));
@@ -1695,22 +1765,9 @@ function renderDocDetail(state: TabState, entry: DocEntry): HTMLElement {
   }
   append(
     container,
-    h(
-      'section',
-      { class: 'card' },
-      h('h2', {}, doc.title || doc.url),
-      h(
-        'p',
-        { class: 'muted' },
-        t(DOC_TYPE_KEYS[entry.type]),
-        ' · ',
-        result.language.toUpperCase(),
-        ' · ',
-        t('catalogVersion', result.catalogVersion),
-      ),
-    ),
-    renderStats(entry, result),
-    renderFindings(state, entry, result.findings, null),
+    renderStats(entry, doc, result),
+    result.findings.length > 0 ? renderFilter(entry, result.findings) : null,
+    renderFindings(state, entry, result.findings, null, filters.get(entry.id) ?? 'all'),
     renderAi(entry),
   );
   return container;
@@ -1732,19 +1789,12 @@ function renderConsent(state: TabState): HTMLElement | null {
   };
   for (const entry of state.consent) {
     const view = entry.consent;
-    if (view.cmp) append(section, h('p', {}, t('consentCmp', view.cmp)));
+    if (view.cmp) append(section, h('p', { class: 'muted' }, t('consentCmp', view.cmp)));
     if (view.cookieWall) append(section, h('p', { class: 'warning' }, t('consentCookieWall')));
     append(section, renderCategories(categoryReports(state, view), sourceLabel));
+    append(section, h('h3', {}, t('consentDoneTitle')));
     if (view.toggles.some((toggle) => toggle.kind === 'terms-acceptance')) {
       append(section, h('p', { class: 'muted' }, t('consentTerms')));
-    }
-    if (settings.flagAsymmetries && view.asymmetries.length > 0) {
-      const list = h('ul');
-      for (const asymmetry of view.asymmetries) {
-        const key = ASYMMETRY_KEYS[asymmetry];
-        if (key) append(list, h('li', {}, t(key)));
-      }
-      append(section, h('h3', {}, t('asymTitle')), list);
     }
     const applied = entry.applied;
     if (!applied) {
@@ -1759,50 +1809,60 @@ function renderConsent(state: TabState): HTMLElement | null {
           section,
           button(t('consentApply'), () => void applyInFrame(state, entry).then(render), 'primary'),
         );
+      } else {
+        append(section, h('p', {}, t('consentNone')));
       }
-      continue;
-    }
-    if (applied.changes.length === 0) {
-      append(section, h('p', {}, t('consentNone')));
     } else {
-      const list = h('ul', { class: 'changes' });
-      for (const change of applied.changes) {
-        append(
-          list,
-          h(
-            'li',
-            {},
-            h('span', {}, change.title || change.label),
-            ' ',
-            change.undone
-              ? h('span', { class: 'muted' }, t('consentUndone'))
-              : button(t('consentUndo'), () => void undoInFrame(state, entry, change.id)),
-          ),
-        );
+      if (applied.changes.length === 0) {
+        append(section, h('p', {}, t('consentNone')));
+      } else {
+        const list = h('ul', { class: 'changes' });
+        for (const change of applied.changes) {
+          append(
+            list,
+            h(
+              'li',
+              {},
+              h('span', {}, change.title || change.label),
+              ' ',
+              change.undone
+                ? h('span', { class: 'muted' }, t('consentUndone'))
+                : button(t('consentUndo'), () => void undoInFrame(state, entry, change.id)),
+            ),
+          );
+        }
+        append(section, h('p', {}, t('consentChanged')), list);
+        if (applied.changes.some((change) => !change.undone)) {
+          append(
+            section,
+            button(t('consentUndoAll'), () => void undoInFrame(state, entry, null)),
+          );
+        }
       }
-      append(section, h('h3', {}, t('consentChanged')), list);
-      if (applied.changes.some((change) => !change.undone)) {
-        append(
-          section,
-          button(t('consentUndoAll'), () => void undoInFrame(state, entry, null)),
-        );
+      if (applied.failed.length > 0) {
+        const list = h('ul');
+        for (const failed of applied.failed) append(list, h('li', {}, failed.label));
+        append(section, h('p', {}, t('consentFailed')), list);
       }
+      append(
+        section,
+        h(
+          'p',
+          { class: 'notice' },
+          applied.validateLabel
+            ? t('consentValidate', applied.validateLabel)
+            : t('consentValidateNone'),
+        ),
+      );
     }
-    if (applied.failed.length > 0) {
+    if (settings.flagAsymmetries && view.asymmetries.length > 0) {
       const list = h('ul');
-      for (const failed of applied.failed) append(list, h('li', {}, failed.label));
-      append(section, h('h3', {}, t('consentFailed')), list);
+      for (const asymmetry of view.asymmetries) {
+        const key = ASYMMETRY_KEYS[asymmetry];
+        if (key) append(list, h('li', {}, t(key)));
+      }
+      append(section, h('h3', {}, t('asymTitle')), list);
     }
-    append(
-      section,
-      h(
-        'p',
-        { class: 'notice' },
-        applied.validateLabel
-          ? t('consentValidate', applied.validateLabel)
-          : t('consentValidateNone'),
-      ),
-    );
   }
   for (const origin of state.unreachable)
     append(section, h('p', { class: 'muted' }, t('frameUnreachable', origin)));

@@ -343,3 +343,35 @@ footer {
 .cat-quote figcaption {
   font-size: 0.8rem;
 }
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+button.pill {
+  border-radius: 999px;
+}
+button.pill.active {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+details.finding > summary {
+  cursor: pointer;
+  list-style: none;
+}
+details.finding > summary::-webkit-details-marker {
+  display: none;
+}
+.finding-line {
+  margin: 0;
+  color: var(--muted);
+}
+.meta-line,
+.points-line {
+  margin: 0 0 4px;
+}
+.top-points {
+  padding-left: 0;
+  list-style: none;
+}

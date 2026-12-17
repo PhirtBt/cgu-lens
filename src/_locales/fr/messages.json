@@ -51,7 +51,7 @@
     "message": "Vos choix protecteurs sont préparés. Vérifiez-les, puis cliquez vous-même sur « {0} »."
   },
   "panelIdle": {
-    "message": "Cliquez sur l'icône CGU Lens dans la barre d'outils pour analyser la page affichée. L'accès accordé est temporaire et limité à cet onglet."
+    "message": "Cliquez sur l'icône CGU Lens pour analyser cette page. L'accès ne vaut que pour cet onglet."
   },
   "panelPickPdf": {
     "message": "Analyser un PDF de votre ordinateur"
@@ -93,22 +93,22 @@
     "message": "Ce que vous acceptez sans le lire"
   },
   "statLength": {
-    "message": "{0} mots ({1} caractères)"
+    "message": "{0} mots"
   },
   "statReading": {
-    "message": "Environ {0} min de lecture"
+    "message": "{0} min de lecture"
   },
   "statPoints": {
-    "message": "{0} point(s) à risque, {1} à surveiller, {2} favorable(s)"
+    "message": "{0} grave(s) · {1} à surveiller · {2} favorable(s)"
   },
   "statPassages": {
     "message": "{0} passage(s) cité(s)"
   },
   "statCoverage": {
-    "message": "Texte analysé : {0} %"
+    "message": "lu à {0} %"
   },
   "statPartial": {
-    "message": "Analyse partielle : seuls {0} % du texte ont été analysés."
+    "message": "Lu en partie seulement : {0} % du texte."
   },
   "pdfPages": {
     "message": "Pages lues : {0} sur {1}"
@@ -117,16 +117,16 @@
     "message": "{0} page(s) sans texte (images seules) n'ont pas été analysées."
   },
   "sevRed": {
-    "message": "Points à risque"
+    "message": "Graves"
   },
   "sevOrange": {
-    "message": "Points à surveiller"
+    "message": "À surveiller"
   },
   "sevGreen": {
-    "message": "Points favorables, écrits noir sur blanc"
+    "message": "Favorables"
   },
   "noFindings": {
-    "message": "Aucun des points du catalogue n'a été trouvé. Cela ne garantit pas que le texte est sans risque."
+    "message": "Aucun point du catalogue trouvé. Ce n'est pas une garantie."
   },
   "showInPage": {
     "message": "Voir dans la page"
@@ -165,7 +165,7 @@
     "message": "Ouvrir"
   },
   "openLinkHint": {
-    "message": "Le document s'ouvre dans un nouvel onglet ; cliquez ensuite sur l'icône CGU Lens pour l'analyser."
+    "message": "S'ouvre dans un nouvel onglet ; cliquez ensuite sur l'icône CGU Lens."
   },
   "analyzeAnyway": {
     "message": "Analyser quand même le texte de cette page"
@@ -225,7 +225,7 @@
     "message": "Le bouton de refus est écrit plus petit que celui d'acceptation."
   },
   "frameUnreachable": {
-    "message": "Une partie de la page vient d'un autre site ({0}) : Chrome n'en donne pas l'accès en mode à la demande. Le mode automatique (Réglages) peut la lire."
+    "message": "Une partie de la page vient de {0} : illisible à la demande. Le mode automatique (Réglages) peut la lire."
   },
   "registryRecorded": {
     "message": "{0} élément(s) ajouté(s) à votre registre local."
@@ -982,5 +982,23 @@
   },
   "prob_empty_page": {
     "message": "Page presque vide ou affichée par script : ouvrez-la puis cliquez sur l'icône CGU Lens."
+  },
+  "statMore": {
+    "message": "Plus de chiffres"
+  },
+  "statCharacters": {
+    "message": "{0} caractères"
+  },
+  "filterAll": {
+    "message": "Tout"
+  },
+  "filterLabel": {
+    "message": "Afficher"
+  },
+  "quoteToggle": {
+    "message": "Voir le passage"
+  },
+  "consentDoneTitle": {
+    "message": "Ce que CGU Lens a fait"
   }
 }
